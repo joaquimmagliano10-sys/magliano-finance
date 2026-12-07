@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Paladar Lanches | Lanches e almoço no Grotão, João Pessoa</title>
+<meta name="description" content="Café da manhã, almoço self-service sem balança com preço fixo e lanches feitos na hora no Grotão, em João Pessoa. Aberto todos os dias, das 7h às 22h. Peça pelo WhatsApp.">
+<meta name="theme-color" content="#FAFAF7">
+
+<!-- Open Graph -->
+<meta property="og:type" content="restaurant">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Paladar Lanches">
+<meta property="og:title" content="Paladar Lanches | Lanches e almoço no Grotão, João Pessoa">
+<meta property="og:description" content="Almoço sem balança, lanches feitos na hora e café da manhã. Todos os dias, das 7h às 22h. Peça pelo WhatsApp.">
+<!-- Depois de publicar, troque pelo endereço completo de uma foto (1200x630), ex.: https://seusite.netlify.app/capa.jpg -->
+<!-- <meta property="og:image" content="https://SEU-SITE.netlify.app/capa.jpg"> -->
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23E4402F'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' font-family='Arial,sans-serif' font-weight='800' font-size='38' fill='%23fff'%3EP%3C/text%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Restaurant",
+  "name": "Paladar Lanches",
+  "description": "Café da manhã, almoço self-service sem balança com preço fixo e lanches feitos na hora.",
+  "servesCuisine": ["Lanches", "Comida caseira", "Café da manhã"],
+  "priceRange": "$",
+  "telephone": "+55 83 98754-3606",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "R. Laudina da Cunha Santos, 192 - Grotão",
+    "addressLocality": "João Pessoa",
+    "addressRegion": "PB",
+    "postalCode": "58079-772",
+    "addressCountry": "BR"
+  },
+  "geo": { "@type": "GeoCoordinates", "latitude": -7.1848983, "longitude": -34.8832365 },
+  "hasMap": "https://www.google.com/maps/search/?api=1&query=-7.1848983,-34.8832365&query_place_id=ChIJmWUmXe3prAcRO8kWZtv0t6E",
+  "openingHoursSpecification": [{
+    "@type": "OpeningHoursSpecification",
+    "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],
+    "opens": "07:00",
+    "closes": "22:00"
+  }]
+}
+</script>
+
+<style>
+:root{
+  --bg:#FAFAF7; --card:#fff; --ink:#111; --muted:#68675F; --line:#ECEAE4; --line-2:#E2DFD7;
+  --accent:#E4402F;          /* vermelho tomate: cor de destaque */
+  --accent-strong:#D23522;   /* mesmo tom, 1 nível mais escuro: botões e textos (contraste AA) */
+  --accent-soft:#FCEDEA;
+  --ok:#1E8A4C;
+  --r:12px; --r-lg:16px;
+  --shadow:0 1px 2px rgba(17,17,17,.04),0 10px 30px -14px rgba(17,17,17,.14);
+  --shadow-lg:0 2px 6px rgba(17,17,17,.05),0 24px 48px -20px rgba(17,17,17,.22);
+  --header:64px;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--header) + 64px)}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+img{max-width:100%;display:block}
+a{color:inherit}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3,h4{margin:0;line-height:1.08;letter-spacing:-.03em;font-weight:800}
+p{margin:0}
+.wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 20px}
+@media (min-width:768px){.wrap{padding:0 32px}}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip{position:absolute;left:12px;top:-60px;z-index:100;background:var(--ink);color:#fff;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:600}
+.skip:focus{top:12px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- Botões ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:12px;border:1px solid transparent;font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;white-space:nowrap;transition:background .2s,border-color .2s,transform .2s var(--ease),box-shadow .2s}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--accent-strong);color:#fff;box-shadow:0 6px 16px -8px rgba(210,53,34,.6)}
+.btn-primary:hover{background:#BD2E1C}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-dark:hover{background:#2a2a2a}
+.btn-ghost{background:var(--card);border-color:var(--line-2);color:var(--ink)}
+.btn-ghost:hover{border-color:#cfcbc1}
+.btn-sm{min-height:40px;padding:0 14px;font-size:14px;border-radius:10px}
+.btn .ic{width:18px;height:18px}
+
+/* ---------- Cabeçalho ---------- */
+.header{position:fixed;inset:0 0 auto;z-index:40;height:var(--header);background:rgba(250,250,247,.82);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid transparent;transition:border-color .25s}
+.header.scrolled{border-bottom-color:var(--line)}
+.header .wrap{height:100%;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{font-weight:800;font-size:19px;letter-spacing:-.04em;text-decoration:none;display:flex;align-items:baseline;gap:5px}
+.logo span{font-weight:500;color:var(--muted)}
+.logo i{width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block;margin-left:1px}
+.header nav{display:flex;align-items:center;gap:6px}
+.nav-link{font-weight:600;font-size:15px;text-decoration:none;padding:10px 12px;border-radius:10px;color:var(--ink)}
+.nav-link:hover{background:rgba(17,17,17,.05)}
+.hide-xs{display:none}
+@media (min-width:420px){.hide-xs{display:inline}}
+
+main{padding-top:var(--header)}
+section{position:relative}
+
+/* ---------- Hero ---------- */
+.hero{padding:28px 0 40px}
+.hero .wrap{display:grid;gap:32px}
+.status{display:inline-flex;align-items:center;gap:8px;padding:7px 12px 7px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13.5px;font-weight:600;color:var(--ink)}
+.status .dot{width:8px;height:8px;border-radius:50%;background:#A3A099;flex:none}
+.status.open .dot{background:var(--ok);box-shadow:0 0 0 4px rgba(30,138,76,.14)}
+.status.open{color:#16653A}
+.hero h1{font-size:clamp(2.5rem,9.5vw,4.5rem);letter-spacing:-.045em;line-height:.98;margin:20px 0 16px;max-width:12ch}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero .sub{font-size:clamp(1.02rem,2.6vw,1.2rem);color:var(--muted);max-width:42ch}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.hero-media{position:relative}
+.hero-photo{border-radius:var(--r-lg);overflow:hidden;aspect-ratio:4/3;box-shadow:var(--shadow-lg)}
+.hero-photo img,.hero-photo .ph{width:100%;height:100%;object-fit:cover}
+.hero-chip{position:absolute;left:14px;bottom:14px;background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:14px;padding:12px 16px;box-shadow:var(--shadow);display:flex;align-items:center;gap:12px}
+.hero-chip .ic-box{width:38px;height:38px}
+.hero-chip b{display:block;font-size:14.5px;letter-spacing:-.01em}
+.hero-chip small{display:block;color:var(--muted);font-size:13px}
+@media (min-width:900px){
+  .hero{padding:72px 0 72px}
+  .hero .wrap{grid-template-columns:1.05fr 1fr;align-items:center;gap:56px}
+  .hero-photo{aspect-ratio:4/5;max-height:600px}
+  .hero-chip{left:-24px;bottom:32px}
+}
+
+/* Placeholder de foto */
+.ph{display:grid;place-items:center;background:
+  radial-gradient(120% 90% at 20% 10%,rgba(255,255,255,.75),transparent 55%),
+  linear-gradient(145deg,#F1EEE7 0%,#E6E2D9 55%,#DDD8CD 100%);color:#B2AC9F}
+.ph .ic{width:28%;height:28%;max-width:72px;max-height:72px;stroke-width:1.3}
+
+/* ---------- Diferenciais ---------- */
+.perks{border-block:1px solid var(--line);background:var(--card)}
+.perks ul{list-style:none;margin:0;padding:8px 0;display:grid}
+.perks li{display:flex;align-items:center;gap:14px;padding:16px 0}
+.perks li + li{border-top:1px solid var(--line)}
+.ic-box{width:44px;height:44px;border-radius:12px;background:var(--accent-soft);color:var(--accent-strong);display:grid;place-items:center;flex:none}
+.perks b{display:block;font-size:16px;letter-spacing:-.015em}
+.perks small{display:block;color:var(--muted);font-size:14px;line-height:1.4}
+@media (min-width:760px){
+  .perks ul{grid-template-columns:repeat(3,1fr);padding:0}
+  .perks li{padding:28px 24px}
+  .perks li:first-child{padding-left:0}
+  .perks li + li{border-top:0;border-left:1px solid var(--line)}
+}
+
+/* ---------- Títulos de seção ---------- */
+.sec{padding:64px 0}
+@media (min-width:900px){.sec{padding:96px 0}}
+.eyebrow{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-strong);margin-bottom:10px}
+.sec h2{font-size:clamp(2rem,6vw,3rem);letter-spacing:-.04em}
+.sec .lead{color:var(--muted);margin-top:10px;max-width:46ch}
+
+/* ---------- Cardápio ---------- */
+.tabs{position:sticky;top:var(--header);z-index:30;background:rgba(250,250,247,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);margin-top:28px;border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-top:10px;padding-bottom:10px}
+.tabs .wrap::-webkit-scrollbar{display:none}
+.tab{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 16px;border-radius:999px;font-weight:600;font-size:14.5px;text-decoration:none;color:var(--muted);border:1px solid transparent;transition:background .2s,color .2s}
+.tab .ic{width:17px;height:17px}
+.tab:hover{color:var(--ink);background:rgba(17,17,17,.04)}
+.tab[aria-current="true"]{background:var(--ink);color:#fff}
+.menu{display:grid;gap:40px;padding-top:32px}
+.cat{scroll-margin-top:calc(var(--header) + 72px)}
+.cat-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+.cat-head h3{font-size:22px;letter-spacing:-.03em}
+.cat-head span{color:var(--muted);font-size:14px}
+.itens{list-style:none;margin:0;padding:4px 16px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow)}
+.item{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:14px;padding:14px 0}
+.item + .item{border-top:1px solid var(--line)}
+.thumb{width:64px;height:64px;border-radius:12px;overflow:hidden;flex:none}
+.thumb img,.thumb .ph{width:100%;height:100%;object-fit:cover}
+.thumb .ph .ic{width:26px;height:26px}
+.info{min-width:0}
+.info h4{font-size:16px;letter-spacing:-.015em;font-weight:700;line-height:1.25}
+.info p{color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.preco{display:block;font-weight:700;font-size:15px;margin-top:4px;font-variant-numeric:tabular-nums}
+.note{color:var(--muted);font-size:13.5px;margin-top:20px}
+@media (min-width:760px){
+  .itens{padding:4px 24px}
+  .item{grid-template-columns:80px 1fr auto;gap:20px;padding:18px 0}
+  .thumb{width:80px;height:80px}
+  .menu{grid-template-columns:1fr 1fr;gap:40px 32px}
+}
+
+/* Stepper +/− */
+.qty{min-width:44px;display:flex;justify-content:flex-end}
+.btn-add,.stepper button{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;border:1px solid var(--line-2);background:var(--card);color:var(--ink);transition:background .2s,border-color .2s,transform .15s}
+.btn-add:hover,.stepper button:hover{border-color:var(--ink)}
+.btn-add:active,.stepper button:active{transform:scale(.92)}
+.btn-add .ic,.stepper .ic{width:18px;height:18px;stroke-width:2.2}
+.stepper{display:flex;align-items:center;gap:2px;background:var(--ink);border-radius:12px;padding:2px;color:#fff}
+.stepper button{width:36px;height:36px;border:0;background:transparent;color:#fff;border-radius:10px}
+.stepper button:hover{background:rgba(255,255,255,.12)}
+.stepper output{min-width:20px;text-align:center;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+
+/* ---------- Barra do pedido ---------- */
+.cartbar{position:fixed;left:0;right:0;bottom:0;z-index:45;padding:0 12px calc(12px + env(safe-area-inset-bottom));pointer-events:none;transform:translateY(120%);transition:transform .35s var(--ease)}
+body.tem-pedido .cartbar{transform:none}
+.cartbar button{pointer-events:auto;width:100%;max-width:640px;margin:0 auto;display:flex;align-items:center;gap:14px;min-height:64px;padding:10px 10px 10px 16px;background:var(--ink);color:#fff;border:0;border-radius:16px;box-shadow:0 18px 40px -16px rgba(17,17,17,.55);text-align:left}
+.cartbar .count{width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,.14);display:grid;place-items:center;font-weight:800;font-size:14px;flex:none;font-variant-numeric:tabular-nums}
+.cartbar .resumo{flex:1;min-width:0}
+.cartbar .resumo b{display:block;font-size:15px}
+.cartbar .resumo small{display:block;font-size:13px;color:rgba(255,255,255,.66);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cartbar .tot{display:inline-flex;align-items:center;gap:6px;background:var(--accent-strong);border-radius:12px;padding:0 14px;min-height:44px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cartbar .tot .ic{width:16px;height:16px;stroke-width:2.2}
+
+/* Botão flutuante de WhatsApp */
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:44;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--ink);border:1px solid var(--line-2);box-shadow:var(--shadow);transition:bottom .35s var(--ease),transform .2s}
+.fab:hover{transform:translateY(-2px)}
+.fab .ic{width:22px;height:22px}
+body.tem-pedido .fab{opacity:0;visibility:hidden;transform:translateY(8px)}
+.fab{transition:opacity .25s,visibility .25s,transform .25s}
+
+/* ---------- Painel do pedido ---------- */
+dialog.sheet{padding:0;border:0;background:var(--bg);color:var(--ink);width:100%;max-width:100%;max-height:92dvh;margin:auto 0 0;border-radius:20px 20px 0 0;box-shadow:var(--shadow-lg);overflow:hidden}
+dialog.sheet[open]{display:flex;flex-direction:column}
+dialog.sheet::backdrop{background:rgba(17,17,17,.42);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+@media (min-width:640px){dialog.sheet{width:min(540px,calc(100% - 32px));margin:auto;border-radius:var(--r-lg);max-height:88dvh}}
+@media (prefers-reduced-motion:no-preference){
+  dialog.sheet[open]{animation:sheetIn .35s var(--ease)}
+  dialog.sheet[open]::backdrop{animation:fadeIn .3s ease}
+}
+@keyframes sheetIn{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.sheet form{display:flex;flex-direction:column;min-height:0;flex:1}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--line);background:var(--card)}
+.sheet-head h2{font-size:22px;letter-spacing:-.03em}
+.icon-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line-2);background:var(--card);display:grid;place-items:center}
+.sheet-body{overflow-y:auto;padding:20px;display:grid;gap:22px;flex:1;min-height:0;overscroll-behavior:contain}
+.sheet-foot{padding:14px 20px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--card)}
+.sheet-foot .btn{width:100%;min-height:52px;font-size:16px}
+.total-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;font-weight:600}
+.total-row strong{font-size:22px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.box{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:4px 16px}
+.linha{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:12px 0}
+.linha + .linha{border-top:1px solid var(--line)}
+.linha b{font-size:15px;font-weight:700;letter-spacing:-.01em}
+.linha small{grid-column:1;color:var(--muted);font-size:13.5px;font-variant-numeric:tabular-nums}
+.linha .qty{grid-row:1/3;grid-column:2}
+.vazio{padding:20px 0;text-align:center;color:var(--muted)}
+.aviso{display:flex;gap:10px;align-items:flex-start;background:var(--accent-soft);color:#7A2318;border-radius:12px;padding:12px 14px;font-size:14px}
+.aviso .ic{width:18px;height:18px;margin-top:2px}
+
+.field{display:grid;gap:6px}
+.field label,.field legend,.lbl{font-weight:600;font-size:14.5px}
+.field .opt{font-weight:500;color:var(--muted)}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+fieldset.field legend{padding:0;margin-bottom:6px}
+.input{width:100%;min-height:48px;padding:12px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--card);font-size:16px;transition:border-color .2s,box-shadow .2s}
+textarea.input{min-height:76px;resize:vertical;line-height:1.45}
+.input:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(17,17,17,.08)}
+.input[aria-invalid="true"]{border-color:var(--accent-strong);box-shadow:0 0 0 3px rgba(228,64,47,.12)}
+.hint{color:var(--muted);font-size:13.5px}
+.erro{color:#B42A1A;font-size:13.5px;font-weight:600;display:flex;gap:6px;align-items:center}
+.erro[hidden]{display:none}
+.erro .ic{width:15px;height:15px;stroke-width:2.2}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.chip{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--card);font-weight:600;font-size:15px;cursor:pointer;transition:border-color .2s,background .2s,box-shadow .2s;text-align:center}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip .ic{width:18px;height:18px}
+.chip:hover{border-color:#cfcbc1}
+.chip:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.chip:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.chips.invalid .chip{border-color:var(--accent-strong)}
+.cond{display:grid;gap:14px}
+.cond[hidden]{display:none}
+
+/* ---------- Horário e localização ---------- */
+.local .grid{display:grid;gap:20px;margin-top:32px}
+@media (min-width:900px){.local .grid{grid-template-columns:1fr 1.25fr;gap:24px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:24px}
+.info-list{list-style:none;margin:20px 0 24px;padding:0;display:grid;gap:18px}
+.info-list li{display:flex;gap:14px;align-items:flex-start}
+.info-list .ic-box{width:40px;height:40px}
+.info-list b{display:block;font-size:15.5px;letter-spacing:-.01em}
+.info-list span,.info-list a{color:var(--muted);font-size:15px;text-decoration:none}
+.info-list a:hover{color:var(--ink);text-decoration:underline}
+.card .ctas{display:flex;flex-wrap:wrap;gap:10px}
+.map{border-radius:var(--r-lg);overflow:hidden;min-height:320px;border:1px solid var(--line);box-shadow:var(--shadow);position:relative;background:#ECE9E2}
+.map iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.map-ph{position:absolute;inset:0;width:100%;border:0;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;padding:24px;background:
+  linear-gradient(rgba(255,255,255,.0),rgba(255,255,255,0)),
+  repeating-linear-gradient(0deg,transparent 0 46px,rgba(17,17,17,.045) 46px 47px),
+  repeating-linear-gradient(90deg,transparent 0 46px,rgba(17,17,17,.045) 46px 47px),
+  linear-gradient(145deg,#F1EEE7,#E3DFD5);color:var(--ink)}
+.map-ph .pin{width:56px;height:56px;border-radius:16px;background:var(--card);box-shadow:var(--shadow);display:grid;place-items:center;color:var(--accent-strong);transition:transform .25s var(--ease)}
+.map-ph:hover .pin{transform:translateY(-3px)}
+.map-ph .pin .ic{width:26px;height:26px}
+.map-ph b{font-size:16px}
+.map-ph small{color:var(--muted);font-size:14px}
+@media (min-width:900px){.map{min-height:100%}}
+
+/* ---------- Rodapé ---------- */
+footer{border-top:1px solid var(--line);padding:48px 0 calc(120px + env(safe-area-inset-bottom));background:var(--card)}
+footer .top{display:grid;gap:24px}
+@media (min-width:760px){footer .top{grid-template-columns:1fr auto;align-items:start}}
+footer p{color:var(--muted);font-size:14.5px;margin-top:8px}
+.foot-links{display:flex;flex-wrap:wrap;gap:10px}
+footer .bottom{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:var(--muted);font-size:13.5px}
+
+/* ---------- Animações de entrada ---------- */
+@media (prefers-reduced-motion:no-preference){
+  .js .reveal{opacity:0;transform:translateY(14px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+  .js .reveal.in{opacity:1;transform:none}
+  .js .reveal.d1{transition-delay:.08s}.js .reveal.d2{transition-delay:.16s}.js .reveal.d3{transition-delay:.24s}
+}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+
+<!-- Ícones de linha (estilo Lucide) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-nav" viewBox="0 0 24 24"><path d="M3 11 22 2l-9 19-2-8-8-2Z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1Z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.6 2.8.7a2 2 0 0 1 1.7 2Z"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3a2.5 2.5 0 0 0 2.5 2.5Z"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></symbol>
+  <symbol id="i-burger" viewBox="0 0 24 24"><path d="M4 11a8 6.5 0 0 1 16 0Z"/><path d="M3 14.5h18"/><path d="M4 17.5h16a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3Z"/></symbol>
+  <symbol id="i-utensils" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></symbol>
+  <symbol id="i-coffee" viewBox="0 0 24 24"><path d="M10 2v2M14 2v2M6 2v2M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/></symbol>
+  <symbol id="i-cup" viewBox="0 0 24 24"><path d="m6 8 1.75 12.28a2 2 0 0 0 2 1.72h4.54a2 2 0 0 0 2-1.72L18 8M5 8h14M7 15a6.5 6.5 0 0 1 5 0 6.5 6.5 0 0 0 5 0M12 8l1-6h2"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></symbol>
+  <symbol id="i-bike" viewBox="0 0 24 24"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm-3 11.5V14l-3-3 4-3 2 3h2"/></symbol>
+  <symbol id="i-pix" viewBox="0 0 24 24"><path d="m12 2.5 4 4-4 4-4-4Z"/><path d="m17.5 8 4 4-4 4-4-4Z"/><path d="m6.5 8 4 4-4 4-4-4Z"/><path d="m12 13.5 4 4-4 4-4-4Z"/></symbol>
+  <symbol id="i-cash" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M14.1 5.6a2 2 0 0 0 1.8 0l3.7-1.9a1 1 0 0 1 1.4.9v12.8a1 1 0 0 1-.6.9l-4.5 2.3a2 2 0 0 1-1.8 0l-4.2-2.1a2 2 0 0 0-1.8 0l-3.7 1.8A1 1 0 0 1 3 19.4V6.6a1 1 0 0 1 .6-.9l4.5-2.3a2 2 0 0 1 1.8 0ZM15 5.8v15M9 3.2v15"/></symbol>
+</svg>
+
+<a class="skip" href="#cardapio">Pular para o cardápio</a>
+
+<header class="header" id="topo">
+  <div class="wrap">
+    <a href="#" class="logo" aria-label="Paladar Lanches, início">Paladar <span>Lanches</span><i aria-hidden="true"></i></a>
+    <nav aria-label="Principal">
+      <a class="nav-link" href="#cardapio">Cardápio</a>
+      <a class="btn btn-primary btn-sm" data-wa href="https://wa.me/5583987543606" target="_blank" rel="noopener">
+        <svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span>Pedir<span class="hide-xs"> no WhatsApp</span></span>
+      </a>
+    </nav>
+  </div>
+</header>
+
+<main id="conteudo">
+
+  <!-- 1. HERO -->
+  <section class="hero" aria-labelledby="hero-titulo">
+    <div class="wrap">
+      <div>
+        <p class="status reveal" data-status role="status"><span class="dot" aria-hidden="true"></span><span data-status-text>Verificando horário…</span></p>
+        <h1 id="hero-titulo" class="reveal d1">Feito na hora, <em>do jeito certo.</em></h1>
+        <p class="sub reveal d2">Café da manhã, almoço sem balança e lanches no Grotão, todos os dias das 7h às 22h.</p>
+        <div class="ctas reveal d3">
+          <a class="btn btn-dark" href="#cardapio">Ver cardápio <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn-ghost" data-wa href="https://wa.me/5583987543606" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>WhatsApp</a>
+        </div>
+      </div>
+      <div class="hero-media reveal d2">
+        <div class="hero-photo" id="hero-photo"></div>
+        <div class="hero-chip" id="hero-chip" hidden>
+          <span class="ic-box"><svg class="ic" aria-hidden="true"><use href="#i-utensils"/></svg></span>
+          <div><b>Almoço sem balança</b><small data-chip-preco></small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. DIFERENCIAIS -->
+  <section class="perks" aria-label="Diferenciais">
+    <div class="wrap">
+      <ul>
+        <li class="reveal"><span class="ic-box"><svg class="ic" aria-hidden="true"><use href="#i-scale"/></svg></span><div><b>Almoço sem balança</b><small>Preço fixo e popular, sem surpresa no caixa.</small></div></li>
+        <li class="reveal d1"><span class="ic-box"><svg class="ic" aria-hidden="true"><use href="#i-flame"/></svg></span><div><b>Lanches na hora</b><small>Preparados quando você pede, sempre quentinhos.</small></div></li>
+        <li class="reveal d2"><span class="ic-box"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg></span><div><b>Aberto todo dia</b><small>De segunda a domingo, das 7h às 22h.</small></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 3. CARDÁPIO -->
+  <section class="sec" id="cardapio" aria-labelledby="cardapio-titulo" style="padding-bottom:0">
+    <div class="wrap">
+      <span class="eyebrow reveal">Cardápio</span>
+      <h2 id="cardapio-titulo" class="reveal d1">Escolha, some e peça.</h2>
+      <p class="lead reveal d2">Toque no <b>+</b> pra montar seu pedido. No fim, é só enviar pelo WhatsApp.</p>
+    </div>
+    <nav class="tabs" aria-label="Categorias do cardápio"><div class="wrap" id="tabs"></div></nav>
+    <div class="wrap">
+      <div class="menu" id="menu"></div>
+      <p class="note">Preços sujeitos a alteração. Fotos ilustrativas.</p>
+    </div>
+  </section>
+
+  <!-- 4. HORÁRIO E LOCALIZAÇÃO -->
+  <section class="sec local" id="local" aria-labelledby="local-titulo">
+    <div class="wrap">
+      <span class="eyebrow reveal">Onde estamos</span>
+      <h2 id="local-titulo" class="reveal d1">Passa aqui no Grotão.</h2>
+      <div class="grid">
+        <div class="card reveal">
+          <p class="status" data-status><span class="dot" aria-hidden="true"></span><span data-status-text>Verificando horário…</span></p>
+          <ul class="info-list">
+            <li><span class="ic-box"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg></span><div><b>Endereço</b><span data-endereco></span></div></li>
+            <li><span class="ic-box"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg></span><div><b>Horário</b><span>Todos os dias, das 7h às 22h</span></div></li>
+            <li><span class="ic-box"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg></span><div><b>WhatsApp</b><a data-wa data-telefone href="https://wa.me/5583987543606" target="_blank" rel="noopener"></a></div></li>
+          </ul>
+          <div class="ctas">
+            <a class="btn btn-dark" id="como-chegar" href="#" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-nav"/></svg>Como chegar</a>
+            <a class="btn btn-ghost" data-wa href="https://wa.me/5583987543606" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>WhatsApp</a>
+          </div>
+        </div>
+        <div class="map reveal d1" id="mapa">
+          <button type="button" class="map-ph" id="carregar-mapa">
+            <span class="pin"><svg class="ic" aria-hidden="true"><use href="#i-map"/></svg></span>
+            <b>Toque para ver o mapa</b>
+            <small>O mapa do Google só carrega quando você pedir.</small>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 5. RODAPÉ -->
+<footer>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <a href="#" class="logo">Paladar <span>Lanches</span><i aria-hidden="true"></i></a>
+        <p data-endereco></p>
+        <p>Todos os dias, 7h às 22h · <a data-wa data-telefone href="https://wa.me/5583987543606" target="_blank" rel="noopener"></a></p>
+      </div>
+      <div class="foot-links">
+        <a class="btn btn-ghost btn-sm" id="avaliar" href="#" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg>Avalie a gente no Google</a>
+        <a class="btn btn-ghost btn-sm" data-wa href="https://wa.me/5583987543606" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Fale com a gente</a>
+      </div>
+    </div>
+    <div class="bottom">
+      <span>© <span id="ano"></span> Paladar Lanches. João Pessoa, PB.</span>
+      <span id="credito"></span>
+    </div>
+  </div>
+</footer>
+
+<!-- Botão flutuante -->
+<a class="fab" data-wa href="https://wa.me/5583987543606" target="_blank" rel="noopener" aria-label="Conversar no WhatsApp"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg></a>
+
+<!-- Barra fixa do pedido -->
+<div class="cartbar" id="cartbar">
+  <button type="button" id="abrir-pedido" aria-haspopup="dialog" aria-controls="pedido" tabindex="-1">
+    <span class="count" id="bar-count">0</span>
+    <span class="resumo"><b>Ver pedido</b><small id="bar-itens"></small></span>
+    <span class="tot"><span id="bar-total">R$ 0,00</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+  </button>
+</div>
+<p class="sr-only" aria-live="polite" id="anuncio"></p>
+
+<!-- Painel do pedido -->
+<dialog class="sheet" id="pedido" aria-labelledby="pedido-titulo">
+  <form id="form-pedido" novalidate>
+    <div class="sheet-head">
+      <h2 id="pedido-titulo">Seu pedido</h2>
+      <button type="button" class="icon-btn" data-fechar aria-label="Fechar"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+
+    <div class="sheet-body">
+      <div class="aviso" id="aviso-fechado" hidden><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span>Estamos fechados agora. Você pode enviar o pedido, e ele será respondido quando abrirmos, às 7h.</span></div>
+
+      <div>
+        <div class="box" id="lista-pedido"></div>
+        <p class="erro" id="erro-itens" hidden><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span></span></p>
+      </div>
+
+      <div class="field">
+        <label for="f-nome">Seu nome</label>
+        <input class="input" id="f-nome" name="nome" autocomplete="name" aria-describedby="erro-nome">
+        <p class="erro" id="erro-nome" hidden><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span></span></p>
+      </div>
+
+      <fieldset class="field">
+        <legend>Como você quer receber?</legend>
+        <div class="chips" role="radiogroup">
+          <label class="chip"><input type="radio" name="modo" value="retirada" checked><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg>Retirada</label>
+          <label class="chip"><input type="radio" name="modo" value="entrega"><svg class="ic" aria-hidden="true"><use href="#i-bike"/></svg>Entrega</label>
+        </div>
+      </fieldset>
+
+      <div class="cond" id="campos-entrega" hidden>
+        <div class="field">
+          <label for="f-endereco">Endereço de entrega</label>
+          <textarea class="input" id="f-endereco" name="endereco" autocomplete="street-address" rows="2" placeholder="Rua, número e bairro" aria-describedby="erro-endereco dica-entrega"></textarea>
+          <p class="hint" id="dica-entrega"></p>
+          <p class="erro" id="erro-endereco" hidden><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span></span></p>
+        </div>
+        <div class="field">
+          <label for="f-ref">Ponto de referência <span class="opt">(opcional)</span></label>
+          <input class="input" id="f-ref" name="referencia">
+        </div>
+      </div>
+
+      <fieldset class="field" id="grupo-pagamento" aria-describedby="erro-pagamento">
+        <legend>Pagamento</legend>
+        <div class="chips" id="chips-pagamento">
+          <label class="chip"><input type="radio" name="pagamento" value="Pix"><svg class="ic" aria-hidden="true"><use href="#i-pix"/></svg>Pix</label>
+          <label class="chip"><input type="radio" name="pagamento" value="Dinheiro"><svg class="ic" aria-hidden="true"><use href="#i-cash"/></svg>Dinheiro</label>
+          <label class="chip"><input type="radio" name="pagamento" value="Cartão"><svg class="ic" aria-hidden="true"><use href="#i-card"/></svg>Cartão</label>
+        </div>
+        <p class="erro" id="erro-pagamento" hidden><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span></span></p>
+      </fieldset>
+
+      <div class="cond" id="campos-troco" hidden>
+        <div class="field">
+          <label for="f-troco">Troco para quanto? <span class="opt">(opcional)</span></label>
+          <input class="input" id="f-troco" name="troco" inputmode="decimal" placeholder="Ex.: 50" aria-describedby="erro-troco">
+          <p class="erro" id="erro-troco" hidden><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span></span></p>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="f-obs">Observação <span class="opt">(opcional)</span></label>
+        <textarea class="input" id="f-obs" name="obs" rows="2" placeholder="Ex.: sem cebola, maionese à parte"></textarea>
+      </div>
+    </div>
+
+    <div class="sheet-foot">
+      <div class="total-row"><span>Total</span><strong id="pedido-total">R$ 0,00</strong></div>
+      <button type="submit" class="btn btn-primary"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Enviar pedido no WhatsApp</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+/* =====================================================================
+   CONFIG — dados do negócio. Edite aqui.
+   ===================================================================== */
+const CONFIG = {
+  nome: "Paladar Lanches",
+  whatsapp: "5583987543606",              // só números: 55 + DDD + número
+  telefoneExibicao: "(83) 98754-3606",
+  endereco: "R. Laudina da Cunha Santos, 192 - Grotão, João Pessoa - PB, 58079-772",
+  fuso: "America/Recife",
+  abre: 7,                                // hora que abre (0–23)
+  fecha: 22,                              // hora que fecha (0–23)
+  lat: -7.1848983,
+  lng: -34.8832365,
+  placeId: "ChIJmWUmXe3prAcRO8kWZtv0t6E",
+  fotoHero: "",                           // ex.: "fotos/hero.jpg" — vazio mostra o placeholder
+  textoEntrega: "Taxa de entrega combinada pelo WhatsApp, conforme o bairro.",
+  creditoSite: "Site por [SEU NOME]",     // crédito no rodapé
+  creditoLink: ""                         // opcional: link do seu portfólio/Instagram
+};
+
+/* =====================================================================
+   CARDÁPIO — categorias e itens.
+   - preco: número (12 = R$ 12,00)
+   - foto:  caminho da imagem (ex.: "fotos/x-burguer.jpg"); vazio = placeholder
+   ⚠ TODOS OS PREÇOS ABAIXO SÃO DE EXEMPLO — CONFIRMAR COM O DONO.
+   ===================================================================== */
+const CARDAPIO = [
+  { id: "lanches", nome: "Lanches", icone: "burger", itens: [
+    { id: "x-burguer",  nome: "X-Burguer",       desc: "Pão, hambúrguer, queijo e molho da casa.",          preco: 12, foto: "" }, // confirmar com o dono
+    { id: "x-salada",   nome: "X-Salada",        desc: "Hambúrguer, queijo, alface, tomate e maionese.",    preco: 14, foto: "" }, // confirmar com o dono
+    { id: "x-bacon",    nome: "X-Bacon",         desc: "Hambúrguer, queijo e bacon crocante.",              preco: 17, foto: "" }, // confirmar com o dono
+    { id: "x-tudo",     nome: "X-Tudo",          desc: "Hambúrguer, ovo, bacon, presunto, queijo e salada.", preco: 22, foto: "" }, // confirmar com o dono
+    { id: "cachorro",   nome: "Cachorro-quente", desc: "Pão, salsicha, molho, milho e batata palha.",       preco: 10, foto: "" }, // confirmar com o dono
+    { id: "misto",      nome: "Misto quente",    desc: "Pão na chapa com presunto e queijo.",               preco: 7,  foto: "" }  // confirmar com o dono
+  ]},
+  { id: "almoco", nome: "Almoço", icone: "utensils", itens: [
+    { id: "self-service", nome: "Self-service sem balança", desc: "Monte seu prato à vontade, por preço fixo.", preco: 18, foto: "" }, // confirmar com o dono
+    { id: "prato-feito",  nome: "Prato feito",              desc: "Arroz, feijão, salada e a mistura do dia.",  preco: 16, foto: "" }, // confirmar com o dono
+    { id: "marmitex",     nome: "Marmitex",                 desc: "Almoço completo pra levar.",                 preco: 17, foto: "" }  // confirmar com o dono
+  ]},
+  { id: "cafe", nome: "Café da manhã", icone: "coffee", itens: [
+    { id: "cuscuz",  nome: "Cuscuz com ovo",            desc: "Cuscuz nordestino com ovo e manteiga.", preco: 8, foto: "" }, // confirmar com o dono
+    { id: "tapioca", nome: "Tapioca com queijo coalho", desc: "Tapioca na chapa com queijo coalho.",   preco: 8, foto: "" }, // confirmar com o dono
+    { id: "cafe-leite", nome: "Café com leite",         desc: "Café passado com leite quente.",        preco: 4, foto: "" }  // confirmar com o dono
+  ]},
+  { id: "bebidas", nome: "Bebidas", icone: "cup", itens: [
+    { id: "suco",  nome: "Suco natural",      desc: "Feito com a fruta. Pergunte os sabores do dia.", preco: 6, foto: "" }, // confirmar com o dono
+    { id: "refri", nome: "Refrigerante lata", desc: "Lata 350 ml, vários sabores.",                   preco: 6, foto: "" }, // confirmar com o dono
+    { id: "agua",  nome: "Água",              desc: "Água mineral sem gás.",                          preco: 3, foto: "" }  // confirmar com o dono
+  ]}
+];
+
+/* ===================================================================== */
+(() => {
+  const $  = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const brl = v => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  const icon = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+  const media = (foto, alt, ic) => foto
+    ? `<img src="${esc(foto)}" alt="${esc(alt)}" loading="lazy" decoding="async">`
+    : `<div class="ph" aria-hidden="true">${icon(ic)}</div>`;
+  const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const ITENS = new Map();
+  CARDAPIO.forEach(c => c.itens.forEach(i => ITENS.set(i.id, { ...i, icone: c.icone })));
+
+  /* ---------- Dados fixos na página ---------- */
+  const waBase = `https://wa.me/${CONFIG.whatsapp}`;
+  $$("[data-wa]").forEach(a => a.href = waBase);
+  $$("[data-telefone]").forEach(a => a.textContent = CONFIG.telefoneExibicao);
+  $$("[data-endereco]").forEach(el => el.textContent = CONFIG.endereco);
+  $("#como-chegar").href = `https://www.google.com/maps/dir/?api=1&destination=${CONFIG.lat},${CONFIG.lng}`;
+  $("#avaliar").href = `https://search.google.com/local/writereview?placeid=${CONFIG.placeId}`;
+  $("#ano").textContent = new Date().getFullYear();
+  const cred = $("#credito");
+  if (CONFIG.creditoLink) cred.innerHTML = `<a href="${esc(CONFIG.creditoLink)}" target="_blank" rel="noopener">${esc(CONFIG.creditoSite)}</a>`;
+  else cred.textContent = CONFIG.creditoSite;
+  $("#dica-entrega").textContent = CONFIG.textoEntrega;
+
+  $("#hero-photo").innerHTML = media(CONFIG.fotoHero, "Lanche da Paladar Lanches", "burger");
+  const ss = ITENS.get("self-service");
+  if (ss) { $("[data-chip-preco]").textContent = `Preço fixo · ${brl(ss.preco)}`; $("#hero-chip").hidden = false; }
+
+  /* ---------- Aberto / fechado (horário de João Pessoa) ---------- */
+  let aberto = false;
+  function atualizarStatus() {
+    const p = new Intl.DateTimeFormat("en-US", { timeZone: CONFIG.fuso, hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(new Date());
+    const h = +p.find(x => x.type === "hour").value, m = +p.find(x => x.type === "minute").value;
+    const min = h * 60 + m;
+    aberto = min >= CONFIG.abre * 60 && min < CONFIG.fecha * 60;
+    const txt = aberto ? "Aberto agora" : `Fechado · abre às ${CONFIG.abre}h`;
+    $$("[data-status]").forEach(el => { el.classList.toggle("open", aberto); $("[data-status-text]", el).textContent = txt; });
+    $("#aviso-fechado").hidden = aberto;
+  }
+  atualizarStatus();
+  setInterval(atualizarStatus, 60000);
+
+  /* ---------- Cardápio ---------- */
+  let carrinho = {};
+  try { carrinho = JSON.parse(localStorage.getItem("paladar:carrinho")) || {}; } catch (e) {}
+  Object.keys(carrinho).forEach(id => { if (!ITENS.has(id) || !(carrinho[id] > 0)) delete carrinho[id]; });
+
+  const stepper = (id) => {
+    const q = carrinho[id] || 0, n = esc(ITENS.get(id).nome);
+    return q === 0
+      ? `<button type="button" class="btn-add" data-add="${id}" aria-label="Adicionar ${n}">${icon("plus")}</button>`
+      : `<div class="stepper"><button type="button" data-sub="${id}" aria-label="Remover um ${n}">${icon("minus")}</button><output aria-label="Quantidade de ${n}">${q}</output><button type="button" data-add="${id}" aria-label="Adicionar mais um ${n}">${icon("plus")}</button></div>`;
+  };
+
+  $("#tabs").innerHTML = CARDAPIO.map((c, i) =>
+    `<a class="tab" href="#cat-${c.id}" data-tab="${c.id}"${i === 0 ? ' aria-current="true"' : ""}>${icon(c.icone)}${esc(c.nome)}</a>`).join("");
+
+  $("#menu").innerHTML = CARDAPIO.map(c => `
+    <div class="cat reveal" id="cat-${c.id}">
+      <div class="cat-head"><h3>${esc(c.nome)}</h3><span>${c.itens.length} ${c.itens.length === 1 ? "item" : "itens"}</span></div>
+      <ul class="itens">${c.itens.map(i => `
+        <li class="item">
+          <div class="thumb">${media(i.foto, i.nome, c.icone)}</div>
+          <div class="info"><h4>${esc(i.nome)}</h4><p title="${esc(i.desc)}">${esc(i.desc)}</p><span class="preco">${brl(i.preco)}</span></div>
+          <div class="qty" data-qty="${i.id}">${stepper(i.id)}</div>
+        </li>`).join("")}
+      </ul>
+    </div>`).join("");
+
+  // Aba ativa conforme a rolagem
+  const tabs = $$(".tab");
+  const marcarAba = id => tabs.forEach(t => {
+    const on = t.dataset.tab === id;
+    on ? t.setAttribute("aria-current", "true") : t.removeAttribute("aria-current");
+    if (on) t.scrollIntoView({ block: "nearest", inline: "nearest", behavior: reduz ? "auto" : "smooth" });
+  });
+  const ioAba = new IntersectionObserver(es => {
+    es.forEach(e => { if (e.isIntersecting) marcarAba(e.target.id.replace("cat-", "")); });
+  }, { rootMargin: "-140px 0px -60% 0px" });
+  $$(".cat").forEach(c => ioAba.observe(c));
+
+  /* ---------- Carrinho ---------- */
+  const totalItens = () => Object.values(carrinho).reduce((a, b) => a + b, 0);
+  const totalValor = () => Object.entries(carrinho).reduce((s, [id, q]) => s + ITENS.get(id).preco * q, 0);
+
+  function renderLista() {
+    const ids = Object.keys(carrinho);
+    $("#lista-pedido").innerHTML = ids.length
+      ? ids.map(id => { const i = ITENS.get(id), q = carrinho[id];
+          return `<div class="linha"><b>${esc(i.nome)}</b><small>${q} × ${brl(i.preco)} = ${brl(i.preco * q)}</small><div class="qty" data-qty="${id}">${stepper(id)}</div></div>`; }).join("")
+      : `<p class="vazio">Seu pedido está vazio. Adicione itens do cardápio.</p>`;
+    $("#pedido-total").textContent = brl(totalValor());
+  }
+
+  function atualizar(id, foco) {
+    try { localStorage.setItem("paladar:carrinho", JSON.stringify(carrinho)); } catch (e) {}
+    if (id) $$(`[data-qty="${id}"]`).forEach(el => el.innerHTML = stepper(id));
+    const n = totalItens();
+    document.body.classList.toggle("tem-pedido", n > 0);
+    $("#abrir-pedido").tabIndex = n > 0 ? 0 : -1;
+    $("#bar-count").textContent = n;
+    $("#bar-total").textContent = brl(totalValor());
+    $("#bar-itens").textContent = Object.entries(carrinho).map(([i, q]) => `${q}× ${ITENS.get(i).nome}`).join(", ");
+    if ($("#pedido").open) renderLista();
+    if (foco) {
+      const escopo = foco.scope;
+      const alvo = $(`[data-${foco.acao}="${id}"]`, escopo) || $(`[data-qty="${id}"] button`, escopo) || $("[data-fechar]", escopo);
+      alvo && alvo.focus();
+    }
+  }
+
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-add],[data-sub]");
+    if (!b) return;
+    const add = b.hasAttribute("data-add"), id = add ? b.dataset.add : b.dataset.sub;
+    carrinho[id] = Math.max(0, (carrinho[id] || 0) + (add ? 1 : -1));
+    if (!carrinho[id]) delete carrinho[id];
+    const scope = b.closest("dialog") || b.closest(".item") || document;
+    atualizar(id, { acao: add ? "add" : "sub", scope });
+    $("#anuncio").textContent = `${ITENS.get(id).nome}: ${carrinho[id] || 0}. Total ${brl(totalValor())}.`;
+    if (add && !reduz && b.closest(".item")) { const c = $("#bar-count"); c.animate?.([{ transform: "scale(1.25)" }, { transform: "scale(1)" }], { duration: 250 }); }
+  });
+  atualizar();
+
+  /* ---------- Painel do pedido ---------- */
+  const dlg = $("#pedido"), form = $("#form-pedido");
+  let ultimoFoco = null;
+
+  // Restaura dados do cliente (nome/endereço) salvos no aparelho
+  try { const c = JSON.parse(localStorage.getItem("paladar:cliente")) || {};
+    if (c.nome) form.nome.value = c.nome; if (c.endereco) form.endereco.value = c.endereco; if (c.referencia) form.referencia.value = c.referencia; } catch (e) {}
+
+  function abrir() {
+    ultimoFoco = document.activeElement;
+    renderLista(); limparErros(); condicionais();
+    dlg.showModal();
+    document.documentElement.style.overflow = "hidden";
+    $(".sheet-body", dlg).scrollTop = 0;
+  }
+  function fechar() { dlg.close(); }
+  dlg.addEventListener("close", () => { document.documentElement.style.overflow = ""; ultimoFoco && ultimoFoco.focus && ultimoFoco.focus(); });
+  $("#abrir-pedido").addEventListener("click", abrir);
+  $("[data-fechar]").addEventListener("click", fechar);
+  dlg.addEventListener("click", e => { if (e.target === dlg) fechar(); });
+
+  function condicionais() {
+    $("#campos-entrega").hidden = form.modo.value !== "entrega";
+    $("#campos-troco").hidden = form.pagamento.value !== "Dinheiro";
+  }
+  form.addEventListener("change", e => { condicionais(); if (e.target.name === "pagamento") erro("pagamento", ""); });
+  form.addEventListener("input", e => { const n = e.target.name; if (["nome","endereco","troco"].includes(n)) erro(n, ""); });
+
+  function erro(campo, msg) {
+    const p = $(`#erro-${campo}`); if (!p) return;
+    $("span", p).textContent = msg; p.hidden = !msg;
+    if (campo === "pagamento") $("#chips-pagamento").classList.toggle("invalid", !!msg);
+    else if (form[campo]) msg ? form[campo].setAttribute("aria-invalid", "true") : form[campo].removeAttribute("aria-invalid");
+  }
+  function limparErros() { ["itens","nome","endereco","pagamento","troco"].forEach(c => erro(c, "")); }
+  const numero = s => { const v = parseFloat(String(s).replace(/[^\d,.]/g, "").replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".")); return isNaN(v) ? NaN : v; };
+
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    limparErros();
+    const f = form, total = totalValor(), erros = [];
+    const dados = {
+      nome: f.nome.value.trim(), modo: f.modo.value, endereco: f.endereco.value.trim(),
+      referencia: f.referencia.value.trim(), pagamento: f.pagamento.value, troco: f.troco.value.trim(), obs: f.obs.value.trim()
+    };
+    if (!totalItens()) { erro("itens", "Adicione pelo menos um item ao pedido."); erros.push($("[data-fechar]")); }
+    if (dados.nome.length < 2) { erro("nome", "Informe seu nome."); erros.push(f.nome); }
+    if (dados.modo === "entrega" && dados.endereco.length < 6) { erro("endereco", "Informe o endereço com rua, número e bairro."); erros.push(f.endereco); }
+    if (!dados.pagamento) { erro("pagamento", "Escolha a forma de pagamento."); erros.push(f.pagamento[0]); }
+    let troco = NaN;
+    if (dados.pagamento === "Dinheiro" && dados.troco) {
+      troco = numero(dados.troco);
+      if (isNaN(troco)) { erro("troco", "Digite um valor válido, ex.: 50."); erros.push(f.troco); }
+      else if (troco < total) { erro("troco", `O valor precisa ser maior que o total (${brl(total)}).`); erros.push(f.troco); }
+    }
+    if (erros.length) { erros[0].focus(); erros[0].scrollIntoView?.({ block: "center", behavior: reduz ? "auto" : "smooth" }); return; }
+
+    try { localStorage.setItem("paladar:cliente", JSON.stringify({ nome: dados.nome, endereco: dados.endereco, referencia: dados.referencia })); } catch (e) {}
+
+    const L = [];
+    L.push(`*Novo pedido · ${CONFIG.nome}*`, "");
+    Object.entries(carrinho).forEach(([id, q]) => { const i = ITENS.get(id); L.push(`${q}x ${i.nome} · ${brl(i.preco * q)}`); });
+    L.push("", `*Total: ${brl(total)}*`);
+    if (dados.modo === "entrega") L.push("_(sem a taxa de entrega)_");
+    L.push("", `*Nome:* ${dados.nome}`);
+    L.push(`*Receber:* ${dados.modo === "entrega" ? "Entrega" : "Retirada no local"}`);
+    if (dados.modo === "entrega") {
+      L.push(`*Endereço:* ${dados.endereco}`);
+      if (dados.referencia) L.push(`*Referência:* ${dados.referencia}`);
+    }
+    let pg = dados.pagamento;
+    if (pg === "Dinheiro") pg += isNaN(troco) ? " (sem troco)" : ` (troco para ${brl(troco)})`;
+    L.push(`*Pagamento:* ${pg}`);
+    if (dados.obs) L.push(`*Observação:* ${dados.obs}`);
+
+    const url = `${waBase}?text=${encodeURIComponent(L.join("\n"))}`;
+    const w = window.open(url, "_blank");
+    if (!w) location.href = url;
+  });
+
+  /* ---------- Mapa sob demanda ---------- */
+  $("#carregar-mapa").addEventListener("click", () => {
+    const f = document.createElement("iframe");
+    f.src = `https://www.google.com/maps?q=${CONFIG.lat},${CONFIG.lng}&z=17&hl=pt-BR&output=embed`;
+    f.title = `Mapa com a localização da ${CONFIG.nome}`;
+    f.referrerPolicy = "no-referrer-when-downgrade";
+    f.setAttribute("allowfullscreen", "");
+    $("#mapa").replaceChildren(f);
+    f.focus();
+  });
+
+  /* ---------- Cabeçalho e animações ---------- */
+  const hdr = $(".header");
+  const onScroll = () => hdr.classList.toggle("scrolled", scrollY > 8);
+  addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+  const rv = $$(".reveal");
+  if (reduz || !("IntersectionObserver" in window)) rv.forEach(el => el.classList.add("in"));
+  else {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+    rv.forEach(el => io.observe(el));
+  }
+})();
+</script>
+</body>
+</html>
