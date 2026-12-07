@@ -1,0 +1,1416 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Paladar Lanches | Lanches e almoço no Grotão, João Pessoa</title>
+<meta name="description" content="Paladar Lanches no Grotão, João Pessoa: café da manhã com cafezinho, almoço self-service sem balança com preço fixo e lanches feitos na hora. Aberto todos os dias, das 7h às 22h. Peça pelo WhatsApp.">
+<meta name="theme-color" content="#D7261E">
+<meta name="format-detection" content="telephone=no">
+
+<!-- Open Graph (como o link aparece no WhatsApp, Facebook etc.) -->
+<meta property="og:type" content="restaurant">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Paladar Lanches">
+<meta property="og:title" content="Paladar Lanches | Lanches e almoço no Grotão, João Pessoa">
+<meta property="og:description" content="Café da manhã, almoço sem balança e lanches feitos na hora. Todo dia, das 7h às 22h. Peça pelo WhatsApp!">
+<!-- Quando tiver domínio e uma foto de capa (1200x630), descomente e ajuste:
+<meta property="og:url" content="https://SEU-DOMINIO.com.br/">
+<meta property="og:image" content="https://SEU-DOMINIO.com.br/capa.jpg">
+-->
+<meta name="twitter:card" content="summary">
+
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍔</text></svg>">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap">
+
+<!-- Dados estruturados para o Google (SEO local). Se mudar endereço, telefone ou horário, atualize aqui também. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Restaurant",
+  "name": "Paladar Lanches",
+  "description": "Lanchonete de bairro com café da manhã, almoço self-service sem balança com preço fixo e lanches feitos na hora.",
+  "telephone": "+55-83-98754-3606",
+  "priceRange": "$",
+  "servesCuisine": ["Lanches", "Hambúrguer", "Comida caseira", "Self-service", "Café da manhã", "Nordestina"],
+  "acceptsReservations": false,
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "R. Laudina da Cunha Santos, 192 - Grotão",
+    "addressLocality": "João Pessoa",
+    "addressRegion": "PB",
+    "postalCode": "58079-772",
+    "addressCountry": "BR"
+  },
+  "geo": {
+    "@type": "GeoCoordinates",
+    "latitude": -7.1848983,
+    "longitude": -34.8832365
+  },
+  "hasMap": "https://www.google.com/maps/search/?api=1&query=Paladar%20Lanches&query_place_id=ChIJmWUmXe3prAcRO8kWZtv0t6E",
+  "openingHoursSpecification": [
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+      "opens": "07:00",
+      "closes": "22:00"
+    }
+  ]
+}
+</script>
+
+<style>
+/* =========================================================
+   CORES E MEDIDAS
+   ========================================================= */
+:root{
+  --vermelho:#D7261E;
+  --vermelho-escuro:#A8140E;
+  --amarelo:#FFB703;
+  --amarelo-escuro:#D99A00;
+  --creme:#FFF7EC;
+  --creme-2:#FFEFD9;
+  --marrom:#2A1710;
+  --texto:#3D2A22;
+  --texto-suave:#6E5549;
+  --verde:#1FA855;          /* verde de marca (ícone flutuante, detalhes) */
+  --verde-botao:#15853F;    /* um tom mais fechado para texto branco passar no contraste (WCAG AA) */
+  --verde-sombra:#0D5E2B;
+  --branco:#fff;
+  --borda:#F0DCC4;
+  --raio:18px;
+  --raio-g:28px;
+  --header-h:68px;
+  --barra-h:0px;
+  --sombra-card:0 2px 0 var(--borda), 0 10px 30px -18px rgba(42,23,16,.35);
+  --titulo:"Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --corpo:"Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--creme);color:var(--texto);
+  font:400 1rem/1.55 var(--corpo);
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3{font-family:var(--titulo);color:var(--marrom);line-height:1.1;margin:0}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+
+:focus-visible{outline:3px solid var(--marrom);outline-offset:3px;border-radius:10px}
+.hero :focus-visible{outline-color:#fff}
+
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.pular{position:absolute;left:12px;top:-60px;z-index:200;background:var(--marrom);color:#fff;padding:10px 16px;border-radius:12px;font-weight:800;text-decoration:none}
+.pular:focus{top:12px}
+
+.container{width:min(1140px,100% - 32px);margin-inline:auto}
+section[id]{scroll-margin-top:calc(var(--header-h) + 12px)}
+
+/* =========================================================
+   BOTÕES (efeito 3D com sombra sólida)
+   ========================================================= */
+.btn{
+  --bg:var(--amarelo);--fg:var(--marrom);--sh:var(--amarelo-escuro);
+  display:inline-flex;align-items:center;justify-content:center;gap:.5em;
+  min-height:48px;padding:.7em 1.35em;border:0;border-radius:999px;
+  background:var(--bg);color:var(--fg);
+  font:800 1.02rem/1.1 var(--corpo);text-decoration:none;cursor:pointer;
+  box-shadow:0 5px 0 var(--sh);
+  transform:translateY(0);transition:transform .12s ease, box-shadow .12s ease, filter .12s;
+  -webkit-tap-highlight-color:transparent;white-space:nowrap;
+}
+.btn:hover{filter:brightness(1.04);transform:translateY(-1px);box-shadow:0 6px 0 var(--sh)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--sh)}
+.btn svg{width:1.25em;height:1.25em;flex:none}
+.btn--verde{--bg:var(--verde-botao);--fg:#fff;--sh:var(--verde-sombra)}
+.btn--vermelho{--bg:var(--vermelho);--fg:#fff;--sh:var(--vermelho-escuro)}
+.btn--branco{--bg:#fff;--fg:var(--marrom);--sh:#E8CFB3}
+.btn--contorno{--bg:transparent;--fg:#fff;--sh:transparent;box-shadow:inset 0 0 0 2.5px rgba(255,255,255,.85)}
+.btn--contorno:hover{box-shadow:inset 0 0 0 2.5px #fff;background:rgba(255,255,255,.1)}
+.btn--contorno:active{transform:translateY(2px);box-shadow:inset 0 0 0 2.5px #fff}
+.btn--pequeno{min-height:42px;padding:.55em 1.05em;font-size:.95rem;box-shadow:0 4px 0 var(--sh)}
+.btn--bloco{width:100%}
+.btn[disabled]{opacity:.55;cursor:not-allowed;transform:none}
+
+/* =========================================================
+   FAIXA DE PRÉVIA
+   ========================================================= */
+.faixa-previa{
+  background:var(--amarelo);color:var(--marrom);text-align:center;
+  font-weight:800;font-size:.88rem;padding:.5em 1em;
+  background-image:repeating-linear-gradient(-45deg,rgba(255,255,255,.18) 0 12px,transparent 12px 24px);
+}
+
+/* =========================================================
+   CABEÇALHO
+   ========================================================= */
+.topo{
+  position:sticky;top:0;z-index:60;
+  background:rgba(255,247,236,.94);
+  -webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px);
+  border-bottom:2px solid var(--borda);
+}
+.topo__in{display:flex;align-items:center;gap:12px;min-height:var(--header-h);padding-block:8px}
+.logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto}
+.logo__icone{
+  width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:1.45rem;
+  background:var(--vermelho);box-shadow:0 3px 0 var(--vermelho-escuro), inset 0 0 0 3px var(--amarelo);
+}
+.logo__txt{display:flex;flex-direction:column;line-height:.9}
+.logo__nome{font:800 1.55rem/1 var(--titulo);color:var(--vermelho);letter-spacing:-.01em}
+.logo__sub{
+  align-self:flex-start;margin-top:2px;font:800 .7rem/1 var(--corpo);letter-spacing:.22em;text-transform:uppercase;
+  background:var(--amarelo);color:var(--marrom);padding:3px 6px 2px;border-radius:6px;transform:rotate(-2deg);
+}
+.menu{display:none;gap:4px}
+.menu a{
+  text-decoration:none;font-weight:800;color:var(--marrom);padding:.55em .9em;border-radius:999px;
+}
+.menu a:hover{background:var(--creme-2)}
+.topo .btn{flex:none}
+.btn-menu{
+  width:46px;height:46px;border-radius:14px;border:2px solid var(--borda);background:#fff;display:grid;place-items:center;cursor:pointer;
+}
+.btn-menu svg{width:22px;height:22px}
+.menu-movel{border-top:2px solid var(--borda);background:var(--creme);padding:8px 0 14px}
+.menu-movel a{display:block;padding:.8em 4px;font-weight:800;font-size:1.05rem;text-decoration:none;color:var(--marrom);border-bottom:1px dashed var(--borda)}
+.topo .rotulo-longo{display:none}
+@media (min-width:860px){
+  .menu{display:flex}
+  .btn-menu,.menu-movel{display:none!important}
+  .topo .rotulo-longo{display:inline}
+  .topo .rotulo-curto{display:none}
+}
+
+/* =========================================================
+   HERO
+   ========================================================= */
+.hero{
+  position:relative;color:#fff;overflow:hidden;
+  background:
+    radial-gradient(circle at 85% 10%, rgba(255,183,3,.35), transparent 40%),
+    radial-gradient(circle at 0% 100%, rgba(0,0,0,.18), transparent 45%),
+    var(--vermelho);
+}
+.hero::before{ /* pontinhos de fundo */
+  content:"";position:absolute;inset:0;opacity:.13;pointer-events:none;
+  background-image:radial-gradient(#fff 1.6px, transparent 1.7px);background-size:26px 26px;
+}
+.hero__in{position:relative;display:grid;gap:28px;padding-block:28px 40px}
+.selo{
+  display:inline-flex;align-items:center;gap:.55em;background:#fff;color:var(--marrom);
+  font-weight:800;font-size:.92rem;padding:.45em .95em .45em .75em;border-radius:999px;
+  box-shadow:0 3px 0 rgba(0,0,0,.18);
+}
+.selo__ponto{width:10px;height:10px;border-radius:50%;background:#9A8B84;flex:none}
+.selo.aberto .selo__ponto{background:var(--verde);box-shadow:0 0 0 0 rgba(31,168,85,.6);animation:pulso 2s infinite}
+.selo.fechado .selo__ponto{background:var(--vermelho)}
+@keyframes pulso{70%{box-shadow:0 0 0 9px rgba(31,168,85,0)}100%{box-shadow:0 0 0 0 rgba(31,168,85,0)}}
+.hero h1{
+  color:#fff;font-size:clamp(2.35rem,9vw,4.1rem);font-weight:800;letter-spacing:-.015em;margin:18px 0 14px;
+  text-shadow:0 3px 0 rgba(0,0,0,.15);
+}
+.hero h1 .destaque{color:var(--amarelo);display:inline-block}
+.hero__sub{font-size:clamp(1.05rem,3.6vw,1.22rem);max-width:34em;color:#FFF1EA}
+.hero__sub strong{color:#fff}
+.hero__botoes{display:flex;flex-wrap:wrap;gap:14px 12px;margin-top:24px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0;padding:0;list-style:none}
+.chip{
+  display:inline-flex;align-items:center;gap:.4em;font-weight:700;font-size:.9rem;
+  padding:.38em .85em;border-radius:999px;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.35);
+}
+
+/* Ilustração */
+.ilustra{position:relative;width:min(340px,82vw);aspect-ratio:1;margin:6px auto 0}
+.ilustra__prato{
+  position:absolute;inset:14%;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle,#fff 0 56%,#FFE7C4 57% 63%,#fff 64%);
+  box-shadow:0 12px 0 rgba(0,0,0,.16), inset 0 0 0 6px var(--amarelo);
+  font-size:clamp(4.4rem,22vw,6.6rem);
+}
+.ilustra__prato span{display:block;animation:balanca 4s ease-in-out infinite;filter:drop-shadow(0 6px 0 rgba(0,0,0,.08))}
+.bolha{
+  position:absolute;width:24%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+  font-size:clamp(1.7rem,7vw,2.3rem);background:var(--amarelo);box-shadow:0 5px 0 var(--amarelo-escuro);
+  animation:flutua 5s ease-in-out infinite;
+}
+.bolha:nth-child(2){top:0;left:4%;background:#fff;box-shadow:0 5px 0 #F2D9BF;animation-delay:-1s}
+.bolha:nth-child(3){top:4%;right:2%;animation-delay:-2.2s}
+.bolha:nth-child(4){bottom:4%;left:0;animation-delay:-3.1s}
+.bolha:nth-child(5){bottom:0;right:6%;background:#fff;box-shadow:0 5px 0 #F2D9BF;animation-delay:-.4s}
+.bolha:nth-child(6){top:42%;right:-6%;width:18%;font-size:clamp(1.3rem,5vw,1.7rem);background:var(--marrom);box-shadow:0 4px 0 #000;animation-delay:-1.7s}
+.etiqueta-preco{
+  position:absolute;left:-4%;top:40%;transform:rotate(-10deg);
+  background:var(--marrom);color:var(--amarelo);font:800 1rem/1 var(--titulo);padding:.55em .8em .45em;border-radius:12px;
+  box-shadow:0 4px 0 #000;text-align:center;
+}
+.etiqueta-preco small{display:block;color:#fff;font:700 .68rem/1.1 var(--corpo);letter-spacing:.06em;text-transform:uppercase}
+@keyframes flutua{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(4deg)}}
+@keyframes balanca{0%,100%{transform:rotate(-4deg) scale(1)}50%{transform:rotate(4deg) scale(1.04)}}
+
+.onda{display:block;width:100%;height:56px;margin-top:-1px;color:var(--creme)}
+.hero .onda{position:relative}
+
+@media (min-width:860px){
+  .hero__in{grid-template-columns:1.15fr .85fr;align-items:center;padding-block:56px 40px}
+  .ilustra{width:min(420px,100%)}
+  .onda{height:90px}
+}
+
+/* =========================================================
+   SEÇÕES GERAIS
+   ========================================================= */
+.secao{padding-block:56px}
+.secao__topo{text-align:center;max-width:640px;margin:0 auto 30px}
+.secao__kicker{
+  display:inline-block;font:800 .8rem/1 var(--corpo);letter-spacing:.16em;text-transform:uppercase;color:var(--vermelho);
+  margin-bottom:10px;
+}
+.secao h2{font-size:clamp(1.9rem,6.5vw,2.75rem);font-weight:800}
+.secao__desc{margin-top:10px;color:var(--texto-suave);font-size:1.05rem}
+.card{background:#fff;border:2px solid var(--borda);border-radius:var(--raio-g);box-shadow:var(--sombra-card)}
+
+/* Destaques */
+.destaques{padding-top:12px}
+.destaques__grade{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.destaque-card{padding:22px 20px;display:flex;gap:16px;align-items:flex-start}
+.destaque-card__icone{
+  flex:none;width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-size:1.9rem;
+  background:var(--creme-2);transform:rotate(-6deg);box-shadow:0 4px 0 var(--borda);
+}
+.destaque-card:nth-child(2) .destaque-card__icone{background:#FFE1DC;transform:rotate(5deg)}
+.destaque-card:nth-child(3) .destaque-card__icone{background:#FFF0C2}
+.destaque-card:nth-child(4) .destaque-card__icone{background:#DDF5E6;transform:rotate(6deg)}
+.destaque-card h3{font-size:1.3rem;margin-bottom:4px}
+.destaque-card p{color:var(--texto-suave);font-size:.97rem}
+@media (min-width:1000px){.destaques__grade{grid-template-columns:repeat(4,1fr)}.destaque-card{flex-direction:column}}
+
+/* =========================================================
+   CARDÁPIO
+   ========================================================= */
+.cardapio{background:linear-gradient(var(--creme),var(--creme-2) 30%,var(--creme-2) 85%,var(--creme))}
+.abas{
+  position:sticky;top:var(--header-h);z-index:40;
+  background:rgba(255,239,217,.95);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  border-block:2px solid var(--borda);margin-bottom:22px;
+}
+.abas__lista{
+  display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px 16px;margin:0 auto;max-width:1140px;
+  scroll-snap-type:x proximity;
+}
+.abas__lista::-webkit-scrollbar{display:none}
+.aba{
+  flex:none;scroll-snap-align:start;display:inline-flex;align-items:center;gap:.4em;
+  min-height:42px;padding:.45em 1em;border-radius:999px;border:2px solid var(--borda);background:#fff;
+  font-weight:800;color:var(--marrom);text-decoration:none;cursor:pointer;white-space:nowrap;
+  transition:background .15s,color .15s,border-color .15s;
+}
+.aba:hover{border-color:var(--amarelo)}
+.aba[aria-current="true"]{background:var(--vermelho);border-color:var(--vermelho);color:#fff;box-shadow:0 3px 0 var(--vermelho-escuro)}
+.aba:focus-visible{outline-offset:2px}
+
+.categoria{padding-top:6px;margin-bottom:34px}
+.categoria__titulo{display:flex;align-items:center;gap:10px;font-size:1.65rem;margin:0 0 4px}
+.categoria__titulo span{font-size:1.6rem}
+.categoria__desc{color:var(--texto-suave);margin-bottom:14px}
+.itens{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));list-style:none;margin:0;padding:0}
+.item{
+  display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;padding:14px;border-radius:var(--raio);
+  background:#fff;border:2px solid var(--borda);box-shadow:0 3px 0 var(--borda);transition:border-color .15s, transform .15s;
+}
+.item.no-pedido{border-color:var(--amarelo);box-shadow:0 3px 0 var(--amarelo)}
+.item__midia{
+  width:76px;height:76px;border-radius:18px;background:var(--creme-2);display:grid;place-items:center;font-size:2.6rem;overflow:hidden;flex:none;
+}
+.item__midia img{width:100%;height:100%;object-fit:cover}
+.item__info{min-width:0;display:flex;flex-direction:column;gap:4px}
+.item__nome{font:700 1.18rem/1.15 var(--titulo);color:var(--marrom)}
+.item__desc{font-size:.9rem;color:var(--texto-suave);line-height:1.4}
+.item__rodape{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;flex-wrap:wrap}
+.preco{font:800 1.2rem/1 var(--titulo);color:var(--vermelho)}
+.contador{display:inline-flex;align-items:center;gap:2px;background:var(--creme);border-radius:999px;padding:3px;border:2px solid var(--borda)}
+.contador button{
+  width:38px;height:38px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;
+  font:800 1.35rem/1 var(--corpo);background:#fff;color:var(--marrom);box-shadow:0 2px 0 var(--borda);
+}
+.contador button.mais{background:var(--amarelo);box-shadow:0 2px 0 var(--amarelo-escuro)}
+.contador button:active{transform:translateY(2px);box-shadow:none}
+.contador button[disabled]{opacity:.35;cursor:default;box-shadow:none}
+.contador output{min-width:28px;text-align:center;font-weight:800}
+.aviso-precos{
+  display:flex;gap:10px;align-items:flex-start;max-width:720px;margin:0 auto 26px;padding:12px 16px;border-radius:16px;
+  background:#FFF3C4;border:2px dashed var(--amarelo-escuro);color:var(--marrom);font-size:.93rem;font-weight:600;
+}
+
+/* =========================================================
+   HORÁRIOS
+   ========================================================= */
+.horarios__grade{display:grid;gap:18px}
+.horario-card{padding:26px 22px;text-align:center}
+.horario-card .relogio{font-size:2.6rem}
+.horario-card h3{font-size:clamp(1.55rem,5.5vw,2.1rem);margin:8px 0 6px}
+.horario-card p{color:var(--texto-suave)}
+.periodos{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:20px 0 0;padding:0;list-style:none}
+.periodo{
+  display:flex;align-items:center;gap:10px;padding:10px 16px 10px 10px;border-radius:999px;background:var(--creme);border:2px solid var(--borda);text-align:left;
+}
+.periodo__emoji{width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:1.35rem;box-shadow:0 2px 0 var(--borda)}
+.periodo b{display:block;color:var(--marrom);line-height:1.1}
+.periodo small{color:var(--texto-suave);font-size:.85rem;font-weight:700}
+.dias{list-style:none;margin:18px auto 0;padding:0;max-width:420px;text-align:left}
+.dias li{display:flex;justify-content:space-between;padding:10px 14px;border-radius:12px;font-weight:700}
+.dias li:nth-child(odd){background:var(--creme)}
+.dias li.hoje{background:var(--amarelo);color:var(--marrom)}
+.dias li.hoje::after{content:" · hoje";font-weight:800}
+
+/* =========================================================
+   ONDE FICA
+   ========================================================= */
+.local__grade{display:grid;gap:18px}
+.local-card{padding:24px 22px}
+.local-card h3{font-size:1.5rem;margin-bottom:14px}
+.info-lista{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:14px}
+.info-lista li{display:flex;gap:12px;align-items:flex-start}
+.info-lista .ic{flex:none;width:42px;height:42px;border-radius:14px;background:var(--creme-2);display:grid;place-items:center;font-size:1.25rem}
+.info-lista b{display:block;color:var(--marrom)}
+.info-lista a{font-weight:700}
+.local-card .botoes{display:flex;flex-wrap:wrap;gap:14px 10px}
+.mapa{
+  position:relative;min-height:300px;border-radius:var(--raio-g);overflow:hidden;border:2px solid var(--borda);box-shadow:var(--sombra-card);
+  background:
+    linear-gradient(90deg,rgba(215,38,30,.06) 1px,transparent 1px) 0 0/32px 32px,
+    linear-gradient(rgba(215,38,30,.06) 1px,transparent 1px) 0 0/32px 32px,
+    #FFF2DF;
+  display:grid;place-items:center;text-align:center;padding:24px;
+}
+.mapa__ruas{position:absolute;inset:0;pointer-events:none}
+.mapa__ruas::before,.mapa__ruas::after{content:"";position:absolute;background:#fff;box-shadow:0 0 0 2px #F2D9BF}
+.mapa__ruas::before{left:-10%;right:-10%;top:58%;height:18px;transform:rotate(-8deg)}
+.mapa__ruas::after{top:-10%;bottom:-10%;left:34%;width:16px;transform:rotate(12deg)}
+.mapa__conteudo{position:relative;display:grid;justify-items:center;gap:12px}
+.mapa__pino{font-size:3rem;filter:drop-shadow(0 6px 0 rgba(0,0,0,.12))}
+.mapa__conteudo p{font-weight:700;color:var(--texto-suave);max-width:24em}
+.mapa iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+@media (min-width:860px){
+  .local__grade{grid-template-columns:.9fr 1.1fr}
+  .mapa{min-height:100%}
+}
+
+/* =========================================================
+   AVALIAÇÕES
+   ========================================================= */
+.avaliar{
+  position:relative;overflow:hidden;border-radius:var(--raio-g);padding:32px 24px;text-align:center;
+  background:var(--marrom);color:#FCEBDD;
+}
+.avaliar::before{
+  content:"★ ★ ★ ★ ★";position:absolute;inset:auto 0 -18px 0;font-size:5.5rem;letter-spacing:.1em;color:rgba(255,183,3,.1);line-height:1;pointer-events:none;white-space:nowrap;
+}
+.avaliar h2{color:#fff;font-size:clamp(1.7rem,6vw,2.4rem)}
+.avaliar .estrelas{font-size:1.7rem;color:var(--amarelo);letter-spacing:.15em;margin-bottom:6px}
+.avaliar p{max-width:34em;margin:10px auto 0}
+.avaliar .botoes{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:14px 12px;margin-top:22px}
+
+/* =========================================================
+   RODAPÉ
+   ========================================================= */
+.rodape{background:var(--vermelho);color:#FFEDE7;margin-top:8px;padding-bottom:calc(28px + var(--barra-h))}
+.rodape .onda{color:var(--creme);transform:rotate(180deg);margin-top:0}
+.rodape__grade{display:grid;gap:24px;padding-block:12px 20px}
+.rodape .logo__nome{color:#fff}
+.rodape .logo__icone{background:var(--amarelo);box-shadow:0 3px 0 var(--amarelo-escuro), inset 0 0 0 3px #fff}
+.rodape h3{color:#fff;font-size:1.15rem;margin-bottom:6px}
+.rodape a{color:#fff;font-weight:700}
+.rodape p{font-size:.96rem}
+.rodape__base{border-top:1.5px solid rgba(255,255,255,.25);padding-top:16px;display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between;font-size:.88rem}
+@media (min-width:760px){.rodape__grade{grid-template-columns:1.3fr 1fr 1fr}}
+
+/* =========================================================
+   BARRA DO PEDIDO + BOTÃO FLUTUANTE
+   ========================================================= */
+.barra-pedido{
+  position:fixed;left:0;right:0;bottom:0;z-index:70;
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+  background:linear-gradient(transparent, rgba(255,247,236,.9) 30%);
+  transform:translateY(110%);transition:transform .3s cubic-bezier(.2,.9,.3,1.2);
+}
+body.tem-pedido .barra-pedido{transform:translateY(0)}
+.barra-pedido__btn{
+  width:100%;max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 10px 8px 12px;
+  border:0;border-radius:20px;cursor:pointer;text-align:left;
+  background:var(--marrom);color:#fff;box-shadow:0 5px 0 #000, 0 14px 30px -10px rgba(0,0,0,.4);
+}
+.barra-pedido__btn:active{transform:translateY(3px);box-shadow:0 2px 0 #000}
+.barra-pedido__qtd{
+  flex:none;min-width:42px;height:42px;padding:0 8px;border-radius:14px;background:var(--amarelo);color:var(--marrom);
+  display:grid;place-items:center;font:800 1.15rem/1 var(--titulo);
+}
+.barra-pedido__txt{flex:1;min-width:0;line-height:1.2}
+.barra-pedido__txt small{display:block;color:#E7CFC3;font-weight:700;font-size:.82rem}
+.barra-pedido__txt b{font:800 1.2rem/1.1 var(--titulo)}
+.barra-pedido__cta{flex:none;background:var(--verde-botao);padding:.6em 1em;border-radius:14px;font-weight:800;font-size:.95rem}
+.pulo{animation:pulo .35s ease}
+@keyframes pulo{40%{transform:scale(1.18)}}
+
+.fab{
+  position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:65;
+  width:60px;height:60px;border-radius:50%;display:grid;place-items:center;
+  background:var(--verde);color:#fff;box-shadow:0 5px 0 var(--verde-sombra), 0 12px 24px -8px rgba(0,0,0,.35);
+  transition:bottom .3s cubic-bezier(.2,.9,.3,1.2), transform .15s;
+}
+.fab:hover{transform:translateY(-2px)}
+.fab svg{width:30px;height:30px}
+body.tem-pedido .fab{bottom:calc(var(--barra-h) + 14px)}
+@media (min-width:860px){.fab{right:24px;bottom:24px;width:64px;height:64px}}
+
+/* =========================================================
+   PAINEL DO PEDIDO (dialog)
+   ========================================================= */
+.painel{
+  border:0;padding:0;margin:auto auto 0;width:100%;max-width:100%;max-height:94dvh;
+  border-radius:26px 26px 0 0;background:var(--creme);color:var(--texto);
+  box-shadow:0 -10px 40px rgba(0,0,0,.25);overflow:hidden;
+}
+.painel[open]{display:flex;flex-direction:column;animation:sobe .28s cubic-bezier(.2,.9,.3,1.1)}
+.painel::backdrop{background:rgba(42,23,16,.55)}
+@keyframes sobe{from{transform:translateY(40px);opacity:0}}
+@media (min-width:700px){
+  .painel{margin:auto;max-width:560px;max-height:90dvh;border-radius:26px}
+}
+.painel__topo{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;background:#fff;border-bottom:2px solid var(--borda)}
+.painel__topo h2{font-size:1.5rem}
+.btn-fechar{width:44px;height:44px;border-radius:50%;border:2px solid var(--borda);background:var(--creme);cursor:pointer;display:grid;place-items:center;font-size:1.3rem;font-weight:800}
+.painel__corpo{overflow-y:auto;padding:16px 18px 8px;overscroll-behavior:contain}
+.painel__rodape{padding:12px 18px calc(14px + env(safe-area-inset-bottom));background:#fff;border-top:2px solid var(--borda)}
+.painel__total{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.painel__total span{font-weight:700;color:var(--texto-suave)}
+.painel__total b{font:800 1.5rem/1 var(--titulo);color:var(--marrom)}
+
+.carrinho{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:8px}
+.carrinho li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:#fff;border:2px solid var(--borda);border-radius:16px;padding:8px 10px}
+.carrinho .mini{width:42px;height:42px;border-radius:12px;background:var(--creme-2);display:grid;place-items:center;font-size:1.5rem;overflow:hidden}
+.carrinho .mini img{width:100%;height:100%;object-fit:cover}
+.carrinho .nome{font-weight:800;color:var(--marrom);line-height:1.2}
+.carrinho .sub{font-size:.88rem;color:var(--texto-suave);font-weight:700}
+.carrinho .contador button{width:34px;height:34px;font-size:1.2rem}
+.vazio{text-align:center;padding:26px 10px;color:var(--texto-suave);font-weight:700}
+.vazio span{font-size:2.4rem;display:block;margin-bottom:6px}
+
+.form h3{font-size:1.15rem;margin:18px 0 10px}
+.campo{display:grid;gap:6px;margin-bottom:14px}
+.campo > label,.campo legend{font-weight:800;color:var(--marrom)}
+.campo .opcional{font-weight:600;color:var(--texto-suave);font-size:.88rem}
+.campo input[type=text],.campo input[type=tel],.campo input[type=number],.campo textarea{
+  width:100%;min-height:48px;padding:.7em .9em;border-radius:14px;border:2px solid #E6CDB2;background:#fff;font-size:1rem;
+}
+.campo textarea{min-height:84px;resize:vertical}
+.campo input:focus-visible,.campo textarea:focus-visible{outline:3px solid var(--amarelo);outline-offset:1px;border-color:var(--marrom)}
+.campo [aria-invalid="true"]{border-color:var(--vermelho);background:#FFF5F4}
+.erro{color:var(--vermelho-escuro);font-weight:800;font-size:.9rem;display:flex;gap:6px;align-items:center}
+.erro:empty{display:none}
+.erro::before{content:"⚠️"}
+fieldset.campo{border:0;padding:0;margin:0 0 14px;min-width:0}
+.opcoes{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.opcao{position:relative}
+.opcao input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.opcao label{
+  display:flex;align-items:center;justify-content:center;gap:.4em;min-height:50px;padding:.5em .8em;border-radius:14px;
+  border:2px solid #E6CDB2;background:#fff;font-weight:800;cursor:pointer;text-align:center;
+}
+.opcao input:checked + label{border-color:var(--vermelho);background:#FFF0EE;color:var(--vermelho-escuro);box-shadow:0 3px 0 var(--vermelho)}
+.opcao input:focus-visible + label{outline:3px solid var(--marrom);outline-offset:2px}
+.dica{font-size:.88rem;color:var(--texto-suave);font-weight:600}
+.status-envio{margin-top:10px;font-weight:700;font-size:.92rem;color:var(--verde-sombra);text-align:center}
+.status-envio:empty{display:none}
+
+/* =========================================================
+   MOVIMENTO REDUZIDO
+   ========================================================= */
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<!-- 1. Faixa de prévia (liga/desliga em CONFIG.modoDemonstracao) -->
+<div class="faixa-previa" id="faixaPrevia" role="note" hidden>👀 Prévia do site: preços e fotos ilustrativos</div>
+
+<!-- 2. Cabeçalho -->
+<header class="topo" id="topo">
+  <div class="container topo__in">
+    <a class="logo" href="#inicio" aria-label="Paladar Lanches, voltar ao início">
+      <span class="logo__icone" aria-hidden="true">🍔</span>
+      <span class="logo__txt" aria-hidden="true"><span class="logo__nome" data-cfg="nome1">Paladar</span><span class="logo__sub" data-cfg="nome2">Lanches</span></span>
+    </a>
+    <nav class="menu" aria-label="Principal">
+      <a href="#cardapio">Cardápio</a>
+      <a href="#horarios">Horários</a>
+      <a href="#onde-fica">Onde fica</a>
+    </nav>
+    <a class="btn btn--verde btn--pequeno js-whats" href="https://wa.me/5583987543606" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.9 2 11.7c0 2.5 1.2 4.7 3.2 6.3-.1 1.2-.6 2.5-1.6 3.6a.5.5 0 0 0 .4.8c2.2 0 4-.8 5.2-1.7 1 .3 1.9.4 2.8.4 5.5 0 10-3.9 10-8.7S17.5 3 12 3Zm-4.5 10a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6Zm4.5 0a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6Zm4.5 0a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6Z"/></svg>
+      <span class="rotulo-longo">Pedir no WhatsApp</span><span class="rotulo-curto">Pedir</span>
+    </a>
+    <button class="btn-menu" id="btnMenu" type="button" aria-expanded="false" aria-controls="menuMovel">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span class="sr-only">Abrir menu</span>
+    </button>
+  </div>
+  <nav class="menu-movel" id="menuMovel" aria-label="Menu" hidden>
+    <div class="container">
+      <a href="#cardapio">🍔 Cardápio</a>
+      <a href="#horarios">🕖 Horários</a>
+      <a href="#onde-fica">📍 Onde fica</a>
+    </div>
+  </nav>
+</header>
+
+<main id="conteudo">
+
+<!-- 3. Hero -->
+<section class="hero" id="inicio" aria-labelledby="titulo-hero">
+  <div class="container hero__in">
+    <div>
+      <p class="selo" id="seloStatus" role="status"><span class="selo__ponto" aria-hidden="true"></span><span id="seloTexto">Aberto todos os dias, das 7h às 22h</span></p>
+      <h1 id="titulo-hero">Sabor de casa, <span class="destaque">preço que cabe no bolso</span></h1>
+      <p class="hero__sub">Começa com <strong>café da manhã e cafezinho</strong>, segue com <strong>almoço self-service sem balança</strong>, a preço fixo, e vai até a noite com <strong>lanches feitos na hora</strong>. Tudo aqui no Grotão.</p>
+      <div class="hero__botoes">
+        <a class="btn" href="#cardapio">🍔 Ver cardápio</a>
+        <a class="btn btn--contorno js-whats" href="https://wa.me/5583987543606" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.9 2 11.7c0 2.5 1.2 4.7 3.2 6.3-.1 1.2-.6 2.5-1.6 3.6a.5.5 0 0 0 .4.8c2.2 0 4-.8 5.2-1.7 1 .3 1.9.4 2.8.4 5.5 0 10-3.9 10-8.7S17.5 3 12 3Zm-4.5 10a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6Zm4.5 0a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6Zm4.5 0a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6Z"/></svg>
+          Chamar no WhatsApp
+        </a>
+      </div>
+      <ul class="chips" aria-label="Resumo">
+        <li class="chip"><span aria-hidden="true">💰</span> Preço popular</li>
+        <li class="chip"><span aria-hidden="true">🕖</span> <span id="chipHorario">Todo dia 7h–22h</span></li>
+        <li class="chip"><span aria-hidden="true">📍</span> <span id="chipBairro">Grotão · João Pessoa</span></li>
+      </ul>
+    </div>
+
+    <div class="ilustra" aria-hidden="true">
+      <div class="ilustra__prato"><span>🍔</span></div>
+      <div class="bolha">☕</div>
+      <div class="bolha">🌭</div>
+      <div class="bolha">🍛</div>
+      <div class="bolha">🧃</div>
+      <div class="bolha">🍳</div>
+      <div class="etiqueta-preco"><small>Almoço</small>sem balança!</div>
+    </div>
+  </div>
+  <svg class="onda" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M0 52c120-28 240-40 360-22s240 50 360 46 240-44 360-52 240 12 360 28v38H0Z"/></svg>
+</section>
+
+<!-- 4. Destaques -->
+<section class="secao destaques" aria-labelledby="titulo-destaques">
+  <div class="container">
+    <h2 class="sr-only" id="titulo-destaques">Por que comer no Paladar</h2>
+    <div class="destaques__grade">
+      <article class="card destaque-card">
+        <div class="destaque-card__icone" aria-hidden="true">🍛</div>
+        <div><h3>Almoço sem balança</h3><p>Monte seu prato à vontade e pague um preço fixo. Sem susto na hora de pesar.</p></div>
+      </article>
+      <article class="card destaque-card">
+        <div class="destaque-card__icone" aria-hidden="true">🍔</div>
+        <div><h3>Lanches na hora</h3><p>Hambúrguer, cachorro-quente e misto feitos na chapa quando você pede.</p></div>
+      </article>
+      <article class="card destaque-card">
+        <div class="destaque-card__icone" aria-hidden="true">☕</div>
+        <div><h3>Café da manhã com cafezinho</h3><p>Cuscuz, tapioca, pão com ovo e aquele cafezinho passado pra começar o dia.</p></div>
+      </article>
+      <article class="card destaque-card">
+        <div class="destaque-card__icone" aria-hidden="true">📅</div>
+        <div><h3>Aberto todos os dias</h3><p id="destaqueHorario">De domingo a domingo, das 7h às 22h. Pode vir que tem.</p></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Cardápio -->
+<section class="cardapio" id="cardapio" aria-labelledby="titulo-cardapio">
+  <div class="secao" style="padding-bottom:0">
+    <div class="container secao__topo">
+      <span class="secao__kicker">Cardápio</span>
+      <h2 id="titulo-cardapio">O que tem hoje no Paladar</h2>
+      <p class="secao__desc">Toque no <b>+</b> pra montar seu pedido e mande direto pro nosso WhatsApp.</p>
+    </div>
+  </div>
+  <nav class="abas" aria-label="Categorias do cardápio">
+    <div class="abas__lista" id="abas"></div>
+  </nav>
+  <div class="container">
+    <p class="aviso-precos" id="avisoPrecos" hidden><span aria-hidden="true">💡</span><span>Preços e fotos ilustrativos nesta prévia. Os valores finais serão confirmados com a lanchonete.</span></p>
+    <div id="listaCardapio"></div>
+  </div>
+</section>
+
+<!-- 7. Horários -->
+<section class="secao" id="horarios" aria-labelledby="titulo-horarios">
+  <div class="container">
+    <div class="secao__topo">
+      <span class="secao__kicker">Horários</span>
+      <h2 id="titulo-horarios">Tô com fome. Tá aberto?</h2>
+    </div>
+    <div class="card horario-card">
+      <div class="relogio" aria-hidden="true">🕖</div>
+      <h3 id="horarioResumo">Aberto todos os dias, das 7h às 22h</h3>
+      <p id="horarioStatus"></p>
+      <ul class="dias" id="listaDias" hidden aria-label="Horário por dia da semana"></ul>
+      <ul class="periodos" id="periodos" aria-label="O que servimos ao longo do dia"></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Onde fica -->
+<section class="secao" id="onde-fica" aria-labelledby="titulo-local" style="padding-top:0">
+  <div class="container">
+    <div class="secao__topo">
+      <span class="secao__kicker">Onde fica</span>
+      <h2 id="titulo-local">Pertinho de você, no Grotão</h2>
+    </div>
+    <div class="local__grade">
+      <div class="card local-card">
+        <h3 data-cfg="nome">Paladar Lanches</h3>
+        <ul class="info-lista">
+          <li><span class="ic" aria-hidden="true">📍</span><div><b>Endereço</b><span id="txtEndereco">R. Laudina da Cunha Santos, 192 - Grotão, João Pessoa - PB, 58079-772</span></div></li>
+          <li><span class="ic" aria-hidden="true">📱</span><div><b>WhatsApp</b><a class="js-whats" id="txtTelefone" href="https://wa.me/5583987543606" target="_blank" rel="noopener">(83) 98754-3606</a></div></li>
+          <li><span class="ic" aria-hidden="true">🕖</span><div><b>Horário</b><span id="txtHorario">Todos os dias, das 7h às 22h</span></div></li>
+          <li id="liEntrega" hidden><span class="ic" aria-hidden="true">🛵</span><div><b>Entrega</b><span id="txtEntrega"></span></div></li>
+        </ul>
+        <div class="botoes">
+          <a class="btn btn--vermelho" id="btnRota" href="https://www.google.com/maps/dir/?api=1&amp;destination=-7.1848983,-34.8832365" target="_blank" rel="noopener">🧭 Como chegar</a>
+          <a class="btn btn--branco" id="btnMaps" href="https://www.google.com/maps/search/?api=1&amp;query=Paladar%20Lanches&amp;query_place_id=ChIJmWUmXe3prAcRO8kWZtv0t6E" target="_blank" rel="noopener">🗺️ Abrir no Google Maps</a>
+        </div>
+      </div>
+      <div class="mapa" id="mapa">
+        <div class="mapa__ruas" aria-hidden="true"></div>
+        <div class="mapa__conteudo">
+          <div class="mapa__pino" aria-hidden="true">📍</div>
+          <p>O mapa só carrega quando você pedir, pra deixar o site levinho.</p>
+          <button class="btn" type="button" id="btnVerMapa">🗺️ Ver mapa</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9. Avaliações -->
+<section class="secao" aria-labelledby="titulo-avaliar" style="padding-top:0">
+  <div class="container">
+    <div class="avaliar">
+      <div class="estrelas" aria-hidden="true">★★★★★</div>
+      <h2 id="titulo-avaliar">Comeu e gostou? Conta pra galera!</h2>
+      <p>Sua avaliação no Google ajuda o Paladar a ser encontrado por mais gente do bairro. Leva menos de um minuto.</p>
+      <div class="botoes">
+        <a class="btn" id="btnAvaliar" href="https://search.google.com/local/writereview?placeid=ChIJmWUmXe3prAcRO8kWZtv0t6E" target="_blank" rel="noopener">⭐ Avaliar no Google</a>
+        <a class="btn btn--contorno" id="btnVerAvaliacoes" href="https://www.google.com/maps/search/?api=1&amp;query=Paladar%20Lanches&amp;query_place_id=ChIJmWUmXe3prAcRO8kWZtv0t6E" target="_blank" rel="noopener">Ver avaliações</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- 10. Rodapé -->
+<footer class="rodape">
+  <svg class="onda" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M0 52c120-28 240-40 360-22s240 50 360 46 240-44 360-52 240 12 360 28v38H0Z"/></svg>
+  <div class="container">
+    <div class="rodape__grade">
+      <div>
+        <a class="logo" href="#inicio" aria-label="Paladar Lanches, voltar ao início">
+          <span class="logo__icone" aria-hidden="true">🍔</span>
+          <span class="logo__txt" aria-hidden="true"><span class="logo__nome" data-cfg="nome1">Paladar</span><span class="logo__sub" data-cfg="nome2">Lanches</span></span>
+        </a>
+        <p style="margin-top:12px">Sabor de casa, preço que cabe no bolso.</p>
+      </div>
+      <div>
+        <h3>Visite a gente</h3>
+        <p id="rodEndereco">R. Laudina da Cunha Santos, 192 - Grotão, João Pessoa - PB, 58079-772</p>
+      </div>
+      <div>
+        <h3>Fale com a gente</h3>
+        <p>WhatsApp: <a class="js-whats" id="rodTelefone" href="https://wa.me/5583987543606" target="_blank" rel="noopener">(83) 98754-3606</a></p>
+        <p id="rodHorario">Todos os dias, das 7h às 22h</p>
+      </div>
+    </div>
+    <div class="rodape__base">
+      <span>© <span id="ano">2026</span> <span data-cfg="nome">Paladar Lanches</span>. Todos os direitos reservados.</span>
+      <span id="credito">Site por [SEU NOME]</span>
+    </div>
+  </div>
+</footer>
+
+<!-- 6. Barra fixa do pedido -->
+<div class="barra-pedido" id="barraPedido" aria-hidden="true">
+  <button class="barra-pedido__btn" type="button" id="btnAbrirPedido" tabindex="-1" aria-haspopup="dialog">
+    <span class="barra-pedido__qtd" id="barraQtd">0</span>
+    <span class="barra-pedido__txt"><small id="barraItens">0 itens no pedido</small><b id="barraTotal">R$ 0,00</b></span>
+    <span class="barra-pedido__cta">Ver pedido ›</span>
+  </button>
+</div>
+
+<!-- 11. Botão flutuante de WhatsApp (ícone genérico de conversa) -->
+<a class="fab js-whats" href="https://wa.me/5583987543606" target="_blank" rel="noopener" aria-label="Conversar no WhatsApp">
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.9 2 11.7c0 2.5 1.2 4.7 3.2 6.3-.1 1.2-.6 2.5-1.6 3.6a.5.5 0 0 0 .4.8c2.2 0 4-.8 5.2-1.7 1 .3 1.9.4 2.8.4 5.5 0 10-3.9 10-8.7S17.5 3 12 3Zm-4.5 10a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6Zm4.5 0a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6Zm4.5 0a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6Z"/></svg>
+</a>
+
+<!-- Painel do pedido -->
+<dialog class="painel" id="painel" aria-labelledby="titulo-painel">
+  <div class="painel__topo">
+    <h2 id="titulo-painel">🛒 Seu pedido</h2>
+    <button class="btn-fechar" type="button" id="btnFechar" aria-label="Fechar pedido">✕</button>
+  </div>
+  <form class="painel__corpo form" id="formPedido" novalidate>
+    <ul class="carrinho" id="carrinho" aria-label="Itens do pedido"></ul>
+    <div class="vazio" id="carrinhoVazio" hidden><span aria-hidden="true">🍽️</span>Seu pedido está vazio.<br>Escolha algo gostoso no cardápio!</div>
+    <p class="erro" id="erroItens" role="alert"></p>
+
+    <h3>Seus dados</h3>
+    <div class="campo">
+      <label for="cNome">Seu nome</label>
+      <input type="text" id="cNome" name="nome" autocomplete="name" aria-describedby="eNome" maxlength="60">
+      <p class="erro" id="eNome"></p>
+    </div>
+
+    <fieldset class="campo" id="grupoTipo">
+      <legend>Como você quer receber?</legend>
+      <div class="opcoes">
+        <div class="opcao"><input type="radio" name="tipo" id="tRetirada" value="Retirada" checked><label for="tRetirada">🏃 Retirar no local</label></div>
+        <div class="opcao" id="opcaoEntrega"><input type="radio" name="tipo" id="tEntrega" value="Entrega"><label for="tEntrega">🛵 Entrega</label></div>
+      </div>
+      <p class="dica" id="dicaEntrega"></p>
+    </fieldset>
+
+    <div class="campo" id="campoEndereco" hidden>
+      <label for="cEndereco">Endereço de entrega</label>
+      <textarea id="cEndereco" name="endereco" autocomplete="street-address" aria-describedby="eEndereco" placeholder="Rua, número, bairro e um ponto de referência" maxlength="200"></textarea>
+      <p class="erro" id="eEndereco"></p>
+    </div>
+
+    <fieldset class="campo">
+      <legend>Forma de pagamento</legend>
+      <div class="opcoes">
+        <div class="opcao"><input type="radio" name="pagamento" id="pPix" value="Pix" checked><label for="pPix">⚡ Pix</label></div>
+        <div class="opcao"><input type="radio" name="pagamento" id="pDinheiro" value="Dinheiro"><label for="pDinheiro">💵 Dinheiro</label></div>
+        <div class="opcao"><input type="radio" name="pagamento" id="pCartao" value="Cartão"><label for="pCartao">💳 Cartão</label></div>
+      </div>
+    </fieldset>
+
+    <div class="campo" id="campoTroco" hidden>
+      <label for="cTroco">Troco pra quanto? <span class="opcional">(opcional)</span></label>
+      <input type="number" id="cTroco" name="troco" inputmode="decimal" min="0" step="0.01" placeholder="Ex.: 50" aria-describedby="eTroco dTroco">
+      <p class="dica" id="dTroco">Deixe em branco se não precisar de troco.</p>
+      <p class="erro" id="eTroco"></p>
+    </div>
+
+    <div class="campo">
+      <label for="cObs">Observação <span class="opcional">(opcional)</span></label>
+      <textarea id="cObs" name="obs" placeholder="Ex.: sem cebola, ponto da carne, troco em moedas..." maxlength="300"></textarea>
+    </div>
+  </form>
+  <div class="painel__rodape">
+    <div class="painel__total"><span>Total <span id="totalObs"></span></span><b id="painelTotal">R$ 0,00</b></div>
+    <button class="btn btn--verde btn--bloco" type="submit" form="formPedido" id="btnEnviar">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.9 2 11.7c0 2.5 1.2 4.7 3.2 6.3-.1 1.2-.6 2.5-1.6 3.6a.5.5 0 0 0 .4.8c2.2 0 4-.8 5.2-1.7 1 .3 1.9.4 2.8.4 5.5 0 10-3.9 10-8.7S17.5 3 12 3Zm-4.5 10a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6Zm4.5 0a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6Zm4.5 0a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6Z"/></svg>
+      Enviar pedido
+    </button>
+    <p class="status-envio" id="statusEnvio" role="status"></p>
+  </div>
+</dialog>
+
+<script>
+/* =====================================================================
+   ✏️  CONFIGURAÇÕES — edite aqui os dados da lanchonete
+   ===================================================================== */
+const CONFIG = {
+  nome: "Paladar Lanches",
+
+  // Número no formato internacional, só dígitos: 55 + DDD + número
+  whatsapp: "5583987543606",
+  whatsappExibicao: "(83) 98754-3606",
+
+  endereco: {
+    rua: "R. Laudina da Cunha Santos, 192",
+    bairro: "Grotão",
+    cidade: "João Pessoa",
+    uf: "PB",
+    cep: "58079-772",
+  },
+
+  coordenadas: { lat: -7.1848983, lng: -34.8832365 },
+  googlePlaceId: "ChIJmWUmXe3prAcRO8kWZtv0t6E",
+  fuso: "America/Recife",
+
+  // Horário de cada dia (0 = domingo ... 6 = sábado).
+  // Para um dia fechado, use null. Ex.: 0: null
+  // Se todos os dias forem iguais, o site mostra "Aberto todos os dias";
+  // se forem diferentes, mostra a lista com o dia de hoje destacado.
+  horarios: {
+    0: { abre: "07:00", fecha: "22:00" }, // domingo
+    1: { abre: "07:00", fecha: "22:00" }, // segunda
+    2: { abre: "07:00", fecha: "22:00" }, // terça
+    3: { abre: "07:00", fecha: "22:00" }, // quarta
+    4: { abre: "07:00", fecha: "22:00" }, // quinta
+    5: { abre: "07:00", fecha: "22:00" }, // sexta
+    6: { abre: "07:00", fecha: "22:00" }, // sábado
+  },
+
+  // Chips da seção de horários. ⚠️ CONFIRMAR os horários de cada refeição com o dono.
+  periodos: [
+    { emoji: "☕", nome: "Café da manhã", quando: "a partir das 7h" },
+    { emoji: "🍛", nome: "Almoço sem balança", quando: "na hora do almoço" },
+    { emoji: "🍔", nome: "Lanches na hora", quando: "o dia todo, até as 22h" },
+  ],
+
+  // ⚠️ CONFIRMAR com o dono se faz entrega e como é a taxa.
+  fazEntrega: true,
+  taxaEntrega: "a combinar pelo WhatsApp", // texto livre. Ex.: "R$ 3,00 no Grotão"
+
+  // true = mostra a faixa amarela "Prévia do site" e o aviso de preços ilustrativos
+  modoDemonstracao: true,
+
+  // Crédito no rodapé
+  desenvolvedor: {
+    nome: "[SEU NOME]",
+    whatsapp: "", // ex.: "5583999999999" (deixe vazio para não ter link)
+  },
+};
+
+/* =====================================================================
+   🍔  CARDÁPIO — edite itens, descrições, preços e fotos aqui
+   - preco: número com ponto para centavos (ex.: 12.5 = R$ 12,50)
+   - foto: deixe "" para usar o emoji, ou coloque o caminho/link da foto
+           (ex.: "fotos/x-burguer.jpg" ou "https://...jpg")
+   - id: um código único, sem espaços (não precisa mudar)
+   ⚠️ PREÇOS DE EXEMPLO — PRECISAM SER CONFIRMADOS COM O DONO ANTES DE PUBLICAR.
+   ===================================================================== */
+const CARDAPIO = [
+  {
+    id: "lanches", nome: "Lanches", emoji: "🍔",
+    descricao: "Feitos na chapa, na hora que você pede.",
+    itens: [
+      { id: "x-burguer",  emoji: "🍔", foto: "", nome: "X-Burguer",        descricao: "Pão, hambúrguer, queijo e molho da casa.",               preco: 12 },
+      { id: "x-salada",   emoji: "🥬", foto: "", nome: "X-Salada",         descricao: "Hambúrguer, queijo, alface, tomate e maionese.",          preco: 14 },
+      { id: "x-bacon",    emoji: "🥓", foto: "", nome: "X-Bacon",          descricao: "Hambúrguer, queijo e bacon crocante.",                    preco: 17 },
+      { id: "x-tudo",     emoji: "🤤", foto: "", nome: "X-Tudo",           descricao: "Hambúrguer, ovo, bacon, presunto, queijo e salada.",      preco: 22 },
+      { id: "cachorro",   emoji: "🌭", foto: "", nome: "Cachorro-quente",  descricao: "Salsicha no molho, milho, batata palha e queijo ralado.", preco: 10 },
+      { id: "misto",      emoji: "🥪", foto: "", nome: "Misto quente",     descricao: "Pão na chapa com presunto e queijo derretido.",           preco: 7 },
+      { id: "coxinha",    emoji: "🍗", foto: "", nome: "Coxinha",          descricao: "De frango, sequinha e crocante.",                         preco: 5 },
+      { id: "pastel",     emoji: "🥟", foto: "", nome: "Pastel",           descricao: "Massa crocante. Pergunte os sabores do dia.",             preco: 6 },
+    ],
+  },
+  {
+    id: "almoco", nome: "Almoço", emoji: "🍛",
+    descricao: "Comida caseira, preço fixo e sem balança.",
+    itens: [
+      { id: "self-service", emoji: "🍛", foto: "", nome: "Self-service sem balança", descricao: "Monte seu prato à vontade. Preço fixo, sem pesar.", preco: 18 },
+      { id: "pf",           emoji: "🍽️", foto: "", nome: "Prato feito do dia",       descricao: "Arroz, feijão, salada e a mistura do dia.",          preco: 16 },
+      { id: "marmitex",     emoji: "🥡", foto: "", nome: "Marmitex",                 descricao: "O almoço caprichado pra levar.",                     preco: 17 },
+    ],
+  },
+  {
+    id: "cafe", nome: "Café da manhã", emoji: "☕",
+    descricao: "Pra começar o dia bem, desde cedinho.",
+    itens: [
+      { id: "cuscuz",   emoji: "🍳", foto: "", nome: "Cuscuz com ovo",            descricao: "Cuscuz nordestino quentinho com ovo.",   preco: 8 },
+      { id: "tapioca",  emoji: "🧀", foto: "", nome: "Tapioca com queijo coalho", descricao: "Feita na hora, com queijo coalho.",      preco: 8 },
+      { id: "pao-ovo",  emoji: "🍞", foto: "", nome: "Pão com ovo",               descricao: "Pão na chapa com ovo frito.",            preco: 5 },
+      { id: "cafe-leite", emoji: "🥛", foto: "", nome: "Café com leite",          descricao: "Copo grande, do jeito que você gosta.",  preco: 4 },
+      { id: "cafezinho", emoji: "☕", foto: "", nome: "Cafezinho",                descricao: "Passado na hora, fortinho.",             preco: 2 },
+    ],
+  },
+  {
+    id: "bebidas", nome: "Bebidas", emoji: "🥤",
+    descricao: "Pra acompanhar.",
+    itens: [
+      { id: "suco",       emoji: "🧃", foto: "", nome: "Suco natural",       descricao: "Da fruta. Pergunte os sabores do dia.", preco: 6 },
+      { id: "refri-lata", emoji: "🥤", foto: "", nome: "Refrigerante lata",  descricao: "350 ml, geladinho.",                    preco: 6 },
+      { id: "refri-1l",   emoji: "🍾", foto: "", nome: "Refrigerante 1L",    descricao: "Pra dividir com a turma.",              preco: 10 },
+      { id: "agua",       emoji: "💧", foto: "", nome: "Água mineral",       descricao: "500 ml.",                               preco: 3 },
+    ],
+  },
+];
+
+/* =====================================================================
+   Daqui pra baixo é o funcionamento do site. Não precisa mexer.
+   ===================================================================== */
+(function () {
+  "use strict";
+
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+  const reduzMovimento = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const moeda = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+  const fmt = (v) => moeda.format(v).replace(/ /g, " ");
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const DIAS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+  const DIAS_CURTO = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+
+  const linkWhats = (texto) => "https://wa.me/" + CONFIG.whatsapp + (texto ? "?text=" + encodeURIComponent(texto) : "");
+  const enderecoCompleto = () => {
+    const e = CONFIG.endereco;
+    return `${e.rua} - ${e.bairro}, ${e.cidade} - ${e.uf}, ${e.cep}`;
+  };
+
+  /* ---------- Horários ---------- */
+  const paraMin = (hhmm) => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };
+  const hora = (hhmm) => { const [h, m] = hhmm.split(":").map(Number); return m ? `${h}h${String(m).padStart(2, "0")}` : `${h}h`; };
+
+  function agoraNoFuso() {
+    const partes = new Intl.DateTimeFormat("en-US", {
+      timeZone: CONFIG.fuso, weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+    }).formatToParts(new Date());
+    const p = Object.fromEntries(partes.map((x) => [x.type, x.value]));
+    const dia = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(p.weekday);
+    return { dia, min: (Number(p.hour) % 24) * 60 + Number(p.minute) };
+  }
+
+  function todosIguais() {
+    const vals = [0, 1, 2, 3, 4, 5, 6].map((d) => JSON.stringify(CONFIG.horarios[d] || null));
+    return vals.every((v) => v === vals[0]) && CONFIG.horarios[0];
+  }
+
+  function resumoHorario() {
+    if (todosIguais()) {
+      const h = CONFIG.horarios[0];
+      return { longo: `Aberto todos os dias, das ${hora(h.abre)} às ${hora(h.fecha)}`, curto: `Todo dia ${hora(h.abre)}–${hora(h.fecha)}`, rodape: `Todos os dias, das ${hora(h.abre)} às ${hora(h.fecha)}` };
+    }
+    return { longo: "Confira o horário de cada dia", curto: "Veja os horários", rodape: "Horários variam por dia (veja no site)" };
+  }
+
+  function statusAgora() {
+    const { dia, min } = agoraNoFuso();
+    const hoje = CONFIG.horarios[dia];
+    if (hoje && min >= paraMin(hoje.abre) && min < paraMin(hoje.fecha)) {
+      return { aberto: true, texto: `Aberto agora · fecha às ${hora(hoje.fecha)}` };
+    }
+    if (hoje && min < paraMin(hoje.abre)) {
+      return { aberto: false, texto: `Fechado · abre às ${hora(hoje.abre)}` };
+    }
+    for (let i = 1; i <= 7; i++) {
+      const d = (dia + i) % 7;
+      const h = CONFIG.horarios[d];
+      if (h) {
+        // depois de fechar hoje: "abre às 7h"; se hoje não abre: "abre amanhã às 7h"
+        const quando = i === 1 ? (hoje ? "" : "amanhã ") : `${DIAS_CURTO[d]} `;
+        return { aberto: false, texto: `Fechado · abre ${quando}às ${hora(h.abre)}` };
+      }
+    }
+    return { aberto: false, texto: "Fechado no momento" };
+  }
+
+  function atualizarStatus() {
+    const st = statusAgora();
+    const selo = $("#seloStatus");
+    selo.classList.toggle("aberto", st.aberto);
+    selo.classList.toggle("fechado", !st.aberto);
+    $("#seloTexto").textContent = st.texto;
+    const [a, b] = st.texto.split(" · ");
+    $("#horarioStatus").textContent = (st.aberto ? "🟢 " : "🔴 ") + a + (b ? ", " + b : "") + ".";
+
+    if (!todosIguais()) {
+      const { dia } = agoraNoFuso();
+      $$("#listaDias li").forEach((li) => li.classList.toggle("hoje", Number(li.dataset.dia) === dia));
+    }
+  }
+
+  function montarHorarios() {
+    const r = resumoHorario();
+    $("#horarioResumo").textContent = r.longo;
+    $("#chipHorario").textContent = r.curto;
+    $("#txtHorario").textContent = r.rodape;
+    $("#rodHorario").textContent = r.rodape;
+    if (todosIguais()) {
+      const h = CONFIG.horarios[0];
+      $("#destaqueHorario").textContent = `De domingo a domingo, das ${hora(h.abre)} às ${hora(h.fecha)}. Pode vir que tem.`;
+    } else {
+      $("#destaqueHorario").textContent = "Funcionamos a semana toda. Confira o horário de cada dia.";
+      const lista = $("#listaDias");
+      const ordem = [1, 2, 3, 4, 5, 6, 0];
+      lista.innerHTML = ordem.map((d) => {
+        const h = CONFIG.horarios[d];
+        return `<li data-dia="${d}"><span>${DIAS[d]}</span><span>${h ? `${hora(h.abre)} – ${hora(h.fecha)}` : "Fechado"}</span></li>`;
+      }).join("");
+      lista.hidden = false;
+    }
+    $("#periodos").innerHTML = CONFIG.periodos.map((p) =>
+      `<li class="periodo"><span class="periodo__emoji" aria-hidden="true">${esc(p.emoji)}</span><span><b>${esc(p.nome)}</b><small>${esc(p.quando)}</small></span></li>`
+    ).join("");
+  }
+
+  /* ---------- Dados gerais vindos do CONFIG ---------- */
+  function aplicarConfig() {
+    const [n1, ...resto] = CONFIG.nome.split(" ");
+    $$('[data-cfg="nome1"]').forEach((el) => (el.textContent = n1));
+    $$('[data-cfg="nome2"]').forEach((el) => { el.textContent = resto.join(" "); el.hidden = !resto.length; });
+    $$('[data-cfg="nome"]').forEach((el) => (el.textContent = CONFIG.nome));
+    $$(".logo").forEach((el) => el.setAttribute("aria-label", `${CONFIG.nome}, voltar ao início`));
+
+    const msgPadrao = `Olá! Vim pelo site do ${CONFIG.nome}.`;
+    $$(".js-whats").forEach((a) => (a.href = linkWhats(msgPadrao)));
+    $("#txtTelefone").textContent = CONFIG.whatsappExibicao;
+    $("#rodTelefone").textContent = CONFIG.whatsappExibicao;
+
+    $("#txtEndereco").textContent = enderecoCompleto();
+    $("#rodEndereco").textContent = enderecoCompleto();
+    $("#chipBairro").textContent = `${CONFIG.endereco.bairro} · ${CONFIG.endereco.cidade}`;
+
+    const { lat, lng } = CONFIG.coordenadas;
+    const nomeUrl = encodeURIComponent(CONFIG.nome);
+    const mapsBusca = `https://www.google.com/maps/search/?api=1&query=${nomeUrl}&query_place_id=${CONFIG.googlePlaceId}`;
+    $("#btnRota").href = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+    $("#btnMaps").href = mapsBusca;
+    $("#btnVerAvaliacoes").href = mapsBusca;
+    $("#btnAvaliar").href = `https://search.google.com/local/writereview?placeid=${CONFIG.googlePlaceId}`;
+
+    if (CONFIG.fazEntrega) {
+      $("#liEntrega").hidden = false;
+      $("#txtEntrega").textContent = `Fazemos entrega. Taxa ${CONFIG.taxaEntrega}.`;
+      $("#dicaEntrega").textContent = `Taxa de entrega ${CONFIG.taxaEntrega}.`;
+    } else {
+      $("#opcaoEntrega").remove();
+      $("#dicaEntrega").textContent = "No momento, só retirada no local.";
+    }
+
+    $("#faixaPrevia").hidden = !CONFIG.modoDemonstracao;
+    $("#avisoPrecos").hidden = !CONFIG.modoDemonstracao;
+
+    $("#ano").textContent = new Date().getFullYear();
+    const dev = CONFIG.desenvolvedor;
+    const cred = $("#credito");
+    if (dev && dev.nome) {
+      cred.innerHTML = dev.whatsapp
+        ? `Site por <a href="https://wa.me/${esc(dev.whatsapp)}" target="_blank" rel="noopener">${esc(dev.nome)}</a>`
+        : `Site por ${esc(dev.nome)}`;
+    } else cred.hidden = true;
+  }
+
+  /* ---------- Cardápio ---------- */
+  const ITENS = new Map();
+  CARDAPIO.forEach((c) => c.itens.forEach((i) => ITENS.set(i.id, i)));
+
+  const midia = (item, cls) => item.foto
+    ? `<div class="${cls}"><img src="${esc(item.foto)}" alt="Foto de ${esc(item.nome)}" loading="lazy" decoding="async" width="160" height="160"></div>`
+    : `<div class="${cls}" aria-hidden="true">${esc(item.emoji || "🍽️")}</div>`;
+
+  const contador = (item, qtd) => `
+    <div class="contador" role="group" aria-label="Quantidade de ${esc(item.nome)}">
+      <button type="button" class="menos" data-acao="menos" data-id="${esc(item.id)}" aria-label="Tirar um ${esc(item.nome)}" ${qtd ? "" : "disabled"}>−</button>
+      <output aria-live="polite" data-qtd="${esc(item.id)}">${qtd}</output>
+      <button type="button" class="mais" data-acao="mais" data-id="${esc(item.id)}" aria-label="Adicionar um ${esc(item.nome)}">+</button>
+    </div>`;
+
+  function montarCardapio() {
+    $("#abas").innerHTML = CARDAPIO.map((c, i) =>
+      `<a class="aba" href="#cat-${esc(c.id)}" data-cat="${esc(c.id)}" aria-current="${i === 0}"><span aria-hidden="true">${esc(c.emoji)}</span>${esc(c.nome)}</a>`
+    ).join("");
+
+    $("#listaCardapio").innerHTML = CARDAPIO.map((c) => `
+      <section class="categoria" id="cat-${esc(c.id)}" aria-labelledby="t-${esc(c.id)}">
+        <h3 class="categoria__titulo" id="t-${esc(c.id)}"><span aria-hidden="true">${esc(c.emoji)}</span>${esc(c.nome)}</h3>
+        ${c.descricao ? `<p class="categoria__desc">${esc(c.descricao)}</p>` : ""}
+        <ul class="itens">
+          ${c.itens.map((it) => `
+            <li class="item" data-item="${esc(it.id)}">
+              ${midia(it, "item__midia")}
+              <div class="item__info">
+                <span class="item__nome">${esc(it.nome)}</span>
+                ${it.descricao ? `<span class="item__desc">${esc(it.descricao)}</span>` : ""}
+                <div class="item__rodape">
+                  <span class="preco">${fmt(it.preco)}</span>
+                  ${contador(it, 0)}
+                </div>
+              </div>
+            </li>`).join("")}
+        </ul>
+      </section>`).join("");
+
+    // Abas: rolagem suave + destaque da categoria visível
+    $("#abas").addEventListener("click", (e) => {
+      const a = e.target.closest(".aba");
+      if (!a) return;
+      e.preventDefault();
+      const alvo = document.getElementById("cat-" + a.dataset.cat);
+      const abasH = $(".abas").offsetHeight;
+      const y = alvo.getBoundingClientRect().top + window.scrollY - topoAltura() - abasH - 8;
+      window.scrollTo({ top: y, behavior: reduzMovimento.matches ? "auto" : "smooth" });
+      marcarAba(a.dataset.cat);
+      history.replaceState(null, "", "#cat-" + a.dataset.cat);
+    });
+
+    if ("IntersectionObserver" in window) {
+      const obs = new IntersectionObserver((entradas) => {
+        entradas.forEach((en) => { if (en.isIntersecting) marcarAba(en.target.id.replace("cat-", "")); });
+      }, { rootMargin: "-35% 0px -60% 0px" });
+      $$(".categoria").forEach((s) => obs.observe(s));
+    }
+  }
+
+  function marcarAba(id) {
+    $$(".aba").forEach((a) => {
+      const ativo = a.dataset.cat === id;
+      a.setAttribute("aria-current", ativo ? "true" : "false");
+      if (ativo) {
+        const lista = $("#abas");
+        const esq = a.offsetLeft - (lista.clientWidth - a.offsetWidth) / 2;
+        lista.scrollTo({ left: esq, behavior: reduzMovimento.matches ? "auto" : "smooth" });
+      }
+    });
+  }
+
+  /* ---------- Pedido (carrinho) ---------- */
+  const CHAVE = "paladar-pedido";
+  let pedido = {};
+  try { pedido = JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch (_) { pedido = {}; }
+  Object.keys(pedido).forEach((id) => { if (!ITENS.has(id) || !(pedido[id] > 0)) delete pedido[id]; });
+
+  const salvar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(pedido)); } catch (_) {} };
+  const linhas = () => Object.entries(pedido).filter(([, q]) => q > 0).map(([id, q]) => ({ item: ITENS.get(id), qtd: q }));
+  const totais = () => linhas().reduce((acc, l) => ({ qtd: acc.qtd + l.qtd, valor: acc.valor + l.qtd * l.item.preco }), { qtd: 0, valor: 0 });
+
+  function mudar(id, delta) {
+    const atual = pedido[id] || 0;
+    const novo = Math.max(0, Math.min(99, atual + delta));
+    if (novo) pedido[id] = novo; else delete pedido[id];
+    salvar();
+    atualizarPedido(true);
+  }
+
+  function atualizarPedido(animar) {
+    const t = totais();
+    // contadores do cardápio
+    $$(".item").forEach((li) => {
+      const id = li.dataset.item;
+      const q = pedido[id] || 0;
+      li.classList.toggle("no-pedido", q > 0);
+      const out = li.querySelector("output");
+      if (out) out.textContent = q;
+      const menos = li.querySelector(".menos");
+      if (menos) menos.disabled = q === 0;
+    });
+    // barra
+    const tem = t.qtd > 0;
+    document.body.classList.toggle("tem-pedido", tem);
+    const barra = $("#barraPedido");
+    barra.setAttribute("aria-hidden", String(!tem));
+    $("#btnAbrirPedido").tabIndex = tem ? 0 : -1;
+    $("#barraQtd").textContent = t.qtd;
+    $("#barraItens").textContent = `${t.qtd} ${t.qtd === 1 ? "item" : "itens"} no pedido`;
+    $("#barraTotal").textContent = fmt(t.valor);
+    $("#btnAbrirPedido").setAttribute("aria-label", `Ver pedido: ${t.qtd} ${t.qtd === 1 ? "item" : "itens"}, total ${fmt(t.valor)}`);
+    if (animar && tem && !reduzMovimento.matches) {
+      const q = $("#barraQtd"); q.classList.remove("pulo"); void q.offsetWidth; q.classList.add("pulo");
+    }
+    requestAnimationFrame(medirBarra);
+    // painel
+    montarCarrinho();
+  }
+
+  function montarCarrinho() {
+    const ls = linhas();
+    const t = totais();
+    $("#carrinho").innerHTML = ls.map(({ item, qtd }) => `
+      <li>
+        ${midia(item, "mini")}
+        <div><div class="nome">${esc(item.nome)}</div><div class="sub">${fmt(qtd * item.preco)}${qtd > 1 ? ` <small>(${fmt(item.preco)} cada)</small>` : ""}</div></div>
+        ${contador(item, qtd)}
+      </li>`).join("");
+    $("#carrinhoVazio").hidden = ls.length > 0;
+    $("#painelTotal").textContent = fmt(t.valor);
+    $("#totalObs").textContent = tipoAtual() === "Entrega" ? "(+ entrega)" : "";
+    if (ls.length) $("#erroItens").textContent = "";
+  }
+
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-acao]");
+    if (!b) return;
+    mudar(b.dataset.id, b.dataset.acao === "mais" ? 1 : -1);
+    // mantém o foco no mesmo botão depois de redesenhar o carrinho
+    if (b.closest("#carrinho")) {
+      const sel = `#carrinho [data-acao="${b.dataset.acao}"][data-id="${b.dataset.id}"]`;
+      const novo = $(sel) || $("#carrinho [data-acao]") || $("#btnFechar");
+      novo.focus();
+    }
+  });
+
+  /* ---------- Medidas (cabeçalho / barra) ---------- */
+  const topoAltura = () => $("#topo").offsetHeight;
+  function medirTopo() { document.documentElement.style.setProperty("--header-h", topoAltura() + "px"); }
+  function medirBarra() {
+    const tem = document.body.classList.contains("tem-pedido");
+    const h = tem ? $("#barraPedido").offsetHeight : 0;
+    document.documentElement.style.setProperty("--barra-h", h + "px");
+  }
+
+  /* ---------- Menu móvel ---------- */
+  function montarMenu() {
+    const btn = $("#btnMenu"), menu = $("#menuMovel");
+    const fechar = () => { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); $(".sr-only", btn).textContent = "Abrir menu"; medirTopo(); };
+    btn.addEventListener("click", () => {
+      const abrir = menu.hidden;
+      menu.hidden = !abrir;
+      btn.setAttribute("aria-expanded", String(abrir));
+      $(".sr-only", btn).textContent = abrir ? "Fechar menu" : "Abrir menu";
+      if (!abrir) medirTopo();
+    });
+    menu.addEventListener("click", (e) => { if (e.target.closest("a")) fechar(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) { fechar(); btn.focus(); } });
+  }
+
+  /* ---------- Mapa sob demanda ---------- */
+  function montarMapa() {
+    $("#btnVerMapa").addEventListener("click", () => {
+      const { lat, lng } = CONFIG.coordenadas;
+      const iframe = document.createElement("iframe");
+      iframe.src = `https://maps.google.com/maps?q=${lat},${lng}&z=17&hl=pt-BR&output=embed`;
+      iframe.title = `Mapa com a localização do ${CONFIG.nome}`;
+      iframe.loading = "lazy";
+      iframe.referrerPolicy = "no-referrer-when-downgrade";
+      iframe.setAttribute("allowfullscreen", "");
+      const caixa = $("#mapa");
+      caixa.innerHTML = "";
+      caixa.appendChild(iframe);
+      iframe.focus();
+    });
+  }
+
+  /* ---------- Painel do pedido ---------- */
+  const painel = $("#painel");
+  const form = $("#formPedido");
+  const tipoAtual = () => (form.querySelector('input[name="tipo"]:checked') || {}).value || "Retirada";
+  const pagAtual = () => (form.querySelector('input[name="pagamento"]:checked') || {}).value || "Pix";
+
+  function abrirPainel() {
+    montarCarrinho();
+    $("#statusEnvio").textContent = "";
+    if (typeof painel.showModal === "function") painel.showModal(); else painel.setAttribute("open", "");
+    document.documentElement.style.overflow = "hidden";
+  }
+  function fecharPainel() {
+    if (typeof painel.close === "function") painel.close(); else { painel.removeAttribute("open"); aoFechar(); }
+  }
+  function aoFechar() {
+    document.documentElement.style.overflow = "";
+    const b = $("#btnAbrirPedido");
+    if (document.body.classList.contains("tem-pedido")) b.focus();
+  }
+
+  function montarPainel() {
+    $("#btnAbrirPedido").addEventListener("click", abrirPainel);
+    $("#btnFechar").addEventListener("click", fecharPainel);
+    painel.addEventListener("close", aoFechar);
+    // tocar fora (no fundo escuro) fecha
+    painel.addEventListener("click", (e) => { if (e.target === painel) fecharPainel(); });
+
+    form.addEventListener("change", (e) => {
+      if (e.target.name === "tipo") {
+        $("#campoEndereco").hidden = tipoAtual() !== "Entrega";
+        montarCarrinho();
+      }
+      if (e.target.name === "pagamento") $("#campoTroco").hidden = pagAtual() !== "Dinheiro";
+    });
+    // limpa o erro enquanto a pessoa corrige
+    [["#cNome", "#eNome"], ["#cEndereco", "#eEndereco"], ["#cTroco", "#eTroco"]].forEach(([c, e]) => {
+      $(c).addEventListener("input", () => { if ($(c).getAttribute("aria-invalid") === "true") erro(c, e, ""); });
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!validar()) return;
+      const msg = montarMensagem();
+      const url = linkWhats(msg);
+      const janela = window.open(url, "_blank");
+      if (janela) janela.opener = null;
+      else window.location.href = url; // se o navegador bloquear a nova aba
+      $("#statusEnvio").innerHTML = `✅ Pedido pronto! Confirme o envio no WhatsApp. <a href="${esc(url)}" target="_blank" rel="noopener">Não abriu? Toque aqui</a>.`;
+    });
+  }
+
+  function erro(campoSel, erroSel, texto) {
+    const c = $(campoSel);
+    $(erroSel).textContent = texto;
+    if (texto) c.setAttribute("aria-invalid", "true"); else c.removeAttribute("aria-invalid");
+  }
+
+  function validar() {
+    let primeiro = null;
+    const t = totais();
+    if (!t.qtd) {
+      $("#erroItens").textContent = "Adicione pelo menos um item do cardápio.";
+      primeiro = primeiro || $("#btnFechar");
+    }
+    const nome = $("#cNome").value.trim();
+    if (nome.length < 2) { erro("#cNome", "#eNome", "Digite seu nome pra gente saber de quem é o pedido."); primeiro = primeiro || $("#cNome"); }
+    else erro("#cNome", "#eNome", "");
+
+    if (tipoAtual() === "Entrega") {
+      const end = $("#cEndereco").value.trim();
+      if (end.length < 8) { erro("#cEndereco", "#eEndereco", "Informe o endereço completo: rua, número e bairro."); primeiro = primeiro || $("#cEndereco"); }
+      else erro("#cEndereco", "#eEndereco", "");
+    } else erro("#cEndereco", "#eEndereco", "");
+
+    if (pagAtual() === "Dinheiro" && $("#cTroco").value !== "") {
+      const troco = Number(String($("#cTroco").value).replace(",", "."));
+      if (!isFinite(troco) || troco <= t.valor) { erro("#cTroco", "#eTroco", `O valor do troco precisa ser maior que o total (${fmt(t.valor)}).`); primeiro = primeiro || $("#cTroco"); }
+      else erro("#cTroco", "#eTroco", "");
+    } else erro("#cTroco", "#eTroco", "");
+
+    if (primeiro) { primeiro.focus(); return false; }
+    return true;
+  }
+
+  function montarMensagem() {
+    const t = totais();
+    const tipo = tipoAtual();
+    const pag = pagAtual();
+    const L = [];
+    L.push(`*Novo pedido - ${CONFIG.nome}*`);
+    L.push("");
+    L.push("*Itens:*");
+    linhas().forEach(({ item, qtd }) => L.push(`• ${qtd}x ${item.nome} - ${fmt(qtd * item.preco)}`));
+    L.push("");
+    L.push(`*Total: ${fmt(t.valor)}*` + (tipo === "Entrega" ? ` + taxa de entrega (${CONFIG.taxaEntrega})` : ""));
+    L.push("");
+    L.push(`*Nome:* ${$("#cNome").value.trim()}`);
+    L.push(`*Recebimento:* ${tipo === "Entrega" ? "Entrega" : "Retirada no local"}`);
+    if (tipo === "Entrega") L.push(`*Endereço:* ${$("#cEndereco").value.trim().replace(/\s+/g, " ")}`);
+    let pagTxt = pag;
+    if (pag === "Dinheiro") {
+      const v = $("#cTroco").value;
+      pagTxt += v ? ` (troco para ${fmt(Number(String(v).replace(",", ".")))})` : " (sem troco)";
+    }
+    L.push(`*Pagamento:* ${pagTxt}`);
+    const obs = $("#cObs").value.trim();
+    if (obs) L.push(`*Observação:* ${obs}`);
+    L.push("");
+    L.push("_Pedido feito pelo site_");
+    return L.join("\n");
+  }
+
+  /* ---------- Início ---------- */
+  aplicarConfig();
+  montarHorarios();
+  atualizarStatus();
+  setInterval(atualizarStatus, 60 * 1000);
+  montarCardapio();
+  montarMenu();
+  montarMapa();
+  montarPainel();
+  medirTopo();
+  atualizarPedido(false);
+  window.addEventListener("resize", () => { medirTopo(); medirBarra(); });
+})();
+</script>
+</body>
+</html>
