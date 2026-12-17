@@ -1,0 +1,43 @@
+# Magliano Fretes — protótipo
+
+App de fretes e mudanças sob demanda, no modelo dos apps de corrida: o cliente pede, os fretistas
+mandam propostas, o cliente escolhe e a plataforma fica com uma comissão sobre o valor combinado.
+
+Abra `index.html` no navegador. Tudo funciona sem servidor (os dados ficam no `localStorage`).
+
+## Contas de demonstração (senha 1234)
+- `cliente@demo`: pede fretes e mudanças, recebe propostas, acompanha no mapa, avalia
+- `fretista@demo`: van com 1,5 t e 9,8 m³; vê pedidos compatíveis, aceita ou manda contraproposta, conclui com PIN
+- `admin@demo`: receita da plataforma, aprovação de fretistas, ajuste da comissão
+
+Dica: abra duas abas (uma de cliente e outra de fretista) para ver os dois lados conversando.
+Fretistas e clientes "robôs" simulam o restante do mercado.
+
+## O que já está no protótipo
+- Cadastro de cliente (com checagem de CPF) e de fretista (CNH e categoria, veículo, placa, carga máxima em kg,
+  medidas do baú → m³, ajudantes, faz mudança ou não, documentos)
+- 7 veículos (moto, carro, utilitário, van, caminhão leve HR/Bongo/VUC, 3/4, toco) + mudança em 5 tamanhos
+  (ajudantes, andares de escada, montagem, embalagem)
+- Preço sugerido automático (base + km + ajudantes + extras); o cliente faz a oferta
+- Fretista só vê pedidos que cabem no veículo dele (peso, volume, ajudantes, mudança)
+- Aceite direto ou contraproposta; o cliente escolhe entre as propostas
+- Etapas da viagem: confirmado → a caminho → carregando → em trânsito → entregue (com PIN)
+- Chat, avaliação, carteira do fretista com saque Pix (simulado)
+- Painel do dono: receita, valor movimentado, repasses, comissão por veículo; comissão configurável
+  (% descontada do fretista ou somada ao cliente, com valor mínimo)
+
+## Modelo de comissão
+Valor combinado V, comissão c%:
+- **Descontada (padrão, igual Uber):** cliente paga V, fretista recebe V − c%, plataforma fica com c%
+- **Acrescida:** fretista recebe V, cliente paga V + c%
+
+Para funcionar de verdade o pagamento precisa passar pela plataforma, com split automático
+(Mercado Pago, Pagar.me, Asaas, Iugu ou Stripe Connect fazem isso) e valor retido até a entrega.
+
+## Próximos passos para virar produto
+1. Backend e banco de dados (ex.: Supabase ou Firebase) com login de verdade e senhas criptografadas
+2. Mapas e distância reais (Google Maps Platform ou Mapbox) e localização do fretista em tempo real
+3. Gateway de pagamento com split e conta digital dos fretistas
+4. Notificações push e app instalável (PWA, depois React Native ou Flutter)
+5. Jurídico: termos de uso e privacidade (LGPD), seguro de carga, checagem de antecedentes e
+   exigência de RNTRC/ANTT para quem faz transporte remunerado de carga
