@@ -1,4 +1,4 @@
-# Magliano Fretes — protótipo
+# Gofrete — protótipo
 
 App de fretes e mudanças sob demanda, no modelo dos apps de corrida: o cliente pede, os fretistas
 mandam propostas, o cliente escolhe e a plataforma fica com uma comissão sobre o valor combinado.

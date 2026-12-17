@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Magliano Fretes</title>
+<title>Gofrete</title>
 <meta name="claude:search" content="Protótipo de aplicativo de fretes e mudanças sob demanda, no estilo dos apps de transporte por aplicativo. Clientes pedem frete escolhendo moto, carro, utilitário, van, caminhão ou mudança, recebem propostas de fretistas e acompanham a viagem num mapa; fretistas cadastram o veículo com capacidade em quilos e metros cúbicos e aceitam pedidos. Um painel de administrador mostra a comissão que a plataforma ganha em cada frete.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -113,7 +113,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;colo
 </style>
 </head>
 <body>
-<header id="top"><div class="brand"><b>Magliano Fretes</b></div></header>
+<header id="top"><div class="brand"><b>Gofrete</b></div></header>
 <main id="app"><div class="wrap"><p>Carregando o aplicativo…</p></div></main>
 <div id="modal" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -319,7 +319,7 @@ V.home=()=>`
 <section class="band amber"><div class="wrap"><h2>Como a plataforma ganha</h2><p style="max-width:44em">Em cada frete concluído a plataforma fica com uma porcentagem do valor combinado entre cliente e fretista. O pagamento passa pela plataforma, fica retido até a entrega e é dividido automaticamente. Exemplo com comissão de ${db.config.comissao}% num frete de R$ 300:</p>${splitBar(300)}</div></section>
 <section class="wrap"><h2>Contas de demonstração</h2><p class="mut">Senha de todas: 1234. Abra duas abas, uma como cliente e outra como fretista, para ver os dois lados conversando em tempo real.</p>
  <div class="row">${[['cliente@demo','Entrar como cliente'],['fretista@demo','Entrar como fretista'],['admin@demo','Entrar como administrador']].map(([e,l])=>`<button class="ghost" data-a="demo" data-e="${e}">${l}</button>`).join('')}</div></section>
-<footer class="band dark"><div class="wrap sm" style="padding:24px 20px">Magliano Fretes · protótipo · os dados ficam salvos só neste navegador</div></footer>`;
+<footer class="band dark"><div class="wrap sm" style="padding:24px 20px">Gofrete · protótipo · os dados ficam salvos só neste navegador</div></footer>`;
 
 V.login=()=>`<div class="narrow"><h1 class="h2">Entrar</h1><form data-f="login">
  <label for="l_email">E-mail</label><input id="l_email" type="email" required autocomplete="username">
@@ -483,7 +483,7 @@ V.config=()=>{const c=db.config;return admWrap(`<div style="max-width:640px"><h1
 /* ================= Render ================= */
 let lastKey='';
 function topbar(u){const nav=u?NAV[u.role].map(([v,l])=>`<button class="${S.view===v||SUB[S.view]===v?'on':''}" data-a="go" data-v="${v}">${l}${badge(v,u)}</button>`).join(''):'';
- return `<div class="brand" data-a="go" data-v="${u?HOME[u.role]:'home'}" role="link" tabindex="0">${LOGO}<b>Magliano Fretes</b></div><nav aria-label="Menu">${nav}</nav>
+ return `<div class="brand" data-a="go" data-v="${u?HOME[u.role]:'home'}" role="link" tabindex="0">${LOGO}<b>Gofrete</b></div><nav aria-label="Menu">${nav}</nav>
  <div class="who">${u?`<span class="sm mut">${u.role==='admin'?'Administrador':esc(u.nome.split(' ')[0])+' · '+ROLE[u.role]}</span><button class="ghost" data-a="sair">Sair</button>`:`<button class="ghost" data-a="go" data-v="login">Entrar</button>`}</div>`}
 function badge(v,u){let n=0;if(v==='pedidos')n=db.fretes.filter(f=>f.clienteId===u.id&&f.status==='aberto'&&f.propostas.some(p=>p.st==='pendente')).length;
  if(v==='disp'&&u.online)n=db.fretes.filter(f=>f.status==='aberto'&&f.clienteId!==u.id&&elig(u,f)).length;
