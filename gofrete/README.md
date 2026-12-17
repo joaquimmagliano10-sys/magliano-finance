@@ -5,6 +5,15 @@ mandam propostas, o cliente escolhe e a plataforma fica com uma comissão sobre 
 
 Abra `index.html` no navegador. Tudo funciona sem servidor (os dados ficam no `localStorage`).
 
+## Mapa (igual app de corrida)
+- Coleta e entrega são escolhidas num mapa de tela cheia: busca de endereço, pino fixo no centro
+  (arraste o mapa para ajustar), botão "Minha localização" e campo de número/complemento
+- Ruas: OpenStreetMap (via Leaflet). Busca e endereço do pino: Photon. Rota e km: OSRM
+- O mapa real só carrega com o site publicado na internet (ex.: GitHub Pages). Na prévia dentro do
+  Claude o acesso a esses serviços é bloqueado, e o app usa um modo simplificado (endereço digitado)
+- Esses serviços gratuitos são para teste. Para lançar, trocar por Google Maps Platform, Mapbox ou
+  MapTiler (com chave de API) por causa dos limites de uso
+
 ## Contas de demonstração (senha 1234)
 - `cliente@demo`: pede fretes e mudanças, recebe propostas, acompanha no mapa, avalia
 - `fretista@demo`: van com 1,5 t e 9,8 m³; vê pedidos compatíveis, aceita ou manda contraproposta, conclui com PIN
@@ -36,7 +45,7 @@ Para funcionar de verdade o pagamento precisa passar pela plataforma, com split 
 
 ## Próximos passos para virar produto
 1. Backend e banco de dados (ex.: Supabase ou Firebase) com login de verdade e senhas criptografadas
-2. Mapas e distância reais (Google Maps Platform ou Mapbox) e localização do fretista em tempo real
+2. Localização do fretista em tempo real (GPS do celular dele) e mapas com chave própria (Google/Mapbox)
 3. Gateway de pagamento com split e conta digital dos fretistas
 4. Notificações push e app instalável (PWA, depois React Native ou Flutter)
 5. Jurídico: termos de uso e privacidade (LGPD), seguro de carga, checagem de antecedentes e
