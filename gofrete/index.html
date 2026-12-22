@@ -132,6 +132,21 @@ table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;colo
 .pk-pin::after{content:"";position:absolute;left:50%;bottom:-4px;width:8px;height:4px;margin-left:-4px;border-radius:50%;background:rgba(0,0,0,.35)}
 .pk-sheet{padding:14px 16px 18px;border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(0,0,0,.08);max-width:640px;width:100%;margin:0 auto}
 #pk_l{display:block;font-size:18px}
+.req{background:var(--card);border-radius:18px;padding:16px;margin:12px 0;border:2px solid transparent;cursor:pointer}
+.req:hover{border-color:var(--line)}.req.sel{border-color:var(--blue);background:light-dark(#eef4ff,#14213b)}
+.req .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tag{display:inline-flex;gap:8px;align-items:center;font-weight:800;font-size:17px}.tag .vi{width:48px;height:24px}.tag .vi svg{width:48px;height:24px}
+.earn{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:12px 0 10px;padding:12px 14px;background:var(--bg);border-radius:14px}
+.earn .v{font-size:32px;font-weight:800;color:var(--green);line-height:1.1}.earn .km{text-align:right;font-size:24px;font-weight:800;line-height:1.15}
+.rt2{position:relative;padding-left:28px;margin:10px 0 6px}
+.rt2::before{content:"";position:absolute;left:8px;top:22px;bottom:34px;width:3px;background:var(--mut);opacity:.5}
+.rt2 .st{position:relative;padding:0 0 10px}.rt2 .st span,.rt2 .st b{display:block}.rt2 b{font-size:17px;line-height:1.3}
+.rt2 .st::before{content:"";position:absolute;left:-26px;top:20px;width:16px;height:16px;border-radius:50%;background:var(--ink)}
+.rt2 .st.b::before{background:var(--blue);border-radius:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.chip{background:var(--bg);border-radius:999px;padding:5px 11px;font-size:14px;font-weight:600}
+.hint{font-size:14px;color:var(--blue);font-weight:700;margin:8px 0 2px}
+.selbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:var(--blue);color:#fff;border-radius:14px;padding:8px 8px 8px 14px;margin:12px 0;font-weight:600}
+.leaflet-tooltip.rlab{font:700 13px Figtree,sans-serif;border-radius:8px;padding:3px 8px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -315,10 +330,12 @@ function drawCtx(ctx){if(!MM)return;const refit=ctx!==mmKey;mmKey=ctx;mmLayer.cl
   pts=c;ensureRoute(f)}}
  if(kind==='draft'){const d=S.draft;if(d?.o){L.marker(ll(d.o),{icon:pinIcon('A',1)}).addTo(mmLayer);pts.push(ll(d.o))}if(d?.d){L.marker(ll(d.d),{icon:pinIcon('B')}).addTo(mmLayer);pts.push(ll(d.d))}
   if(d?.o&&d?.d){const c=d.route||[ll(d.o),ll(d.d)];line(c);pts=c}}
- if(kind==='disp'){const u=user();if(u)for(const f of availFor(u)){L.marker(ll(f.o),{icon:pinIcon('',1),title:f.o.label}).bindTooltip(`${tipoNome(f)} · ${brl(f.oferta)}`).addTo(mmLayer);pts.push(ll(f.o))}}
+ if(kind==='disp'){const u=user();if(u)for(const f of availFor(u)){L.marker(ll(f.o),{icon:pinIcon('',1),title:f.o.label}).bindTooltip(`${tipoNome(f)} · ${brl(split(f.oferta).fre)}`).on('click',()=>A.selReq({id:f.id})).addTo(mmLayer);pts.push(ll(f.o))}}
+ if(kind==='req'){const f=F(id);if(f){const c=routeOf(f);line(c);const tip=t=>[t,{permanent:true,direction:'top',offset:[0,-16],className:'rlab'}];
+  L.marker(ll(f.o),{icon:pinIcon('A',1)}).bindTooltip(...tip('Coleta')).addTo(mmLayer);L.marker(ll(f.d),{icon:pinIcon('B')}).bindTooltip(...tip(`Entrega · ${String(f.km).replace('.',',')} km`)).addTo(mmLayer);pts=c;ensureRoute(f)}}
  if(refit){if(pts.length>1)MM.fitBounds(L.latLngBounds(pts),{padding:[60,60],maxZoom:16});else if(pts.length===1)MM.setView(pts[0],15);else MM.setView(SPC,12)}}
 function ensureRoute(f){if(f.id==='demo'){if(f.route||tried.has('demo')||GEO===false)return}else if(f.route||tried.has(f.id)||GEO===false)return;tried.add(f.id);
- getRoute(f.o,f.d).then(r=>{if(!r)return;if(f.id==='demo')DEMOF.route=r.coords;else{sync();const x=F(f.id);if(!x)return;x.route=r.coords;save()}if(mmKey.endsWith(':'+f.id)){mmKey='';drawCtx((f.id==='demo'?'demo':'frete')+':'+f.id)}})}
+ getRoute(f.o,f.d).then(r=>{if(!r)return;if(f.id==='demo')DEMOF.route=r.coords;else{sync();const x=F(f.id);if(!x)return;x.route=r.coords;save()}if(mmKey===f.id||mmKey.endsWith(':'+f.id)){const k=mmKey;mmKey='';drawCtx(k)}})}
 function tickTrucks(){if(!truckM||!truckF)return;let p;if(truckF.id==='demo')p=RM?.45:(now()%18000)/18000;else{const f=F(truckF.id);if(f)truckF=f;p=prog(truckF)}truckM.setLatLng(alongR(routeOf(truckF),p))}
 const availFor=u=>db.fretes.filter(f=>f.status==='aberto'&&f.clienteId!==u.id&&elig(u,f));
 
@@ -482,24 +499,30 @@ V.perfil=u=>{const l=db.fretes.filter(f=>f.clienteId===u.id&&f.status==='entregu
  <form data-f="perfil"><label for="p_nome">Nome</label><input id="p_nome" value="${esc(u.nome)}" required><label for="p_tel">Celular</label><input id="p_tel" value="${esc(u.tel)}" required><button class="pri full">Salvar</button></form>`,mapSlot('none'))};
 
 /* fretista */
-function reqCard(f,u,busy){const mine=f.propostas.find(p=>p.fid===u.id&&p.st!=='recusada'),s=split(f.oferta),c=U(f.clienteId);
- return `<div class="card"><div class="row sb"><b>${tipoNome(f)}</b><span class="sm mut">${ago(f.criado)}</span></div>
- <div class="route" style="margin:6px 0"><div><span class="pa"></span>${esc(place(f.o))}</div><div><span class="pb"></span>${esc(place(f.d))}</div></div>
- <div class="sm">${f.km} km · ${quandoTxt(f)} · ${esc(f.desc)}${f.kg?` · ${fmtKg(f.kg)}`:''}${f.ajud?` · ${f.ajud} ajudante(s)`:''}</div>
- <div class="sm mut">Cliente: ${esc(c?.nome)} ★ ${(c?.rating||5).toFixed(1)} · ${f.propostas.filter(p=>p.st==='pendente').length} proposta(s) de outros fretistas</div>
- <div class="row sb money"><div><div class="sm mut">Cliente oferece</div><b>${brl(f.oferta)}</b></div><div style="text-align:right"><div class="sm mut">Você recebe</div><b class="g">${brl(s.fre)}</b></div></div>
- ${mine?`<div class="sm"><b>Proposta enviada: ${brl(mine.valor)}.</b> Aguardando o cliente.</div>`:busy?`<div class="sm mut">Conclua a viagem atual para aceitar outra.</div>`:
+const fmtKm=k=>String(k).replace('.',',')+' km';
+function reqCard(f,u,busy){const mine=f.propostas.find(p=>p.fid===u.id&&p.st!=='recusada'),s=split(f.oferta),c=U(f.clienteId),sel=S.req===f.id,np=f.propostas.filter(p=>p.st==='pendente'&&p.fid!==u.id).length;
+ const chips=[VT[f.veic].n,f.kg?fmtKg(f.kg):'',f.m3?fmtM3(f.m3):'',f.ajud?`${f.ajud} ajudante${f.ajud>1?'s':''}`:'Sem ajudante',f.servico==='mudanca'&&(f.andO||f.andD)?`${f.andO+f.andD} andar(es) de escada`:'',f.mont?'Montagem de móveis':'',f.emb?'Embalagem':''].filter(Boolean);
+ return `<div class="req ${sel?'sel':''}" data-a="selReq" data-id="${esc(f.id)}" role="button" tabindex="0" aria-pressed="${sel}">
+ <div class="top"><span class="tag"><span class="vi">${vehIcon(f.veic)}</span>${f.servico==='mudanca'?'Mudança · '+MUD[f.mud].n:'Frete'}</span><span class="sm mut">${ago(f.criado)}</span></div>
+ <div class="earn"><div><div class="sm mut">Você recebe</div><div class="v">${brl(s.fre)}</div><div class="sm mut">Cliente oferece ${brl(f.oferta)}</div></div><div class="km">${fmtKm(f.km)}<div class="sm mut" style="font-weight:500">${quandoTxt(f)}</div></div></div>
+ <div class="rt2"><div class="st"><span class="sm mut">Coleta</span><b>${esc(addr(f.o))}</b><span class="sm mut">${esc(f.o.sub||'')}</span></div><div class="st b"><span class="sm mut">Entrega</span><b>${esc(addr(f.d))}</b><span class="sm mut">${esc(f.d.sub||'')}</span></div></div>
+ <div class="chips">${chips.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>
+ <p style="margin:0 0 6px"><span class="sm mut">Carga:</span> ${esc(f.desc)}</p>
+ <div class="sm mut">Cliente ${esc(c?.nome)} ★ ${(c?.rating||5).toFixed(1)} · ${np?`${np} proposta(s) de outros fretistas`:'nenhuma outra proposta ainda'}</div>
+ <div class="hint">${sel?'Rota aberta no mapa':'Toque para ver a rota no mapa'}</div>
+ <div style="margin-top:10px">${mine?`<div class="sm"><b>Proposta enviada: ${brl(mine.valor)}.</b> Aguardando o cliente.</div>`:busy?`<div class="sm mut">Conclua a viagem atual para aceitar outra.</div>`:
  S.counter===f.id?`<form data-f="counter" data-id="${esc(f.id)}"><div class="g2"><div><label for="ct_v">Seu valor (R$)</label><input id="ct_v" type="number" min="5" step="5" required value="${r5(f.oferta*1.1)}"></div><div><label for="ct_m">Mensagem</label><input id="ct_m" placeholder="Opcional"></div></div>
   <p class="sm mut" id="ct_net" style="margin:6px 0">Você recebe ${brl(split(r5(f.oferta*1.1)).fre)}</p><div class="row"><button class="pri">Enviar proposta</button><button type="button" class="ghost" data-a="counter" data-id="">Voltar</button></div></form>`
- :`<div class="row"><button class="pri" data-a="aceitarDireto" data-id="${esc(f.id)}">Aceitar por ${brl(f.oferta)}</button><button class="ghost" data-a="counter" data-id="${esc(f.id)}">Contraproposta</button></div>`}</div>`}
+ :`<div class="row"><button class="pri" data-a="aceitarDireto" data-id="${esc(f.id)}">Aceitar por ${brl(f.oferta)}</button><button class="ghost" data-a="counter" data-id="${esc(f.id)}">Contraproposta</button></div>`}</div></div>`}
 V.disp=u=>{if(u.status!=='aprovado')return shell(`<h1 class="h2">Cadastro em análise</h1><p>Recebemos seus dados e documentos. A equipe confere CNH, documento do veículo e antecedentes antes de liberar os pedidos.</p>
  <div class="card"><b>${esc(u.veiculo.modelo)}</b><div class="sm mut">${vehLine(u)}</div></div><p class="sm mut">No protótipo o administrador aprova pelo painel. Você também pode simular a aprovação:</p><button class="pri" data-a="autoAprova">Aprovar agora (demonstração)</button>`,mapSlot('none'));
- const ativo=db.fretes.find(f=>f.fretistaId===u.id&&ACTIVE.includes(f.status)),abertos=db.fretes.filter(f=>f.status==='aberto'&&f.clienteId!==u.id),ok=availFor(u),fora=abertos.length-ok.length;
+ const ativo=db.fretes.find(f=>f.fretistaId===u.id&&ACTIVE.includes(f.status)),abertos=db.fretes.filter(f=>f.status==='aberto'&&f.clienteId!==u.id),ok=availFor(u),fora=abertos.length-ok.length;if(S.req&&!ok.some(f=>f.id===S.req))S.req=null;
  return shell(`<div class="row sb"><h1 class="h2" style="margin:0">Pedidos disponíveis</h1><button class="${u.online?'pri':'ghost'}" data-a="online">${u.online?'● Online':'Offline'}</button></div>
  <p class="sm mut" style="margin-top:8px">Seu veículo: ${vehLine(u)}${u.mudanca?' · faz mudança':''}</p>
  ${ativo?`<div class="card hl row sb"><b>Você tem uma viagem em andamento.</b><button class="dark" data-a="go" data-v="viagem" data-id="${esc(ativo.id)}">Abrir viagem</button></div>`:''}
+ ${S.req&&u.online?`<div class="selbar"><span>Rota do pedido selecionado no mapa</span><button class="light" data-a="allReq">Ver todos</button></div>`:''}
  ${!u.online?`<div class="card">Fique online para ver e aceitar pedidos.</div>`:ok.map(f=>reqCard(f,u,!!ativo)).join('')||`<div class="card">Nenhum pedido compatível agora. Novos pedidos aparecem aqui sozinhos.</div>`}
- ${u.online&&fora?`<p class="sm mut">${fora} pedido(s) fora da capacidade do seu veículo não aparecem.</p>`:''}`,mapSlot(u.online?'disp':'none'))};
+ ${u.online&&fora?`<p class="sm mut">${fora} pedido(s) fora da capacidade do seu veículo não aparecem.</p>`:''}`,mapSlot(u.online?(S.req?'req:'+S.req:'disp'):'none'))};
 V.viagens=u=>{const l=db.fretes.filter(f=>f.fretistaId===u.id),pend=db.fretes.filter(f=>f.status==='aberto'&&f.propostas.some(p=>p.fid===u.id&&p.st==='pendente'));
  return shell(`<h1 class="h2">Minhas viagens</h1>${pend.length?`<h3>Propostas aguardando o cliente</h3>${pend.map(f=>`<div class="card sm"><b>${tipoNome(f)}</b><br>${esc(addr(f.o))} → ${esc(addr(f.d))}<br>Sua proposta: ${brl(f.propostas.find(p=>p.fid===u.id).valor)}</div>`).join('')}`:''}
  ${l.map(f=>frRow(f,'viagem')).join('')||`<div class="card">Nenhuma viagem ainda. Veja os <a href="#" data-a="go" data-v="disp">pedidos disponíveis</a>.</div>`}`,mapSlot(l[0]?'frete:'+l[0].id:'none'))};
@@ -563,7 +586,7 @@ function render(){const keep={};document.querySelectorAll('#app input[id],#app t
  if(key===lastKey){for(const id in keep){const e=document.getElementById(id);if(!e)continue;if(e.type==='checkbox'||e.type==='radio')e.checked=keep[id];else if(e.value!==keep[id])e.value=keep[id]}
   if(aid){const e=document.getElementById(aid);if(e){e.focus();try{if(sel!=null)e.setSelectionRange(sel,sel)}catch(x){}}}}
  lastKey=key;placeMap()}
-function go(v,id){S.view=v;if(id!==undefined)S.sel=id;S.counter=null;ss.set('mf_view',v);ss.set('mf_sel',S.sel);render();scrollTo(0,0)}
+function go(v,id){S.view=v;if(id!==undefined)S.sel=id;S.counter=null;S.req=null;ss.set('mf_view',v);ss.set('mf_sel',S.sel);render();scrollTo(0,0)}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3800)}
 function openModal(h){const m=$('#modal');m.innerHTML=`<div class="dlg" role="dialog" aria-modal="true">${h}</div>`;m.hidden=false;m.querySelector('input,button')?.focus()}
 function closeModal(){$('#modal').hidden=true;$('#modal').innerHTML=''}
@@ -603,7 +626,9 @@ A.closeM=closeModal;
 A.rate=d=>{const f=F(d.id);if(!f||f.nota)return;rateDriver(f,+d.n);save();toast('Obrigado pela avaliação!');render()};
 A.online=()=>{const u=user();u.online=!u.online;save();render()};
 A.autoAprova=()=>{const u=user();u.status='aprovado';u.online=true;save();toast('Cadastro aprovado. Você já pode receber pedidos.');render()};
-A.counter=d=>{S.counter=d.id||null;render()};
+A.selReq=d=>{S.req=S.req===d.id?null:d.id;S.counter=null;render();if(S.req&&matchMedia('(max-width:900px)').matches)scrollTo({top:0,behavior:RM?'auto':'smooth'})};
+A.allReq=()=>{S.req=null;render()};
+A.counter=d=>{S.counter=d.id||null;if(d.id)S.req=d.id;render()};
 A.aceitarDireto=d=>{const u=user(),f=F(d.id);if(f?.status!=='aberto')return toast('Outro fretista pegou este pedido.');if(db.fretes.some(x=>x.fretistaId===u.id&&ACTIVE.includes(x.status)))return toast('Conclua a viagem atual primeiro.');
  assign(f,u.id,f.oferta);f.propostas.forEach(q=>q.st='recusada');save();toast('Frete aceito! Vá até o endereço de coleta.');go('viagem',f.id)};
 A.avancar=d=>{const f=F(d.id),nx=NEXT[f?.status];if(!nx)return;
@@ -673,8 +698,8 @@ function tick(){sync();const lk=+ls.get('mf_tick')||0;if(now()-lk<2000)return;ls
  if(ch){save();render()}}
 
 /* ================= Eventos ================= */
-document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;e.preventDefault();sync();A[t.dataset.a]?.(t.dataset,t)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#modal').hidden)closeModal();else if(!$('#picker').hidden)closePicker()}if(e.key==='Enter'&&e.target.id==='pk_q'){e.preventDefault();const b=$('#pk_res button');if(b)b.click();else pkSearch(e.target.value)}if(e.key==='Enter'&&e.target.matches('.brand'))e.target.click();if(e.key==='Enter'&&e.target.id==='pin_in')$('[data-a=pinOk]')?.click()});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;if(t.dataset.a==='selReq'&&e.target.closest('form,input,textarea,select,a,label'))return;e.preventDefault();sync();A[t.dataset.a]?.(t.dataset,t)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#modal').hidden)closeModal();else if(!$('#picker').hidden)closePicker()}if(e.key==='Enter'&&e.target.id==='pk_q'){e.preventDefault();const b=$('#pk_res button');if(b)b.click();else pkSearch(e.target.value)}if(e.key==='Enter'&&e.target.matches('.brand'))e.target.click();if((e.key==='Enter'||e.key===' ')&&e.target.matches('.req')){e.preventDefault();e.target.click()}if(e.key==='Enter'&&e.target.id==='pin_in')$('[data-a=pinOk]')?.click()});
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 document.addEventListener('submit',e=>{e.preventDefault();sync();FM[e.target.dataset.f]?.(e.target)});
 function onInput(e){const t=e.target,d=S.draft;
