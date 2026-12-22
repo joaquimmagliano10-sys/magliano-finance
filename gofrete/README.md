@@ -43,7 +43,10 @@ Fretistas e clientes "robôs" simulam o restante do mercado.
 - Etapas da viagem: confirmado → a caminho → carregando → em trânsito → entregue (com PIN)
 - Aba "Viagem atual" separada do histórico ("Minhas viagens"). Durante uma viagem o fretista vê os pedidos, mas só aceita
   outro depois de coletar e passar da metade do caminho até a entrega (o novo entra como "próxima viagem", uma por vez)
-- "Finalizar entrega" só libera ao chegar no destino: pelo GPS do celular (até 300 m) ou, sem GPS, pela simulação (~1 min)
+- GPS do celular sempre ligado para o fretista online ou em viagem (sem simulação). "Finalizar entrega" só libera a até 300 m
+  do destino. Durante a viagem o fretista só vê as abas "Pedidos" e "Viagem atual"
+- Pedidos de teste: aparecem sozinhos perto da localização do fretista (sempre que há menos de 3 compatíveis) e pelo botão
+  "Gerar pedidos de teste"; somem depois de 40 minutos sem ninguém aceitar
 - Chat, avaliação, carteira do fretista com saque Pix (simulado)
 - Painel do dono: receita, valor movimentado, repasses, comissão por veículo; comissão configurável
   (% descontada do fretista ou somada ao cliente, com valor mínimo)
