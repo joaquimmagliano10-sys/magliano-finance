@@ -595,13 +595,14 @@ function gpsEnsure(){const u=user(),need=needGps(u);
  if(!need){if(typeof GW==='number')gpsStop();return}if(GW!=null)return;
  if(!navigator.geolocation){GERR='indisponivel';GW='x';return}
  /* antes de o navegador perguntar, o app explica por que precisa da localização */
- if(PERM!=='granted'&&PERM!=='denied'&&!ASKED&&ls.get('gf_locok')!=='1'||PERM==='denied'&&!ASKED){if(!GSHOWN){GSHOWN=true;setTimeout(gpsModal,300)}return}
+ /* pede a localização direto ao celular assim que o site abre: aparece a janela de permissão do próprio aparelho. Só se estiver bloqueada o app mostra as instruções */
+ if(PERM==='denied'&&!ASKED){if(!GSHOWN){GSHOWN=true;GERR='negado';GW='x';setTimeout(gpsModal,300)}return}
  GERR='';
  GW=navigator.geolocation.watchPosition(p=>{const was=GERR;GERR='';const c=p.coords,o=MYPOS;if($('#gpsdlg'))closeModal();
   const first=!GFIX;GFIX=true;if(first)mmKey='';
   if(first||!o||now()-GSV>4000||hav([o.lat,o.lng],[c.latitude,c.longitude])>0.01){MYPOS={lat:r6(c.latitude),lng:r6(c.longitude),t:now(),acc:Math.round(c.accuracy||0)};GSV=now();ls.set('gf_pos',JSON.stringify(MYPOS));ls.set('gf_locok','1');
    sync();const u=user();if(u&&u.role!=='admin'){u.pos={...MYPOS};save()}if(first||!o||was)render();else softRender()}},
-  er=>{if(er.code===1){ls.set('gf_locok','');gpsStop();GW='x';GERR='negado';render();gpsModal()}else if(er.code===2&&GERR!=='desligado'){GERR='desligado';render()}},{enableHighAccuracy:true,maximumAge:3000})}
+  er=>{if(er.code===1){ls.set('gf_locok','');gpsStop();GW='x';GERR='negado';GSHOWN=true;render();gpsModal()}else if(er.code===2&&GERR!=='desligado'){GERR='desligado';render()}},{enableHighAccuracy:true,maximumAge:3000})}
 const COMO=`<details style="margin:10px 0"><summary style="cursor:pointer;font-weight:700">Como liberar a localização</summary>
  <p class="sm" style="margin:8px 0 4px"><b>Android (Chrome)</b></p><ol class="sm" style="margin:0;padding-left:20px"><li>Ligue a <b>Localização</b> do celular (puxe a barra de cima da tela).</li><li>No Chrome, toque no ícone à esquerda do endereço do site → <b>Permissões</b> → <b>Localização</b> → <b>Permitir</b>.</li></ol>
  <p class="sm" style="margin:8px 0 4px"><b>iPhone (Safari)</b></p><ol class="sm" style="margin:0;padding-left:20px"><li><b>Ajustes</b> → <b>Privacidade e Segurança</b> → <b>Serviços de Localização</b>: ligado, e em <b>Safari</b> escolha <b>Ao Usar o App</b>.</li><li><b>Ajustes</b> → <b>Safari</b> (ou Apps → Safari) → <b>Localização</b> → <b>Perguntar</b> ou <b>Permitir</b>.</li></ol>
