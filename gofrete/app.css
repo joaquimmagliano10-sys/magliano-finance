@@ -136,3 +136,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;colo
 .selbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:var(--blue);color:#fff;border-radius:14px;padding:8px 8px 8px 14px;margin:12px 0;font-weight:600}
 .leaflet-tooltip.rlab{font:700 13px Figtree,sans-serif;border-radius:8px;padding:3px 8px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.chk-l{list-style:none;padding:0;margin:12px 0}.chk-l li{display:flex;gap:10px;align-items:flex-start;padding:5px 0;color:var(--mut)}
+.chk-l li>span{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;font-size:13px;background:var(--line)}
+.chk-l li.ok,.chk-l li.no,.chk-l li.run{color:var(--ink)}.chk-l li.ok>span{background:var(--green);color:#fff}.chk-l li.no>span{background:var(--red);color:#fff}.chk-l li.no .sm{color:var(--red);font-weight:600}
+.chk-l li.run>span{background:var(--amber);animation:pu 1s infinite}
+.dlg{max-height:92vh;overflow:auto}
