@@ -41,6 +41,9 @@ Fretistas e clientes "robôs" simulam o restante do mercado.
 - Fretista pode ter vários veículos: adiciona, edita, apaga e escolhe qual está usando (a CNH precisa permitir o tipo)
 - Aceite direto ou contraproposta; o cliente escolhe entre as propostas
 - Etapas da viagem: confirmado → a caminho → carregando → em trânsito → entregue (com PIN)
+- Aba "Viagem atual" separada do histórico ("Minhas viagens"). Durante uma viagem o fretista vê os pedidos, mas só aceita
+  outro depois de coletar e passar da metade do caminho até a entrega (o novo entra como "próxima viagem", uma por vez)
+- "Finalizar entrega" só libera ao chegar no destino: pelo GPS do celular (até 300 m) ou, sem GPS, pela simulação (~1 min)
 - Chat, avaliação, carteira do fretista com saque Pix (simulado)
 - Painel do dono: receita, valor movimentado, repasses, comissão por veículo; comissão configurável
   (% descontada do fretista ou somada ao cliente, com valor mínimo)

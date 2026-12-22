@@ -141,3 +141,4 @@ table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;colo
 .chk-l li.ok,.chk-l li.no,.chk-l li.run{color:var(--ink)}.chk-l li.ok>span{background:var(--green);color:#fff}.chk-l li.no>span{background:var(--red);color:#fff}.chk-l li.no .sm{color:var(--red);font-weight:600}
 .chk-l li.run>span{background:var(--amber);animation:pu 1s infinite}
 .dlg{max-height:92vh;overflow:auto}
+button:disabled{opacity:.38;cursor:not-allowed;filter:none}
