@@ -144,3 +144,4 @@ table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;colo
 button:disabled{opacity:.38;cursor:not-allowed;filter:none}
 .mapbox,.heromap,.mslot{isolation:isolate}
 #modal{z-index:2000}#toast{z-index:2100}
+.locbtn{width:36px;height:36px;min-height:36px;padding:0;display:grid;place-items:center;background:#fff;color:#0b0b10;border:2px solid rgba(0,0,0,.2);border-radius:6px;cursor:pointer}

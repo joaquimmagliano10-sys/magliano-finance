@@ -47,6 +47,8 @@ Fretistas e clientes "robôs" simulam o restante do mercado.
   do destino. Durante a viagem o fretista só vê as abas "Pedidos" e "Viagem atual"
 - Ao entrar, o fretista vê um aviso pedindo para ativar a localização (com instruções para Android e iPhone se estiver
   bloqueada). O cliente recebe um convite opcional para o mapa já abrir onde ele está
+- Região de 70 km: o cliente só pede frete com a coleta a até 70 km de onde está, e o fretista só vê e aceita pedidos com a
+  coleta a até 70 km dele (pelo GPS). O mapa mostra a pessoa ("Você"), a área de 70 km e tem botão "Minha localização"
 - Pedidos de teste: aparecem sozinhos perto da localização do fretista (sempre que há menos de 3 compatíveis) e pelo botão
   "Gerar pedidos de teste"; somem depois de 40 minutos sem ninguém aceitar
 - Chat, avaliação, carteira do fretista com saque Pix (simulado)
