@@ -34,6 +34,7 @@ Fretistas e clientes "robôs" simulam o restante do mercado.
   (ajudantes, andares de escada, montagem, embalagem)
 - Preço sugerido automático (base + km + ajudantes + extras); o cliente faz a oferta
 - Fretista só vê pedidos que cabem no veículo dele (peso, volume, ajudantes, mudança)
+- Fretista pode ter vários veículos: adiciona, edita, apaga e escolhe qual está usando (a CNH precisa permitir o tipo)
 - Aceite direto ou contraproposta; o cliente escolhe entre as propostas
 - Etapas da viagem: confirmado → a caminho → carregando → em trânsito → entregue (com PIN)
 - Chat, avaliação, carteira do fretista com saque Pix (simulado)
