@@ -386,8 +386,8 @@ V.home=()=>`
 <section class="wrap two" style="padding-top:0"><div><h2>Para quem contrata</h2>${steps(['Cadastre-se com nome, telefone e CPF','Informe coleta, entrega, o que vai levar e o veículo','Receba propostas e escolha por preço, nota e veículo','Acompanhe no mapa e libere o pagamento com o PIN de entrega'])}</div>
  <div><h2>Para quem faz frete</h2>${steps(['Cadastre CNH, veículo, capacidade em kg e m³','Fique online e veja só os pedidos que cabem no seu veículo','Aceite pelo valor oferecido ou mande sua contraproposta','Conclua a entrega e receba na sua carteira, com saque por Pix'])}</div></section>
 <section class="band amber"><div class="wrap"><h2>Como a plataforma ganha</h2><p style="max-width:44em">Em cada frete concluído a plataforma fica com uma porcentagem do valor combinado entre cliente e fretista. O pagamento passa pela plataforma, fica retido até a entrega e é dividido automaticamente. Exemplo com comissão de ${db.config.comissao}% num frete de R$ 300:</p>${splitBar(300)}</div></section>
-<section class="wrap"><h2>Contas de demonstração</h2><p class="mut">Senha de todas: 1234. Abra duas abas, uma como cliente e outra como fretista, para ver os dois lados conversando em tempo real.</p>
- <div class="row">${[['cliente@demo','Entrar como cliente'],['fretista@demo','Entrar como fretista'],['admin@demo','Entrar como administrador']].map(([e,l])=>`<button class="ghost" data-a="demo" data-e="${e}">${l}</button>`).join('')}</div></section>
+<section class="wrap"><h2>Contas de demonstração</h2><p class="mut">Contas da equipe: motorista@gofrete.com e adm@gofrete.com, senha gofrete123. Contas de demonstração: senha 1234. Abra duas abas, uma como cliente e outra como fretista, para ver os dois lados conversando em tempo real.</p>
+ <div class="row">${[['cliente@demo','Entrar como cliente'],['fretista@demo','Entrar como fretista'],['admin@demo','Entrar como administrador'],['motorista@gofrete.com','Motorista Gofrete'],['adm@gofrete.com','Administrador Gofrete']].map(([e,l])=>`<button class="ghost" data-a="demo" data-e="${e}">${l}</button>`).join('')}</div></section>
 <footer class="band dark"><div class="wrap sm" style="padding:24px 20px">Gofrete · protótipo · os dados ficam salvos só neste navegador</div></footer>`;
 
 V.login=()=>`<div class="narrow"><h1 class="h2">Entrar</h1><form data-f="login">
@@ -617,7 +617,7 @@ A.sacarOk=()=>{const u=user(),k=$('#pix_k').value.trim();if(!k)return toast('Inf
 A.aprovar=d=>{const x=U(d.id);x.status='aprovado';x.online=true;save();toast(`${x.nome} aprovado.`);render()};
 A.bloquear=d=>{const x=U(d.id);x.status='bloqueado';x.online=false;save();toast(`${x.nome} bloqueado.`);render()};
 A.reset=()=>openModal(`<h3>Restaurar dados de demonstração?</h3><p class="mut">Contas e fretes criados neste navegador serão apagados.</p><div class="row"><button class="ghost danger" data-a="resetOk">Restaurar</button><button data-a="closeM">Voltar</button></div>`);
-A.resetOk=()=>{seed();save();closeModal();setMe(null);toast('Dados restaurados.');go('home')};
+A.resetOk=()=>{seed();ensureAccounts();save();closeModal();setMe(null);toast('Dados restaurados.');go('home')};
 A.cfVeh=d=>{const v=VT[d.k];$('#c_tipo').value=d.k;document.querySelectorAll('#c_opts .opt').forEach(b=>b.classList.toggle('on',b.dataset.k===d.k));
  $('#c_kg').value=v.kg;[['c_c',0],['c_l',1],['c_a',2]].forEach(([i,k])=>$('#'+i).value=v.dim[k]);updM3()};
 function updM3(){const m=(+$('#c_c').value||0)*(+$('#c_l').value||0)*(+$('#c_a').value||0);$('#c_m3').textContent=`Comprimento × largura × altura = ${fmtM3(m)} de espaço`}
@@ -688,7 +688,12 @@ document.addEventListener('input',onInput);document.addEventListener('change',on
 addEventListener('storage',e=>{if(e.key===KEY){sync();render()}});
 
 /* ================= Início ================= */
-db=load();if(!db){seed();save()}
+/* contas fixas da equipe: criadas também em navegadores que já têm dados salvos */
+const EXTRA=[
+ {id:'mot1',role:'fretista',nome:'Motorista Gofrete',email:'motorista@gofrete.com',senha:'gofrete123',tel:'(11) 90000-0001',cpf:'',cnh:'00000000000',cat:'B',status:'aprovado',online:true,veiculo:{tipo:'hr',modelo:'Hyundai HR',placa:'GOF1R23',ano:2022,kg:2000,dim:[3.6,2,1.8],m3:13},ajud:2,mudanca:true,rating:5,nr:0,saldo:0},
+ {id:'adm1',role:'admin',nome:'Administrador Gofrete',email:'adm@gofrete.com',senha:'gofrete123',rating:5,nr:0,saldo:0}];
+function ensureAccounts(){let ch=false;for(const a of EXTRA)if(!db.users.some(x=>x.id===a.id||x.email.toLowerCase()===a.email)){db.users.push({...a,veiculo:a.veiculo&&{...a.veiculo,dim:[...a.veiculo.dim]},criado:now()});ch=true}return ch}
+db=load();if(!db){seed();save()}if(ensureAccounts())save();
 function start(h){h=h||{};me=h.me??ss.get('mf_me');if(!U(me))me=null;S.view=h.view||ss.get('mf_view')||'home';S.sel=h.sel??ss.get('mf_sel');S.draft=h.draft&&'o' in h.draft?h.draft:null;
  if(me&&['home','login','cadCli','cadFre'].includes(S.view))S.view=HOME[user().role];probeGeo();render();setInterval(tick,2500);setInterval(tickTrucks,500)}
 window.claude?.hot?.snapshot?.(()=>({view:S.view,sel:S.sel,draft:S.draft,me}));

@@ -19,6 +19,8 @@ Abra `index.html` no navegador. Tudo funciona sem servidor (os dados ficam no `l
 - `fretista@demo`: van com 1,5 t e 9,8 m³; vê pedidos compatíveis, aceita ou manda contraproposta, conclui com PIN
 - `admin@demo`: receita da plataforma, aprovação de fretistas, ajuste da comissão
 
+Contas da equipe (senha `gofrete123`): `motorista@gofrete.com` (fretista com Hyundai HR, 2 t, faz mudança) e `adm@gofrete.com` (administrador).
+
 Dica: abra duas abas (uma de cliente e outra de fretista) para ver os dois lados conversando.
 Fretistas e clientes "robôs" simulam o restante do mercado.
 
