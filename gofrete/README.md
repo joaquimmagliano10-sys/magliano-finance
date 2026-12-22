@@ -3,7 +3,10 @@
 App de fretes e mudanças sob demanda, no modelo dos apps de corrida: o cliente pede, os fretistas
 mandam propostas, o cliente escolhe e a plataforma fica com uma comissão sobre o valor combinado.
 
-Abra `index.html` no navegador. Tudo funciona sem servidor (os dados ficam no `localStorage`).
+Abra `index.html` no navegador.
+
+Arquivos: `index.html` (app de cliente e fretista), `admin/index.html` (painel administrativo, separado do app),
+`app.js` e `app.css` (código e estilo usados pelos dois). Contas de administrador só entram pelo painel. Tudo funciona sem servidor (os dados ficam no `localStorage`).
 
 ## Mapa (igual app de corrida)
 - Coleta e entrega são escolhidas num mapa de tela cheia: busca de endereço, pino fixo no centro

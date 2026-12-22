@@ -1,0 +1,569 @@
+{
+/* ================= Modo: app (cliente e fretista) ou painel administrativo ================= */
+const ADM=document.body.dataset.mode==='admin';
+const SK=ADM?'ga_':'mf_';
+
+/* ================= Catálogo ================= */
+const VT={
+ moto:{n:'Moto',d:'Documentos e pequenos volumes',kg:20,m3:0.1,base:10,km:1.6,t:0,dim:[0.5,0.4,0.5],cnh:'A',ex:'CG, Fazer, Biz com baú'},
+ carro:{n:'Carro',d:'Caixas, compras, eletrônicos',kg:200,m3:0.6,base:22,km:2.2,t:1,dim:[1,1,0.6],cnh:'B',ex:'Hatch ou sedã'},
+ utilitario:{n:'Utilitário',d:'Eletrodoméstico, poucos móveis',kg:650,m3:2.8,base:45,km:2.9,t:2,dim:[1.8,1.3,1.2],cnh:'B',ex:'Fiorino, Strada, Saveiro, Kangoo'},
+ van:{n:'Van',d:'Mudança pequena, lote de mercadorias',kg:1500,m3:9.8,base:90,km:3.6,t:3,dim:[3.2,1.7,1.8],cnh:'B',ex:'Ducato, Master, Sprinter'},
+ hr:{n:'Caminhão leve',d:'Mudança de 2 quartos, paletes',kg:2000,m3:13,base:140,km:4.4,t:4,dim:[3.6,2,1.8],cnh:'B',ex:'HR, Bongo, VUC'},
+ tres4:{n:'Caminhão 3/4',d:'Mudança de 3 quartos, carga comercial',kg:4000,m3:21.8,base:230,km:5.4,t:5,dim:[4.5,2.2,2.2],cnh:'C',ex:'Accelo, Delivery 9.170'},
+ toco:{n:'Caminhão toco',d:'Casa grande, carga pesada',kg:6000,m3:37,base:340,km:6.8,t:6,dim:[6.5,2.4,2.4],cnh:'C',ex:'Atego, Cargo 1119'}
+};
+const MUD={
+ poucos:{n:'Poucos itens',d:'Até 5 móveis',veic:'utilitario',aj:1,m3:2.5},
+ kit:{n:'Kitnet / 1 quarto',d:'Cerca de 8 m³',veic:'van',aj:2,m3:8},
+ q2:{n:'2 quartos',d:'Cerca de 12 m³',veic:'hr',aj:2,m3:12},
+ q3:{n:'3 quartos',d:'Cerca de 20 m³',veic:'tres4',aj:3,m3:20},
+ casa:{n:'Casa grande ou escritório',d:'Acima de 25 m³',veic:'toco',aj:4,m3:32}
+};
+const ST={aberto:'Aguardando propostas',aceito:'Fretista confirmado',coleta:'A caminho da coleta',carregando:'Carregando',transito:'Em trânsito',entregue:'Entregue',cancelado:'Cancelado'};
+const STEPS=['aceito','coleta','carregando','transito','entregue'];
+const ACTIVE=['aceito','coleta','carregando','transito'];
+const NEXT={aceito:['coleta','Saí para a coleta'],coleta:['carregando','Cheguei na coleta, carregando'],carregando:['transito','Carga embarcada, iniciar viagem'],transito:['pin','Cheguei, finalizar entrega']};
+const TRANSIT=30000;
+const ROLE={cliente:'Cliente',fretista:'Fretista',admin:'Administrador'};
+const HOME={cliente:'novo',fretista:'disp',admin:'painel'};
+const NAV={cliente:[['novo','Pedir frete'],['pedidos','Meus fretes'],['perfil','Perfil']],fretista:[['disp','Pedidos'],['viagens','Minhas viagens'],['ganhos','Ganhos'],['veiculo','Veículo']],admin:[['painel','Painel'],['afretes','Fretes'],['afretistas','Fretistas'],['config','Comissão']]};
+const SUB={pedido:'pedidos',viagem:'viagens'};
+
+/* ================= Utilidades ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const brl=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const uid=()=>Math.random().toString(36).slice(2,8);
+const r5=v=>Math.max(5,Math.round(v/5)*5);
+const r2=v=>Math.round(v*100)/100;
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const hash=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const now=()=>Date.now();
+const ini=n=>String(n||'?').split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const ago=t=>{const m=Math.round((now()-t)/60000);return m<1?'agora':m<60?`há ${m} min`:m<1440?`há ${Math.round(m/60)} h`:`há ${Math.round(m/1440)} d`};
+const dt=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const fmtKg=k=>k>=1000?(k/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' t':k+' kg';
+const fmtM3=v=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:1})+' m³';
+function hav(a,b){const R=6371,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]);const h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function cpfOk(c){c=String(c).replace(/\D/g,'');if(c.length!==11||/^(\d)\1+$/.test(c))return false;for(const n of[9,10]){let s=0;for(let i=0;i<n;i++)s+=+c[i]*(n+1-i);if((s*10)%11%10!==+c[n])return false}return true}
+function catOk(cat,tipo){const need=VT[tipo].cnh;if(need==='A')return cat.includes('A');const r={B:1,C:2,D:3,E:4};return Math.max(0,...cat.replace('A','').split('').map(x=>r[x]||0))>=r[need]}
+
+/* ================= Banco de dados (localStorage) ================= */
+const KEY='gofrete_db_v2';
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}};
+let db=null,me=null;
+function load(){try{const d=JSON.parse(ls.get(KEY));return d&&d.v===2?d:null}catch(e){return null}}
+function save(){ls.set(KEY,JSON.stringify(db))}
+const U=id=>db.users.find(x=>x.id===id);
+const F=id=>db.fretes.find(x=>x.id===id);
+const user=()=>me?U(me):null;
+
+/* preço, comissão e elegibilidade */
+const vehOf=d=>d.servico==='mudanca'?MUD[d.mud].veic:d.veic;
+function price(d){const v=VT[vehOf(d)],km=+d.km||0,aj=+d.ajud||0;let p=v.base+km*v.km;
+ if(d.servico==='mudanca')p+=100+aj*120+((+d.andO||0)+(+d.andD||0))*30+(d.mont?180:0)+(d.emb?150:0);else p+=aj*70;return r5(p)}
+function split(V,pct,modelo,min){const c=db.config;pct=pct??c.comissao;modelo=modelo??c.modelo;min=min??c.min;const k=r2(Math.max(V*pct/100,min||0));
+ return modelo==='acrescimo'?{cli:r2(V+k),fre:r2(V),pla:k}:{cli:r2(V),fre:r2(V-k),pla:k}}
+const splitF=f=>split(f.valor??f.oferta,f.pct,f.modelo);
+function elig(u,f){if(u.role!=='fretista'||u.status!=='aprovado')return false;const v=VT[u.veiculo.tipo];
+ if(v.t<VT[f.veic].t)return false;if((+f.kg||0)>u.veiculo.kg)return false;if((+f.m3||0)>u.veiculo.m3+0.05)return false;
+ if(f.servico==='mudanca'&&!u.mudanca)return false;if((+f.ajud||0)>(+u.ajud||0))return false;return true}
+const stT=f=>f.log[f.log.length-1].t;
+function setSt(f,s){f.status=s;f.log.push({s,t:now()})}
+function assign(f,fid,V){f.fretistaId=fid;f.valor=V;f.pct=db.config.comissao;f.modelo=db.config.modelo;setSt(f,'aceito')}
+function concluir(f){setSt(f,'entregue');const d=U(f.fretistaId);if(d)d.saldo=r2((d.saldo||0)+splitF(f).fre);f.pago=now()}
+function rateDriver(f,n){f.nota=n;const d=U(f.fretistaId);if(d){d.rating=(d.rating*d.nr+n)/(d.nr+1);d.nr++}}
+function prog(f){const s=f.status;if(s==='entregue')return 1;if(s==='transito')return Math.min(.97,.08+.89*(now()-stT(f))/TRANSIT);return{coleta:.03,carregando:.06}[s]||0}
+const ll=p=>[p.lat,p.lng];
+const addr=p=>p?p.label+(p.num?', '+p.num:''):'';
+const place=p=>p?addr(p)+(p.sub?' · '+p.sub:''):'';
+const r1=v=>Math.round(v*10)/10;
+function kmOf(d){if(d.rkm)return d.rkm;if(d.o&&d.d)return Math.max(1,r1(hav(ll(d.o),ll(d.d))*1.3));return 0}
+const tipoNome=f=>f.servico==='mudanca'?'Mudança · '+MUD[f.mud].n:'Frete · '+VT[f.veic].n;
+const quandoTxt=f=>f.quando==='agendar'&&f.data?'Agendado '+new Date(f.data).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'Agora';
+
+/* ================= Dados de demonstração ================= */
+function seed(){const T=now(),M=60e3,H=60*M,D=24*H;
+ db={v:2,config:{comissao:15,modelo:'desconto',min:5},users:[],fretes:[]};
+ const U0=o=>db.users.push({senha:'1234',criado:T-60*D,rating:5,nr:0,saldo:0,tel:'',cpf:'',cidade:'São Paulo',...o});
+ const vc=(tipo,modelo,placa,ano)=>({tipo,modelo,placa,ano,kg:VT[tipo].kg,dim:[...VT[tipo].dim],m3:VT[tipo].m3});
+ U0({id:'admin',role:'admin',nome:'Administrador',email:'admin@demo'});
+ U0({id:'cli',role:'cliente',nome:'Cliente Demonstração',email:'cliente@demo',tel:'(11) 98888-1000',cpf:'123.456.789-09'});
+ U0({id:'fre',role:'fretista',nome:'Fretista Demonstração',email:'fretista@demo',tel:'(11) 97777-2000',cpf:'529.982.247-25',cnh:'04512345678',cat:'B',status:'aprovado',online:true,veiculo:vc('van','Fiat Ducato Cargo','FRT2D24',2021),ajud:2,mudanca:true,rating:4.9,nr:37});
+ [['d1','Carlos Mendes','moto','Honda CG 160 com baú','QWE1A23',0,false,4.9,212,'A'],
+  ['d7','Bruno Alves','carro','Chevrolet Onix','BRU7C11',0,false,4.7,88,'B'],
+  ['d2','Ana Souza','utilitario','Fiat Fiorino','ANA2F45',1,true,4.95,154,'B'],
+  ['d3','Rafael Lima','van','Renault Master','RAF3M67',2,true,4.8,96,'B'],
+  ['d4','Marcos Oliveira','hr','Hyundai HR','MAR4H89',2,true,4.85,301,'B'],
+  ['d5','Juliana Costa','tres4','VW Delivery 9.170','JUL5D01',3,true,4.9,77,'C'],
+  ['d6','Paulo Rocha','toco','Mercedes-Benz Atego 1719','PAU6A23',4,true,4.75,143,'D']
+ ].forEach(([id,nome,t,mod,pl,aj,mu,r,n,cat])=>U0({id,role:'fretista',bot:true,nome,email:id+'@demo',tel:`(11) 9${4000+hash(id)%5000}-${1000+hash(nome)%8000}`,cnh:String(10000000000+hash(nome)),cat,status:'aprovado',online:true,veiculo:vc(t,mod,pl,2018+hash(id)%6),ajud:aj,mudanca:mu,rating:r,nr:n}));
+ U0({id:'p1',role:'fretista',bot:true,nome:'Tiago Nunes',email:'p1@demo',tel:'(11) 95555-3000',cnh:'03322114455',cat:'B',status:'pendente',online:true,veiculo:vc('utilitario','Fiat Strada','TIA1S22',2022),ajud:1,mudanca:false,criado:T-2*H});
+ [['c1','Fernanda Ribeiro',4.9],['c2','Loja Casa Bela',5],['c3','Pedro Henrique',4.8]].forEach(([id,nome,r])=>U0({id,role:'cliente',bot:true,nome,email:id+'@demo',rating:r}));
+ const P=(lat,lng,label,sub)=>({lat,lng,label,sub,num:''});
+ const F0=o=>{const f={id:'F'+(1001+db.fretes.length),servico:'frete',mud:'kit',ajud:0,kg:0,m3:0,quando:'agora',data:'',andO:0,andD:0,mont:false,emb:false,pag:'pix',propostas:[],chat:[],pin:String(1000+hash(o.o.label)%9000),status:'aberto',route:null,...o};
+  f.km=Math.max(1,r1(hav(ll(f.o),ll(f.d))*1.3));f.sug=price(f);f.oferta=f.oferta||f.sug;f.log=[{s:'aberto',t:f.criado}];db.fretes.push(f);return f};
+ const fin=(f,fid,nota)=>{f.fretistaId=fid;f.valor=f.oferta;f.pct=15;f.modelo='desconto';let t=f.criado;for(const s of STEPS)f.log.push({s,t:t+=20*M});f.status='entregue';f.nota=nota;f.pago=t;if(fid==='fre')U('fre').saldo=r2(U('fre').saldo+splitF(f).fre)};
+ fin(F0({clienteId:'cli',servico:'mudanca',mud:'q2',veic:'hr',ajud:2,m3:12,kg:1200,andO:1,desc:'Mudança de apartamento de 2 quartos',o:P(-23.5530,-46.6890,'Rua Harmonia, 300','Vila Madalena, São Paulo'),d:P(-23.6170,-46.6390,'Avenida Jabaquara, 1500','Saúde, São Paulo'),criado:T-3*D}),'d4',5);
+ fin(F0({clienteId:'c1',veic:'van',kg:350,desc:'Sofá, rack e 12 caixas',o:P(-23.5400,-46.5760,'Rua Tuiuti, 800','Tatuapé, São Paulo'),d:P(-23.5520,-46.6010,'Rua Bresser, 1200','Mooca, São Paulo'),criado:T-1*D}),'fre',5);
+ fin(F0({clienteId:'c2',veic:'utilitario',kg:300,desc:'Lote de 25 caixas',o:P(-23.5420,-46.6310,'Rua 25 de Março, 500','Centro, São Paulo'),d:P(-23.5640,-46.6700,'Rua Oscar Freire, 700','Jardins, São Paulo'),criado:T-2*D}),'fre',5);
+ fin(F0({clienteId:'c3',veic:'moto',kg:2,desc:'Envelope com documentos',o:P(-23.5800,-46.6860,'Avenida Brigadeiro Faria Lima, 3000','Itaim Bibi, São Paulo'),d:P(-23.5560,-46.6440,'Avenida Brigadeiro Luís Antônio, 1000','Bela Vista, São Paulo'),criado:T-4*D}),'d1',5);
+ fin(F0({clienteId:'c1',veic:'utilitario',kg:80,ajud:1,desc:'Máquina de lavar',o:P(-23.5960,-46.6370,'Rua Domingos de Morais, 2000','Vila Mariana, São Paulo'),d:P(-23.5880,-46.6340,'Rua Vergueiro, 3500','Vila Mariana, São Paulo'),criado:T-5*D}),'d2',4);
+ fin(F0({clienteId:'c2',veic:'toco',kg:4000,m3:25,desc:'Estoque de loja',o:P(-23.5470,-46.6230,'Rua do Gasômetro, 100','Brás, São Paulo'),d:P(-22.9330,-47.1100,'Avenida John Boyd Dunlop, 500','Campinas'),criado:T-6*D}),'d6',5);
+ fin(F0({clienteId:'c3',servico:'mudanca',mud:'q3',veic:'tres4',ajud:3,m3:20,kg:2500,mont:true,desc:'Mudança de casa de 3 quartos',o:P(-23.5700,-46.6600,'Rua Pamplona, 1200','Jardim Paulista, São Paulo'),d:P(-23.9620,-46.3330,'Avenida Ana Costa, 400','Gonzaga, Santos'),criado:T-2*D-5*H}),'d5',5);
+ F0({clienteId:'c1',veic:'utilitario',kg:140,ajud:1,desc:'Geladeira duplex e fogão de 4 bocas',o:P(-23.5560,-46.6580,'Rua Augusta, 1200','Consolação, São Paulo'),d:P(-23.5650,-46.6930,'Rua Cardeal Arcoverde, 2300','Pinheiros, São Paulo'),criado:T-12*M});
+ F0({clienteId:'c2',veic:'van',kg:600,desc:'Lote de 40 caixas de e-commerce',o:P(-23.5900,-46.6060,'Rua Silva Bueno, 900','Ipiranga, São Paulo'),d:P(-23.5370,-46.5720,'Avenida Celso Garcia, 4000','Tatuapé, São Paulo'),criado:T-5*M});
+ F0({clienteId:'c3',servico:'mudanca',mud:'kit',veic:'van',ajud:2,andO:2,m3:8,kg:800,desc:'Kitnet: cama de casal, guarda-roupa, sofá, geladeira e 15 caixas',o:P(-23.5530,-46.6550,'Rua Frei Caneca, 500','Consolação, São Paulo'),d:P(-23.5370,-46.6800,'Rua Apinajés, 1000','Perdizes, São Paulo'),criado:T-25*M});
+ F0({clienteId:'c1',veic:'toco',kg:5000,m3:15,desc:'Máquina industrial de 5 toneladas',o:P(-22.9500,-47.0900,'Rodovia Anhanguera, km 100','Campinas'),d:P(-23.5600,-46.6200,'Avenida do Estado, 3000','Cambuci, São Paulo'),criado:T-40*M});
+ db.fretes.sort((a,b)=>b.criado-a.criado);
+}
+
+/* ================= Desenhos ================= */
+const LOGO=`<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="currentColor"/><polyline points="7,25 15,25 26,10" fill="none" stroke="#0a5cff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="10" r="3.5" fill="#ffb400"/></svg>`;
+function vehIcon(k){const s='fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"',bx='fill="#ffb400" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"';
+ const w=c=>c.map(x=>`<circle cx="${x}" cy="25" r="4.5" fill="var(--card)" stroke="currentColor" stroke-width="2.5"/>`).join('');
+ const truck=(bw,bh)=>`<rect x="${46-bw}" y="${21-bh}" width="${bw}" height="${bh}" rx="2" ${bx}/><path ${s} d="M46 22V11h7l6 7v4z"/><path stroke="currentColor" stroke-width="2.5" d="M${46-bw} 22h${bw+13}"/>`+w([46-bw+7,53]);
+ const b={moto:`<path ${s} d="M12 25l10-10h12l8 10M30 15l-3-6h-5"/><rect x="34" y="5" width="14" height="10" rx="2" ${bx}/>`+w([12,46]),
+ carro:`<path ${s} d="M5 23v-6l9-2 7-7h17l9 7 11 2v6z"/>`+w([16,48]),
+ utilitario:`<path ${s} d="M5 22V14h26V8h13l9 7h6v7z"/><rect x="7" y="9" width="22" height="9" rx="1" ${bx}/>`+w([16,48]),
+ van:`<path ${bx} d="M5 22V8h35l13 8h6v6z"/>`+w([16,48]),
+ hr:truck(24,12),tres4:truck(32,15),toco:truck(40,18)}[k];
+ return `<svg viewBox="0 0 64 32" aria-hidden="true">${b}</svg>`}
+const TRUCK=`<svg width="40" height="30" viewBox="0 0 40 30" aria-hidden="true"><rect x="1" y="4" width="25" height="17" rx="3" fill="#ffb400" stroke="#0b0b10" stroke-width="2"/><path d="M26 9h7l5 6v6H26z" fill="#fff" stroke="#0b0b10" stroke-width="2"/><circle cx="9" cy="23" r="4" fill="#0b0b10"/><circle cx="31" cy="23" r="4" fill="#0b0b10"/></svg>`;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SPC=[-23.5505,-46.6333];
+const LOK=typeof L!=='undefined';
+let GEO=null; /* serviços de endereço e rota: null = testando, true = ok, false = indisponíveis */
+const DEMOF={id:'demo',o:{lat:-23.5560,lng:-46.6580,label:'Rua Augusta, 1200'},d:{lat:-23.5612,lng:-46.6559,label:'Avenida Paulista, 1000'},route:null};
+async function getJSON(url,ms=7000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+function featToPlace(ft){const p=ft.properties||{},[lng,lat]=ft.geometry.coordinates,st=p.street||(p.osm_key==='highway'?p.name:''),hn=p.housenumber;
+ const rua=st?st+(hn?', '+hn:''):'',poi=p.name&&p.name!==st?p.name:'';
+ return{lat,lng,label:poi||rua||p.city||'Local no mapa',sub:[poi&&rua,p.district||p.locality,p.city||p.county,p.state].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join(', '),num:''}}
+async function geoSearch(q,near){const j=await getJSON(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=6&lat=${near[0]}&lon=${near[1]}&bbox=-74,-34,-34,6`);return(j.features||[]).map(featToPlace)}
+async function geoReverse(lat,lng){const j=await getJSON(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lng}&limit=1`);return j.features?.[0]?featToPlace(j.features[0]):null}
+async function getRoute(a,b){try{const j=await getJSON(`https://router.project-osrm.org/route/v1/driving/${a.lng},${a.lat};${b.lng},${b.lat}?overview=simplified&geometries=geojson`,9000);
+ const r=j.routes?.[0];if(!r)return null;let c=r.geometry.coordinates.map(([x,y])=>[r6(y),r6(x)]);const n=Math.ceil(c.length/200);if(n>1)c=c.filter((_,i)=>i%n===0||i===c.length-1);return{km:Math.max(1,r1(r.distance/1000)),coords:c}}catch(e){return null}}
+const r6=v=>Math.round(v*1e6)/1e6;
+function probeGeo(){if(!LOK){GEO=false;return}geoReverse(SPC[0],SPC[1]).then(()=>{GEO=true}).catch(()=>{GEO=false}).finally(()=>{if(!$('#picker').hidden)pkHint()})}
+function alongR(c,p){if(c.length<2)return c[0];const seg=[];let T=0;for(let i=1;i<c.length;i++){const l=Math.hypot(c[i][0]-c[i-1][0],c[i][1]-c[i-1][1]);seg.push(l);T+=l}
+ let d=Math.max(0,Math.min(1,p))*T;for(let i=0;i<seg.length;i++){if(d<=seg[i]||i===seg.length-1){const t=seg[i]?Math.min(1,d/seg[i]):0;return[c[i][0]+(c[i+1][0]-c[i][0])*t,c[i][1]+(c[i+1][1]-c[i][1])*t]}d-=seg[i]}}
+const routeOf=f=>f.route&&f.route.length>1?f.route:[ll(f.o),ll(f.d)];
+function addTiles(m){const t=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});let n=0;
+ t.on('tileerror',()=>{if(++n>1)m.getContainer().classList.add('notiles')});t.on('tileload',()=>{n=0;m.getContainer().classList.remove('notiles')});t.addTo(m)}
+const pinIcon=(t,dark)=>L.divIcon({className:'',html:`<div class="mpin ${dark?'dk':''}">${t}</div>`,iconSize:[30,30],iconAnchor:[15,15]});
+let MM=null,mmEl=null,mmLayer=null,mmKey='',truckM=null,truckF=null;
+const tried=new Set();
+const mapSlot=ctx=>`<div class="mslot" data-map="${esc(ctx)}"></div>`;
+function placeMap(){const slot=$('[data-map]');if(!slot)return;if(!LOK){slot.innerHTML='<p class="sm mut" style="padding:20px">O mapa precisa de internet para carregar.</p>';return}
+ if(!MM){mmEl=document.createElement('div');mmEl.className='lmap';slot.appendChild(mmEl);MM=L.map(mmEl,{zoomControl:true}).setView(SPC,13);addTiles(MM);mmLayer=L.layerGroup().addTo(MM)}
+ else slot.appendChild(mmEl);MM.invalidateSize();drawCtx(slot.dataset.map)}
+function drawCtx(ctx){if(!MM)return;const refit=ctx!==mmKey;mmKey=ctx;mmLayer.clearLayers();truckM=null;truckF=null;let pts=[];const[kind,id]=ctx.split(':');
+ const line=c=>{L.polyline(c,{color:'#0b0b10',opacity:.18,weight:12}).addTo(mmLayer);L.polyline(c,{color:'#0a5cff',weight:6}).addTo(mmLayer)};
+ if(kind==='frete'||kind==='demo'){const f=kind==='demo'?DEMOF:F(id);if(f){const c=routeOf(f);line(c);L.marker(ll(f.o),{icon:pinIcon('A',1)}).addTo(mmLayer);L.marker(ll(f.d),{icon:pinIcon('B')}).addTo(mmLayer);
+  if(kind==='demo'||ACTIVE.includes(f.status)||f.status==='entregue'){truckF=f;truckM=L.marker(alongR(c,kind==='demo'?.4:prog(f)),{icon:L.divIcon({className:'mtruck',html:TRUCK,iconSize:[40,30],iconAnchor:[20,22]}),zIndexOffset:500,interactive:false}).addTo(mmLayer)}
+  pts=c;ensureRoute(f)}}
+ if(kind==='draft'){const d=S.draft;if(d?.o){L.marker(ll(d.o),{icon:pinIcon('A',1)}).addTo(mmLayer);pts.push(ll(d.o))}if(d?.d){L.marker(ll(d.d),{icon:pinIcon('B')}).addTo(mmLayer);pts.push(ll(d.d))}
+  if(d?.o&&d?.d){const c=d.route||[ll(d.o),ll(d.d)];line(c);pts=c}}
+ if(kind==='disp'){const u=user();if(u)for(const f of availFor(u)){L.marker(ll(f.o),{icon:pinIcon('',1),title:f.o.label}).bindTooltip(`${tipoNome(f)} · ${brl(split(f.oferta).fre)}`).on('click',()=>A.selReq({id:f.id})).addTo(mmLayer);pts.push(ll(f.o))}}
+ if(kind==='req'){const f=F(id);if(f){const c=routeOf(f);line(c);const tip=t=>[t,{permanent:true,direction:'top',offset:[0,-16],className:'rlab'}];
+  L.marker(ll(f.o),{icon:pinIcon('A',1)}).bindTooltip(...tip('Coleta')).addTo(mmLayer);L.marker(ll(f.d),{icon:pinIcon('B')}).bindTooltip(...tip(`Entrega · ${String(f.km).replace('.',',')} km`)).addTo(mmLayer);pts=c;ensureRoute(f)}}
+ if(refit){if(pts.length>1)MM.fitBounds(L.latLngBounds(pts),{padding:[60,60],maxZoom:16});else if(pts.length===1)MM.setView(pts[0],15);else MM.setView(SPC,12)}}
+function ensureRoute(f){if(f.id==='demo'){if(f.route||tried.has('demo')||GEO===false)return}else if(f.route||tried.has(f.id)||GEO===false)return;tried.add(f.id);
+ getRoute(f.o,f.d).then(r=>{if(!r)return;if(f.id==='demo')DEMOF.route=r.coords;else{sync();const x=F(f.id);if(!x)return;x.route=r.coords;save()}if(mmKey===f.id||mmKey.endsWith(':'+f.id)){const k=mmKey;mmKey='';drawCtx(k)}})}
+function tickTrucks(){if(!truckM||!truckF)return;let p;if(truckF.id==='demo')p=RM?.45:(now()%18000)/18000;else{const f=F(truckF.id);if(f)truckF=f;p=prog(truckF)}truckM.setLatLng(alongR(routeOf(truckF),p))}
+const availFor=u=>db.fretes.filter(f=>f.status==='aberto'&&f.clienteId!==u.id&&elig(u,f));
+
+/* ---------- Seletor de local (estilo app de corrida) ---------- */
+let PM=null,PK={w:'o',label:'',sub:'',res:[],skip:false},pkT=null,pkS=null;
+function openPicker(w){if(!LOK)return toast('O mapa precisa de internet para carregar.');const d=S.draft,cur=d[w],other=d[w==='o'?'d':'o'];
+ PK={w,label:cur?.label||'',sub:cur?.sub||'',res:[],skip:!!cur};$('#pk_t').textContent=w==='o'?'Local de coleta':'Local de entrega';$('#pk_q').value='';$('#pk_res').innerHTML='';$('#pk_n').value=cur?.num||'';
+ $('#picker').hidden=false;if(!PM){PM=L.map('pkmap',{zoomControl:false}).setView(SPC,15);addTiles(PM);
+  PM.on('movestart',()=>$('#pk_pin').classList.add('up'));PM.on('moveend',()=>{$('#pk_pin').classList.remove('up');if(PK.skip){PK.skip=false;return}pkReverse()})}
+ PM.invalidateSize();const c=cur?ll(cur):other?ll(other):MM?[MM.getCenter().lat,MM.getCenter().lng]:SPC;PM.setView(c,16,{animate:false});
+ if(cur)pkShow();else pkReverse();if(!cur)setTimeout(()=>$('#pk_q').focus(),50);pkHint()}
+function pkHint(){if(GEO===false&&!$('#pk_res').innerHTML)$('#pk_s').textContent=PK.sub||'A busca de endereços não está disponível nesta prévia. Digite o endereço acima e toque em usar.'}
+function pkShow(){$('#pk_l').textContent=PK.label||'Ponto selecionado no mapa';$('#pk_s').textContent=PK.sub||'';pkHint()}
+function pkReverse(){clearTimeout(pkT);const c=PM.getCenter();if(GEO===false){if(!PK.label)PK.label='Ponto selecionado no mapa';PK.sub=PK.sub||'';pkShow();return}
+ $('#pk_l').textContent='Buscando endereço…';pkT=setTimeout(async()=>{try{const r=await geoReverse(c.lat,c.lng);const n=PM.getCenter();if(n.lat!==c.lat||n.lng!==c.lng)return;PK.label=r?.label||'Ponto selecionado no mapa';PK.sub=r?.sub||''}catch(e){PK.label='Ponto selecionado no mapa';PK.sub=''}pkShow()},450)}
+function pkSearch(q){clearTimeout(pkS);const box=$('#pk_res');if(q.trim().length<3){box.innerHTML='';return}
+ if(GEO===false){PK.res=[{label:q.trim(),sub:'Usar o endereço digitado no ponto do mapa',manual:true}];return pkList()}
+ pkS=setTimeout(async()=>{const c=PM.getCenter();try{PK.res=await geoSearch(q,[c.lat,c.lng])}catch(e){PK.res=[{label:q.trim(),sub:'Busca indisponível. Usar o texto digitado no ponto do mapa',manual:true}]}if($('#pk_q').value===q)pkList()},400)}
+function pkList(){$('#pk_res').innerHTML=PK.res.length?PK.res.map((r,i)=>`<button data-a="pkSel" data-i="${i}"><b>${esc(r.label)}</b><span class="sm mut">${esc(r.sub)}</span></button>`).join(''):'<p class="sm mut" style="padding:12px 16px">Nada encontrado. Tente com o nome da rua e o número.</p>'}
+function closePicker(){$('#picker').hidden=true}
+
+/* ================= Componentes ================= */
+const shell=(side,map)=>`<div class="shell"><div class="side">${side}</div><div class="mapbox">${map}</div></div>`;
+const pill=s=>`<span class="pill s-${s}">${ST[s]}</span>`;
+const steps=l=>`<ol class="stp">${l.map(x=>`<li>${x}</li>`).join('')}</ol>`;
+function splitBar(V,cfg){const s=split(V,cfg?.comissao,cfg?.modelo,cfg?.min),tot=s.cli,mod=(cfg?.modelo??db.config.modelo);
+ return `<div class="split"><div class="sf" style="width:${s.fre/tot*100}%"></div><div class="sp" style="width:${s.pla/tot*100}%"></div></div>
+ <div class="leg"><span><i style="background:currentColor"></i>Fretista recebe ${brl(s.fre)}</span><span><i style="background:#0a5cff"></i>Plataforma fica com ${brl(s.pla)}</span><span>Cliente paga ${brl(s.cli)}</span></div>
+ <p class="sm" style="margin-top:8px">${mod==='acrescimo'?'Modelo atual: a taxa é somada ao valor do fretista e paga pelo cliente.':'Modelo atual: a comissão sai do valor combinado, como nos apps de corrida.'}</p>`}
+function head(f){const i=STEPS.indexOf(f.status);
+ return `<div class="row sb"><h1 class="h2" style="margin:0">${tipoNome(f)}</h1>${pill(f.status)}</div><div class="sm mut">Pedido ${esc(f.id)} · ${dt(f.criado)}</div>
+ ${f.status==='cancelado'?'':`<div class="steps">${STEPS.map((s,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div>`}
+ <div class="route card"><div><span class="pa"></span>${esc(place(f.o))}</div><div><span class="pb"></span>${esc(place(f.d))}</div></div>`}
+function details(f){return `<div class="card"><b>Detalhes do pedido</b><dl style="margin-top:8px">
+ <dt>Carga</dt><dd>${esc(f.desc)}</dd><dt>Veículo</dt><dd>${VT[f.veic].n}</dd><dt>Distância</dt><dd>${f.km} km</dd><dt>Quando</dt><dd>${quandoTxt(f)}</dd>
+ ${f.kg?`<dt>Peso</dt><dd>${fmtKg(f.kg)}</dd>`:''}${f.m3?`<dt>Volume</dt><dd>${fmtM3(f.m3)}</dd>`:''}<dt>Ajudantes</dt><dd>${f.ajud}</dd>
+ ${f.servico==='mudanca'?`<dt>Escadas</dt><dd>${f.andO} andar(es) na coleta, ${f.andD} na entrega</dd><dt>Extras</dt><dd>${[f.mont&&'Montagem',f.emb&&'Embalagem'].filter(Boolean).join(', ')||'Nenhum'}</dd>`:''}
+ <dt>Pagamento</dt><dd>${f.pag==='pix'?'Pix':'Cartão de crédito'}</dd></dl></div>`}
+function payCard(f,side){const s=splitF(f),pct=f.pct??db.config.comissao;
+ if(side==='fre')return `<div class="card"><b>Seu ganho</b><dl style="margin-top:8px"><dt>Valor combinado</dt><dd>${brl(f.valor)}</dd>${f.modelo==='acrescimo'?`<dt>Taxa (paga pelo cliente)</dt><dd>${brl(s.pla)}</dd>`:`<dt>Comissão ${pct}%</dt><dd>− ${brl(s.pla)}</dd>`}<dt>Você recebe</dt><dd><b class="g">${brl(s.fre)}</b></dd><dt>Situação</dt><dd>${f.status==='entregue'?'Creditado na sua carteira':'Liberado após a entrega com PIN'}</dd></dl></div>`;
+ return `<div class="card"><b>Pagamento</b><dl style="margin-top:8px"><dt>Valor do frete</dt><dd>${brl(f.valor)}</dd>${f.modelo==='acrescimo'?`<dt>Taxa de serviço</dt><dd>${brl(s.pla)}</dd>`:''}<dt>Total</dt><dd><b>${brl(s.cli)}</b></dd><dt>Forma</dt><dd>${f.pag==='pix'?'Pix':'Cartão de crédito'}</dd><dt>Situação</dt><dd>${f.status==='entregue'?'Pago ao fretista':f.status==='cancelado'?'Estornado':'Retido com segurança até a entrega'}</dd></dl></div>`}
+function chat(f,u){if(!ACTIVE.includes(f.status))return '';return `<div class="card"><b>Conversa</b><div class="chat">${f.chat.map(m=>`<div class="msg ${m.de===u.id?'me':''}">${esc(m.txt)}</div>`).join('')||'<div class="sm mut">Nenhuma mensagem ainda.</div>'}</div>
+ <form data-f="chat" data-id="${esc(f.id)}" class="row"><input id="chat_in" class="grow" placeholder="Escreva uma mensagem" autocomplete="off" style="width:auto"><button class="pri">Enviar</button></form></div>`}
+function personCard(p,extra){return `<div class="card prop"><div class="av">${ini(p.nome)}</div><div class="grow"><b>${esc(p.nome)}</b> <span class="sm">★ ${(+p.rating||5).toFixed(1)}${p.nr?` (${p.nr})`:''}</span><div class="sm mut">${extra}</div></div></div>`}
+const vehLine=d=>`${esc(d.veiculo.modelo)} · ${VT[d.veiculo.tipo].n} · placa ${esc(d.veiculo.placa)} · até ${fmtKg(d.veiculo.kg)}${d.ajud?` · ${d.ajud} ajudante(s)`:''}`;
+function frRow(f,view){const s=splitF(f);return `<button class="card" style="display:block;width:100%;text-align:left;font-weight:500" data-a="go" data-v="${view}" data-id="${esc(f.id)}">
+ <span class="row sb"><b>${tipoNome(f)}</b>${pill(f.status)}</span>
+ <span class="sm" style="display:block">${esc(addr(f.o))} → ${esc(addr(f.d))}</span>
+ <span class="row sb sm mut"><span>${dt(f.criado)} · ${f.km} km</span><b style="color:var(--ink)">${f.fretistaId?brl(view==='viagem'?s.fre:s.cli):'Oferta '+brl(f.oferta)}</b></span>
+ ${f.status==='aberto'&&view==='pedido'?`<span class="sm" style="display:block">${f.propostas.filter(p=>p.st==='pendente').length} proposta(s) recebida(s)</span>`:''}</button>`}
+
+/* ================= Telas ================= */
+const S={view:'home',sel:null,draft:null,counter:null};
+const V={};
+V.home=()=>`
+<section class="hero"><div class="wrap">
+ <div><h1>Fretes e mudanças sob demanda, com preço combinado na hora</h1>
+ <p class="lead">Quem precisa transportar algo pede pelo app, escolhe o veículo e recebe propostas de fretistas por perto. Quem tem veículo se cadastra, informa quanto carrega e começa a receber pedidos.</p>
+ <div class="row"><button class="dark big" data-a="go" data-v="cadCli">Quero contratar um frete</button><button class="light big" data-a="go" data-v="cadFre">Quero ser fretista</button></div>
+ <p class="sm" style="margin-top:14px">Já tem conta? <a href="#" data-a="go" data-v="login">Entrar</a></p></div>
+ <div class="heromap">${mapSlot('demo')}</div></div></section>
+<section class="wrap"><h2>Sete veículos e mudança completa</h2><p class="mut">As modalidades mais pedidas nos apps de frete do Brasil, da entrega de moto à mudança de casa inteira.</p>
+ <div class="vgrid">${Object.entries(VT).map(([k,v])=>`<div class="card"><span class="vi">${vehIcon(k)}</span><b>${v.n}</b><span class="sm mut">${v.ex}</span><span class="sm">Até ${fmtKg(v.kg)} · ${fmtM3(v.m3)}</span><span class="sm mut">${v.d}</span></div>`).join('')}
+ <div class="card hl"><span class="vi">${vehIcon('tres4')}</span><b>Mudança</b><span class="sm">Residencial ou comercial, com ajudantes, montagem de móveis e embalagem</span></div></div></section>
+<section class="wrap two" style="padding-top:0"><div><h2>Para quem contrata</h2>${steps(['Cadastre-se com nome, telefone e CPF','Informe coleta, entrega, o que vai levar e o veículo','Receba propostas e escolha por preço, nota e veículo','Acompanhe no mapa e libere o pagamento com o PIN de entrega'])}</div>
+ <div><h2>Para quem faz frete</h2>${steps(['Cadastre CNH, veículo, capacidade em kg e m³','Fique online e veja só os pedidos que cabem no seu veículo','Aceite pelo valor oferecido ou mande sua contraproposta','Conclua a entrega e receba na sua carteira, com saque por Pix'])}</div></section>
+<section class="band amber"><div class="wrap"><h2>Como a plataforma ganha</h2><p style="max-width:44em">Em cada frete concluído a plataforma fica com uma porcentagem do valor combinado entre cliente e fretista. O pagamento passa pela plataforma, fica retido até a entrega e é dividido automaticamente. Exemplo com comissão de ${db.config.comissao}% num frete de R$ 300:</p>${splitBar(300)}</div></section>
+<section class="wrap"><h2>Contas de demonstração</h2><p class="mut">Senha: 1234. Abra duas abas, uma como cliente e outra como fretista, para ver os dois lados conversando em tempo real.</p>
+ <div class="row">${[['cliente@demo','Entrar como cliente'],['fretista@demo','Entrar como fretista'],].map(([e,l])=>`<button class="ghost" data-a="demo" data-e="${e}">${l}</button>`).join('')}</div></section>
+<footer class="band dark"><div class="wrap sm" style="padding:24px 20px">Gofrete · protótipo · os dados ficam salvos só neste navegador</div></footer>`;
+
+V.alogin=()=>`<div class="narrow"><h1 class="h2">Painel administrativo</h1><p class="mut">Acesso restrito à equipe Gofrete.</p><form data-f="alogin">
+ <label for="a_email">E-mail</label><input id="a_email" type="email" required autocomplete="username">
+ <label for="a_pass">Senha</label><input id="a_pass" type="password" required autocomplete="current-password">
+ <button class="pri full big">Entrar no painel</button></form></div>`;
+V.login=()=>`<div class="narrow"><h1 class="h2">Entrar</h1><form data-f="login">
+ <label for="l_email">E-mail</label><input id="l_email" type="email" required autocomplete="username">
+ <label for="l_pass">Senha</label><input id="l_pass" type="password" required autocomplete="current-password">
+ <button class="pri full big">Entrar</button></form>
+ <p class="sm mut" style="margin-top:14px">Sem conta? <a href="#" data-a="go" data-v="cadCli">Cadastro de cliente</a> · <a href="#" data-a="go" data-v="cadFre">Cadastro de fretista</a></p>
+ <p class="sm mut">Demonstração: cliente@demo, fretista@demo ou admin@demo, senha 1234.</p></div>`;
+
+V.cadCli=()=>`<div class="narrow"><h1 class="h2">Cadastro de cliente</h1><p class="mut">Para pedir fretes e mudanças.</p><form data-f="cadCli">
+ <label for="k_nome">Nome completo</label><input id="k_nome" required autocomplete="name">
+ <div class="g2"><div><label for="k_tel">Celular</label><input id="k_tel" type="tel" required placeholder="(11) 90000-0000" autocomplete="tel"></div><div><label for="k_cpf">CPF</label><input id="k_cpf" required inputmode="numeric" placeholder="000.000.000-00"></div></div>
+ <label for="k_email">E-mail</label><input id="k_email" type="email" required autocomplete="email">
+ <label for="k_senha">Senha</label><input id="k_senha" type="password" required minlength="4" autocomplete="new-password">
+ <label class="chk"><input type="checkbox" id="k_termos" required> Li e aceito os termos de uso e a política de privacidade</label>
+ <button class="pri full big">Criar conta</button></form></div>`;
+
+V.cadFre=()=>{const t='van',v=VT[t];return `<div class="narrow"><h1 class="h2">Cadastro de fretista</h1><p class="mut">Seus dados, sua CNH e o veículo que você usa. Depois da análise dos documentos você começa a receber pedidos.</p><form data-f="cadFre">
+ <fieldset><legend>Dados pessoais</legend>
+ <label for="c_nome">Nome completo</label><input id="c_nome" required autocomplete="name">
+ <div class="g2"><div><label for="c_tel">Celular (WhatsApp)</label><input id="c_tel" type="tel" required autocomplete="tel"></div><div><label for="c_cpf">CPF</label><input id="c_cpf" required inputmode="numeric"></div></div>
+ <label for="c_cidade">Região onde atende</label><input id="c_cidade" placeholder="Ex.: Zona Sul de São Paulo e ABC">
+ <label for="c_email">E-mail</label><input id="c_email" type="email" required autocomplete="email">
+ <label for="c_senha">Senha</label><input id="c_senha" type="password" required minlength="4" autocomplete="new-password"></fieldset>
+ <fieldset><legend>Habilitação</legend><div class="g2"><div><label for="c_cnh">Número da CNH</label><input id="c_cnh" required inputmode="numeric" placeholder="11 dígitos"></div>
+ <div><label for="c_cat">Categoria</label><select id="c_cat">${['A','B','AB','C','AC','D','AD','E','AE'].map(c=>`<option ${c==='B'?'selected':''}>${c}</option>`).join('')}</select></div></div></fieldset>
+ <fieldset><legend>Veículo</legend><input type="hidden" id="c_tipo" value="${t}">
+ <div class="opts" id="c_opts">${Object.entries(VT).map(([k,x])=>`<button type="button" class="opt ${k===t?'on':''}" data-a="cfVeh" data-k="${k}"><span class="vi">${vehIcon(k)}</span><b>${x.n}</b><span class="sm mut">${x.ex}</span></button>`).join('')}</div>
+ <div class="g2"><div><label for="c_modelo">Marca e modelo</label><input id="c_modelo" required placeholder="Ex.: Fiat Ducato"></div><div><label for="c_placa">Placa</label><input id="c_placa" required placeholder="ABC1D23" style="text-transform:uppercase"></div></div>
+ <div class="g2"><div><label for="c_ano">Ano</label><input id="c_ano" type="number" required min="1990" max="2027" value="2020"></div><div><label for="c_kg">Carga máxima (kg)</label><input id="c_kg" type="number" required min="1" value="${v.kg}"></div></div>
+ <label>Medidas do espaço de carga (metros)</label><div class="row" style="flex-wrap:nowrap"><input id="c_c" type="number" step="0.1" min="0.1" value="${v.dim[0]}" aria-label="Comprimento"><span>×</span><input id="c_l" type="number" step="0.1" min="0.1" value="${v.dim[1]}" aria-label="Largura"><span>×</span><input id="c_a" type="number" step="0.1" min="0.1" value="${v.dim[2]}" aria-label="Altura"></div>
+ <p class="sm mut" id="c_m3">Comprimento × largura × altura = ${fmtM3(v.dim[0]*v.dim[1]*v.dim[2])} de espaço</p></fieldset>
+ <fieldset><legend>Serviços</legend><label class="chk"><input type="checkbox" id="c_mud" checked> Faço mudanças</label>
+ <label for="c_aj">Ajudantes que posso levar</label><select id="c_aj">${[0,1,2,3,4].map(n=>`<option ${n===1?'selected':''}>${n}</option>`).join('')}</select>
+ <label for="c_rntrc">RNTRC / ANTT (opcional)</label><input id="c_rntrc" placeholder="Registro de transportador, se tiver"></fieldset>
+ <fieldset><legend>Documentos</legend><label for="c_doc1">Foto da CNH</label><input id="c_doc1" type="file" accept="image/*,.pdf"><label for="c_doc2">Documento do veículo (CRLV)</label><input id="c_doc2" type="file" accept="image/*,.pdf"><label for="c_doc3">Foto do veículo</label><input id="c_doc3" type="file" accept="image/*"></fieldset>
+ <label class="chk" style="margin-top:16px"><input type="checkbox" id="c_termos" required> Aceito os termos e autorizo a checagem de antecedentes</label>
+ <button class="pri full big">Enviar cadastro</button></form></div>`};
+
+function newDraft(){return{servico:'frete',veic:'utilitario',mud:'kit',o:null,d:null,route:null,rkm:0,routing:false,quando:'agora',data:'',desc:'',kg:'',ajud:0,andO:0,andD:0,mont:false,emb:false,pag:'pix',oferta:''}}
+function warnHTML(d){const veh=vehOf(d),kg=+d.kg||0;if(kg<=VT[veh].kg)return '';const alt=Object.keys(VT).find(k=>VT[k].kg>=kg);
+ return `<div class="card hl sm">O peso passa da capacidade do ${VT[veh].n.toLowerCase()} (até ${fmtKg(VT[veh].kg)}).${alt&&d.servico==='frete'?` <button type="button" class="dark" data-a="dset" data-k="veic" data-val="${alt}">Trocar para ${VT[alt].n}</button>`:''}</div>`}
+function rinfo(d){if(!d.o||!d.d)return 'Toque em coleta e entrega para escolher no mapa.';if(d.routing)return 'Calculando a rota pelas ruas…';return `${String(kmOf(d)).replace('.',',')} km ${d.rkm?'pela rota':'(estimativa em linha reta)'}`}
+function pboxHTML(d){const km=kmOf(d),sug=price({...d,km});return `<div class="sm">${km?`Preço sugerido para ${String(km).replace('.',',')} km${d.servico==='mudanca'?' com ajudantes e extras':''}`:'Preço sugerido (escolha os locais para calcular)'}</div><div class="big">${brl(sug)}</div>`}
+function pnoteHTML(d){const sug=price({...d,km:kmOf(d)}),of=+d.oferta||sug,s=split(of);return db.config.modelo==='acrescimo'?`Você paga ${brl(s.cli)} (oferta + taxa de serviço de ${brl(s.pla)}).`:`Você paga ${brl(s.cli)}. Taxa da plataforma já inclusa.`}
+const locBtn=(w,p)=>`<button class="loc" data-a="pick" data-w="${w}"><span class="${w==='o'?'pa':'pb'}"></span><span class="grow"><span class="sm mut">${w==='o'?'Coleta':'Entrega'}</span><b>${p?esc(addr(p)):w==='o'?'De onde sai a carga?':'Para onde vai?'}</b>${p?.sub?`<span class="sm mut">${esc(p.sub)}</span>`:''}</span><span class="mut" aria-hidden="true">›</span></button>`;
+V.novo=u=>{let d=S.draft;if(!d||!('o' in d))d=S.draft=newDraft();const veh=vehOf(d),v=VT[veh],sug=price({...d,km:kmOf(d)});
+ return shell(`<div class="row sb"><h1 class="h2" style="margin:0">Pedir frete</h1><button class="ghost sm" data-a="exemplo">Preencher exemplo</button></div>
+ <div class="locs">${locBtn('o',d.o)}${locBtn('d',d.d)}</div><p class="sm mut" id="rinfo" style="margin:0 0 6px">${rinfo(d)}</p>
+ <div class="seg">${[['frete','Frete'],['mudanca','Mudança']].map(([k,l])=>`<button class="${d.servico===k?'on':''}" data-a="dset" data-k="servico" data-val="${k}">${l}</button>`).join('')}</div>
+ ${d.servico==='frete'?`<div class="opts">${Object.entries(VT).map(([k,x])=>`<button class="opt ${d.veic===k?'on':''}" data-a="dset" data-k="veic" data-val="${k}"><span class="vi">${vehIcon(k)}</span><b>${x.n}</b><span class="sm mut">até ${fmtKg(x.kg)}</span></button>`).join('')}</div><p class="sm mut">${v.ex} · ${v.d} · ${fmtM3(v.m3)}</p>`
+ :`<div class="opts">${Object.entries(MUD).map(([k,x])=>`<button class="opt ${d.mud===k?'on':''}" data-a="dset" data-k="mud" data-val="${k}"><b>${x.n}</b><span class="sm mut">${x.d}</span></button>`).join('')}</div><p class="sm mut">Veículo indicado: ${v.n} (${v.ex})</p>`}
+ <label for="f_quando">Quando</label><select id="f_quando" data-d="quando"><option value="agora" ${d.quando==='agora'?'selected':''}>Agora</option><option value="agendar" ${d.quando==='agendar'?'selected':''}>Agendar</option></select>
+ ${d.quando==='agendar'?`<label for="f_data">Data e hora</label><input id="f_data" type="datetime-local" data-d="data" value="${esc(d.data)}">`:''}
+ <label for="f_desc">O que vai ser transportado</label><textarea id="f_desc" data-d="desc" rows="2" placeholder="Ex.: geladeira, 10 caixas, sofá de 3 lugares">${esc(d.desc)}</textarea>
+ <div class="g2"><div><label for="f_kg">Peso estimado (kg)</label><input id="f_kg" data-d="kg" type="number" min="0" value="${esc(d.kg)}" placeholder="${d.servico==='mudanca'?Math.round(MUD[d.mud].m3*100):'0'}"></div>
+ <div><label for="f_aj">Ajudantes</label><select id="f_aj" data-d="ajud">${[0,1,2,3,4].map(n=>`<option ${+d.ajud===n?'selected':''}>${n}</option>`).join('')}</select></div></div>
+ ${d.servico==='mudanca'?`<div class="g2"><div><label for="f_ao">Andares de escada na coleta</label><input id="f_ao" type="number" min="0" data-d="andO" value="${d.andO}"></div><div><label for="f_ad">Andares de escada na entrega</label><input id="f_ad" type="number" min="0" data-d="andD" value="${d.andD}"></div></div>
+ <label class="chk"><input type="checkbox" id="f_mont" data-d="mont" ${d.mont?'checked':''}> Desmontagem e montagem de móveis</label><label class="chk"><input type="checkbox" id="f_emb" data-d="emb" ${d.emb?'checked':''}> Embalagem dos itens</label>`:''}
+ <div id="warn">${warnHTML(d)}</div>
+ <label>Pagamento</label><div class="seg">${[['pix','Pix'],['cartao','Cartão de crédito']].map(([k,l])=>`<button class="${d.pag===k?'on':''}" data-a="dset" data-k="pag" data-val="${k}">${l}</button>`).join('')}</div>
+ <div class="pricebox"><div id="pbox">${pboxHTML(d)}</div>
+ <label for="f_of" style="color:inherit">Sua oferta (R$)</label><input id="f_of" data-d="oferta" type="number" min="5" step="5" value="${esc(d.oferta)}" placeholder="${sug}">
+ <p class="sm" id="pnote" style="margin:8px 0 0">${pnoteHTML(d)}</p><p class="sm" style="margin:4px 0 0;opacity:.8">Fretistas podem aceitar sua oferta ou mandar uma contraproposta. Você escolhe.</p></div>
+ <button class="pri full big" data-a="pedir">Pedir frete</button>`,mapSlot('draft'))};
+function updDraft(){const d=S.draft;if(!d)return;const p=$('#pbox');if(p)p.innerHTML=pboxHTML(d);const n=$('#pnote');if(n)n.innerHTML=pnoteHTML(d);const r=$('#rinfo');if(r)r.textContent=rinfo(d);
+ const o=$('#f_of');if(o)o.placeholder=price({...d,km:kmOf(d)});const w=$('#warn');if(w)w.innerHTML=warnHTML(d)}
+function calcRoute(){const d=S.draft;if(!d?.o||!d?.d)return;d.rkm=0;d.route=null;if(GEO===false){d.routing=false;return}const tag=JSON.stringify([ll(d.o),ll(d.d)]);d.rtag=tag;d.routing=true;
+ getRoute(d.o,d.d).then(r=>{if(S.draft!==d||d.rtag!==tag)return;d.routing=false;if(r){d.rkm=r.km;d.route=r.coords}updDraft();if(mmKey==='draft'){mmKey='';drawCtx('draft')}})}
+
+V.pedidos=u=>{const l=db.fretes.filter(f=>f.clienteId===u.id);
+ return shell(`<h1 class="h2">Meus fretes</h1>${l.map(f=>frRow(f,'pedido')).join('')||`<div class="card">Você ainda não pediu nenhum frete.</div>`}<button class="pri full" data-a="go" data-v="novo">Pedir novo frete</button>`,mapSlot(l[0]?'frete:'+l[0].id:'none'))};
+
+V.pedido=u=>{const f=F(S.sel);if(!f||f.clienteId!==u.id)return shell('<p>Pedido não encontrado.</p>',mapSlot('none'));let b=head(f);
+ if(f.status==='aberto'){const ps=f.propostas.filter(p=>p.st==='pendente').sort((a,b)=>a.valor-b.valor);
+  b+=`<div class="card"><div class="row"><span class="dot"></span><b>Procurando fretistas</b></div><p class="sm mut" style="margin:6px 0 0">Sua oferta: ${brl(f.oferta)}. As propostas aparecem aqui em tempo real, da mais barata para a mais cara.</p>
+  <div class="row" style="margin-top:8px"><button class="ghost sm" data-a="subir" data-id="${esc(f.id)}">Aumentar oferta em 10%</button></div></div>
+  ${ps.map(p=>{const d=U(p.fid);return `<div class="card prop"><div class="av">${ini(d.nome)}</div><div class="grow"><b>${esc(d.nome)}</b> <span class="sm">★ ${d.rating.toFixed(1)} (${d.nr})</span><div class="sm mut">${vehLine(d)}</div>${p.msg?`<div class="sm">“${esc(p.msg)}”</div>`:''}</div>
+  <div class="rt"><div class="price">${brl(split(p.valor).cli)}</div><button class="pri" data-a="aceitarProp" data-id="${esc(f.id)}" data-p="${p.id}">Aceitar</button></div></div>`}).join('')}
+  <button class="ghost danger full" data-a="cancelar" data-id="${esc(f.id)}">Cancelar pedido</button>`}
+ else if(f.status==='cancelado')b+=`<div class="card">Pedido cancelado. Nenhum valor foi cobrado.</div>`;
+ else{const d=U(f.fretistaId);b+=personCard(d,`${vehLine(d)}<br>Telefone: ${esc(d.tel)}`);
+  if(f.status!=='entregue')b+=`<div class="card pinbox"><div class="sm">PIN de entrega</div><div class="pin">${esc(f.pin)}</div><div class="sm mut">Passe ao fretista só quando a carga chegar inteira. É o PIN que libera o pagamento.</div></div>`;
+  b+=payCard(f,'cli');
+  if(f.status==='entregue')b+=f.nota?`<div class="card">Você avaliou com <span style="color:var(--amber)">${'★'.repeat(f.nota)}</span></div>`:`<div class="card"><b>Como foi o frete?</b><div class="stars row">${[1,2,3,4,5].map(n=>`<button data-a="rate" data-id="${esc(f.id)}" data-n="${n}" aria-label="${n} estrela(s)">★</button>`).join('')}</div></div>`;
+  b+=chat(f,u);if(f.status==='aceito')b+=`<button class="ghost danger full" data-a="cancelar" data-id="${esc(f.id)}">Cancelar sem custo</button>`}
+ return shell(b+details(f),mapSlot('frete:'+f.id))};
+
+V.perfil=u=>{const l=db.fretes.filter(f=>f.clienteId===u.id&&f.status==='entregue');
+ return shell(`<h1 class="h2">Perfil</h1>${personCard(u,`${esc(u.email)} · ${esc(u.tel)}`)}
+ <div class="card"><dl><dt>Fretes concluídos</dt><dd>${l.length}</dd><dt>Total gasto</dt><dd>${brl(sum(l.map(f=>splitF(f).cli)))}</dd><dt>CPF</dt><dd>${esc(u.cpf)}</dd></dl></div>
+ <form data-f="perfil"><label for="p_nome">Nome</label><input id="p_nome" value="${esc(u.nome)}" required><label for="p_tel">Celular</label><input id="p_tel" value="${esc(u.tel)}" required><button class="pri full">Salvar</button></form>`,mapSlot('none'))};
+
+/* fretista */
+const fmtKm=k=>String(k).replace('.',',')+' km';
+function reqCard(f,u,busy){const mine=f.propostas.find(p=>p.fid===u.id&&p.st!=='recusada'),s=split(f.oferta),c=U(f.clienteId),sel=S.req===f.id,np=f.propostas.filter(p=>p.st==='pendente'&&p.fid!==u.id).length;
+ const chips=[VT[f.veic].n,f.kg?fmtKg(f.kg):'',f.m3?fmtM3(f.m3):'',f.ajud?`${f.ajud} ajudante${f.ajud>1?'s':''}`:'Sem ajudante',f.servico==='mudanca'&&(f.andO||f.andD)?`${f.andO+f.andD} andar(es) de escada`:'',f.mont?'Montagem de móveis':'',f.emb?'Embalagem':''].filter(Boolean);
+ return `<div class="req ${sel?'sel':''}" data-a="selReq" data-id="${esc(f.id)}" role="button" tabindex="0" aria-pressed="${sel}">
+ <div class="top"><span class="tag"><span class="vi">${vehIcon(f.veic)}</span>${f.servico==='mudanca'?'Mudança · '+MUD[f.mud].n:'Frete'}</span><span class="sm mut">${ago(f.criado)}</span></div>
+ <div class="earn"><div><div class="sm mut">Você recebe</div><div class="v">${brl(s.fre)}</div><div class="sm mut">Cliente oferece ${brl(f.oferta)}</div></div><div class="km">${fmtKm(f.km)}<div class="sm mut" style="font-weight:500">${quandoTxt(f)}</div></div></div>
+ <div class="rt2"><div class="st"><span class="sm mut">Coleta</span><b>${esc(addr(f.o))}</b><span class="sm mut">${esc(f.o.sub||'')}</span></div><div class="st b"><span class="sm mut">Entrega</span><b>${esc(addr(f.d))}</b><span class="sm mut">${esc(f.d.sub||'')}</span></div></div>
+ <div class="chips">${chips.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>
+ <p style="margin:0 0 6px"><span class="sm mut">Carga:</span> ${esc(f.desc)}</p>
+ <div class="sm mut">Cliente ${esc(c?.nome)} ★ ${(c?.rating||5).toFixed(1)} · ${np?`${np} proposta(s) de outros fretistas`:'nenhuma outra proposta ainda'}</div>
+ <div class="hint">${sel?'Rota aberta no mapa':'Toque para ver a rota no mapa'}</div>
+ <div style="margin-top:10px">${mine?`<div class="sm"><b>Proposta enviada: ${brl(mine.valor)}.</b> Aguardando o cliente.</div>`:busy?`<div class="sm mut">Conclua a viagem atual para aceitar outra.</div>`:
+ S.counter===f.id?`<form data-f="counter" data-id="${esc(f.id)}"><div class="g2"><div><label for="ct_v">Seu valor (R$)</label><input id="ct_v" type="number" min="5" step="5" required value="${r5(f.oferta*1.1)}"></div><div><label for="ct_m">Mensagem</label><input id="ct_m" placeholder="Opcional"></div></div>
+  <p class="sm mut" id="ct_net" style="margin:6px 0">Você recebe ${brl(split(r5(f.oferta*1.1)).fre)}</p><div class="row"><button class="pri">Enviar proposta</button><button type="button" class="ghost" data-a="counter" data-id="">Voltar</button></div></form>`
+ :`<div class="row"><button class="pri" data-a="aceitarDireto" data-id="${esc(f.id)}">Aceitar por ${brl(f.oferta)}</button><button class="ghost" data-a="counter" data-id="${esc(f.id)}">Contraproposta</button></div>`}</div></div>`}
+V.disp=u=>{if(u.status!=='aprovado')return shell(`<h1 class="h2">Cadastro em análise</h1><p>Recebemos seus dados e documentos. A equipe confere CNH, documento do veículo e antecedentes antes de liberar os pedidos.</p>
+ <div class="card"><b>${esc(u.veiculo.modelo)}</b><div class="sm mut">${vehLine(u)}</div></div><p class="sm mut">No protótipo o administrador aprova pelo painel. Você também pode simular a aprovação:</p><button class="pri" data-a="autoAprova">Aprovar agora (demonstração)</button>`,mapSlot('none'));
+ const ativo=db.fretes.find(f=>f.fretistaId===u.id&&ACTIVE.includes(f.status)),abertos=db.fretes.filter(f=>f.status==='aberto'&&f.clienteId!==u.id),ok=availFor(u),fora=abertos.length-ok.length;if(S.req&&!ok.some(f=>f.id===S.req))S.req=null;
+ return shell(`<div class="row sb"><h1 class="h2" style="margin:0">Pedidos disponíveis</h1><button class="${u.online?'pri':'ghost'}" data-a="online">${u.online?'● Online':'Offline'}</button></div>
+ <p class="sm mut" style="margin-top:8px">Seu veículo: ${vehLine(u)}${u.mudanca?' · faz mudança':''}</p>
+ ${ativo?`<div class="card hl row sb"><b>Você tem uma viagem em andamento.</b><button class="dark" data-a="go" data-v="viagem" data-id="${esc(ativo.id)}">Abrir viagem</button></div>`:''}
+ ${S.req&&u.online?`<div class="selbar"><span>Rota do pedido selecionado no mapa</span><button class="light" data-a="allReq">Ver todos</button></div>`:''}
+ ${!u.online?`<div class="card">Fique online para ver e aceitar pedidos.</div>`:ok.map(f=>reqCard(f,u,!!ativo)).join('')||`<div class="card">Nenhum pedido compatível agora. Novos pedidos aparecem aqui sozinhos.</div>`}
+ ${u.online&&fora?`<p class="sm mut">${fora} pedido(s) fora da capacidade do seu veículo não aparecem.</p>`:''}`,mapSlot(u.online?(S.req?'req:'+S.req:'disp'):'none'))};
+V.viagens=u=>{const l=db.fretes.filter(f=>f.fretistaId===u.id),pend=db.fretes.filter(f=>f.status==='aberto'&&f.propostas.some(p=>p.fid===u.id&&p.st==='pendente'));
+ return shell(`<h1 class="h2">Minhas viagens</h1>${pend.length?`<h3>Propostas aguardando o cliente</h3>${pend.map(f=>`<div class="card sm"><b>${tipoNome(f)}</b><br>${esc(addr(f.o))} → ${esc(addr(f.d))}<br>Sua proposta: ${brl(f.propostas.find(p=>p.fid===u.id).valor)}</div>`).join('')}`:''}
+ ${l.map(f=>frRow(f,'viagem')).join('')||`<div class="card">Nenhuma viagem ainda. Veja os <a href="#" data-a="go" data-v="disp">pedidos disponíveis</a>.</div>`}`,mapSlot(l[0]?'frete:'+l[0].id:'none'))};
+V.viagem=u=>{const f=F(S.sel);if(!f||f.fretistaId!==u.id)return shell('<p>Viagem não encontrada.</p>',mapSlot('none'));const c=U(f.clienteId),nx=NEXT[f.status];
+ let b=head(f)+personCard(c,`Cliente · telefone ${esc(c.tel||'pelo chat')}`);
+ if(nx)b+=`<button class="pri full big" data-a="avancar" data-id="${esc(f.id)}">${nx[1]}</button>`;
+ if(f.status==='entregue')b+=`<div class="card"><b>Entrega concluída.</b> ${f.nota?`Avaliação do cliente: <span style="color:var(--amber)">${'★'.repeat(f.nota)}</span>`:'Aguardando a avaliação do cliente.'}</div>`;
+ b+=payCard(f,'fre')+chat(f,u);if(f.status==='aceito')b+=`<button class="ghost danger full" data-a="desistir" data-id="${esc(f.id)}">Desistir desta viagem</button>`;
+ return shell(b+details(f),mapSlot('frete:'+f.id))};
+V.ganhos=u=>{const l=db.fretes.filter(f=>f.fretistaId===u.id&&f.status==='entregue'),tot=sum(l.map(f=>splitF(f).fre)),com=sum(l.map(f=>splitF(f).pla));
+ return shell(`<h1 class="h2">Ganhos</h1><div class="pricebox"><div class="sm">Saldo disponível</div><div class="big">${brl(u.saldo)}</div><button class="pri full" data-a="sacar" ${u.saldo>0?'':'disabled'}>Sacar via Pix</button></div>
+ <div class="kpis"><div class="card"><div class="sm mut">Total recebido</div><div class="kv">${brl(tot)}</div></div><div class="card"><div class="sm mut">Fretes concluídos</div><div class="kv">${l.length}</div></div><div class="card"><div class="sm mut">Sua nota</div><div class="kv">★ ${u.rating.toFixed(2)}</div></div></div>
+ <div class="card sm">Comissões pagas à plataforma: ${brl(com)}</div>
+ <table class="stack"><thead><tr><th>Data</th><th>Frete</th><th>Valor</th><th>Você recebeu</th></tr></thead><tbody>${l.map(f=>`<tr><td>${dt(f.pago||stT(f))}</td><td>${esc(addr(f.o))} → ${esc(addr(f.d))}</td><td>${brl(f.valor)}</td><td><b class="g">${brl(splitF(f).fre)}</b></td></tr>`).join('')}</tbody></table>
+ ${(u.saques||[]).length?`<h3 style="margin-top:20px">Saques</h3>${u.saques.map(s=>`<div class="sm">${dt(s.t)} · ${brl(s.v)} para a chave ${esc(s.chave)}</div>`).join('')}`:''}`,mapSlot('none'))};
+V.veiculo=u=>{const v=u.veiculo;return shell(`<h1 class="h2">Meu veículo</h1><div class="card row"><span class="vi">${vehIcon(v.tipo)}</span><div><b>${VT[v.tipo].n}</b><div class="sm mut">Status do cadastro: ${u.status==='aprovado'?'aprovado':'em análise'} · CNH ${esc(u.cat)}</div></div></div>
+ <form data-f="veic"><div class="g2"><div><label for="v_modelo">Marca e modelo</label><input id="v_modelo" value="${esc(v.modelo)}" required></div><div><label for="v_placa">Placa</label><input id="v_placa" value="${esc(v.placa)}" required></div></div>
+ <label for="v_kg">Carga máxima (kg)</label><input id="v_kg" type="number" min="1" value="${v.kg}" required>
+ <label>Medidas do espaço de carga (metros)</label><div class="row" style="flex-wrap:nowrap"><input id="v_c" type="number" step="0.1" value="${v.dim[0]}" aria-label="Comprimento"><span>×</span><input id="v_l" type="number" step="0.1" value="${v.dim[1]}" aria-label="Largura"><span>×</span><input id="v_a" type="number" step="0.1" value="${v.dim[2]}" aria-label="Altura"></div>
+ <p class="sm mut">Espaço atual: ${fmtM3(v.m3)}. Trocar o tipo de veículo exige nova análise de documentos.</p>
+ <label for="v_aj">Ajudantes que posso levar</label><select id="v_aj">${[0,1,2,3,4].map(n=>`<option ${n===+u.ajud?'selected':''}>${n}</option>`).join('')}</select>
+ <label class="chk"><input type="checkbox" id="v_mud" ${u.mudanca?'checked':''}> Faço mudanças</label><button class="pri full">Salvar veículo</button></form>`,mapSlot('none'))};
+
+/* admin */
+const admWrap=h=>`<div class="wrap" style="padding-top:24px">${h}</div>`;
+V.painel=()=>{const done=db.fretes.filter(f=>f.status==='entregue'),sp=done.map(splitF),gmv=sum(sp.map(s=>s.cli)),rec=sum(sp.map(s=>s.pla)),rep=sum(sp.map(s=>s.fre));
+ const and=db.fretes.filter(f=>ACTIVE.includes(f.status)).length,ab=db.fretes.filter(f=>f.status==='aberto').length,fr=db.users.filter(x=>x.role==='fretista'),pend=fr.filter(x=>x.status==='pendente').length;
+ const porV=Object.keys(VT).map(k=>[k,sum(done.filter(f=>f.veic===k).map(f=>splitF(f).pla))]),mx=Math.max(1,...porV.map(x=>x[1]));
+ const emAnd=sum(db.fretes.filter(f=>ACTIVE.includes(f.status)).map(f=>splitF(f).pla));
+ return admWrap(`<h1 class="h2">Sua receita: ${brl(rec)} em comissões de ${done.length} fretes concluídos</h1><p class="mut">Comissão atual de ${db.config.comissao}% ${db.config.modelo==='acrescimo'?'somada ao valor do fretista':'descontada do valor combinado'}, mínimo de ${brl(db.config.min)} por frete. Mais ${brl(emAnd)} a receber dos fretes em andamento.</p>
+ <div class="kpis"><div class="card main"><div class="sm">Receita da plataforma</div><div class="kv">${brl(rec)}</div></div><div class="card"><div class="sm mut">Valor movimentado</div><div class="kv">${brl(gmv)}</div></div><div class="card"><div class="sm mut">Repassado a fretistas</div><div class="kv">${brl(rep)}</div></div><div class="card"><div class="sm mut">Ticket médio</div><div class="kv">${brl(done.length?gmv/done.length:0)}</div></div>
+ <div class="card"><div class="sm mut">Em andamento</div><div class="kv">${and}</div></div><div class="card"><div class="sm mut">Aguardando propostas</div><div class="kv">${ab}</div></div><div class="card"><div class="sm mut">Fretistas aprovados</div><div class="kv">${fr.length-pend}</div>${pend?`<a class="sm" href="#" data-a="go" data-v="afretistas">${pend} aguardando análise</a>`:''}</div><div class="card"><div class="sm mut">Clientes</div><div class="kv">${db.users.filter(x=>x.role==='cliente').length}</div></div></div>
+ <div class="two"><div><h3>Comissão por tipo de veículo</h3>${porV.map(([k,v])=>`<div class="brow"><span>${VT[k].n}</span><div class="trk"><i style="width:${v/mx*100}%"></i></div><b>${brl(v)}</b></div>`).join('')}</div>
+ <div><h3>Últimos fretes concluídos</h3>${fretesTable(done.slice(0,6))}</div></div>`)};
+function fretesTable(l){return `<table class="stack"><thead><tr><th>Pedido</th><th>Cliente</th><th>Fretista</th><th>Status</th><th>Valor</th><th>Comissão</th></tr></thead><tbody>${l.map(f=>{const s=splitF(f);return `<tr><td>${esc(f.id)}<br><span class="sm mut">${tipoNome(f)}</span></td><td>${esc(U(f.clienteId)?.nome)}</td><td>${esc(U(f.fretistaId)?.nome||'—')}</td><td>${pill(f.status)}</td><td>${brl(s.cli)}</td><td><b>${f.fretistaId?brl(s.pla):'—'}</b></td></tr>`}).join('')}</tbody></table>`}
+V.afretes=()=>admWrap(`<h1 class="h2">Todos os fretes</h1>${fretesTable(db.fretes)}`);
+V.afretistas=()=>{const l=db.users.filter(x=>x.role==='fretista').sort((a,b)=>(a.status==='pendente'?-1:1)-(b.status==='pendente'?-1:1));
+ return admWrap(`<h1 class="h2">Fretistas</h1><table class="stack"><thead><tr><th>Nome</th><th>Veículo</th><th>Capacidade</th><th>Nota</th><th>Status</th><th>Ação</th></tr></thead><tbody>${l.map(d=>`<tr><td>${esc(d.nome)}<br><span class="sm mut">CNH ${esc(d.cat)} · ${esc(d.tel)}</span></td><td>${VT[d.veiculo.tipo].n}<br><span class="sm mut">${esc(d.veiculo.modelo)} · ${esc(d.veiculo.placa)}</span></td><td>${fmtKg(d.veiculo.kg)} · ${fmtM3(d.veiculo.m3)}${d.mudanca?'<br><span class="sm mut">faz mudança</span>':''}</td><td>★ ${d.rating.toFixed(2)}</td><td>${d.status==='aprovado'?'Aprovado':d.status==='bloqueado'?'Bloqueado':'<b>Em análise</b>'}</td>
+ <td>${d.status!=='aprovado'?`<button class="pri" data-a="aprovar" data-id="${esc(d.id)}">Aprovar</button>`:`<button class="ghost danger" data-a="bloquear" data-id="${esc(d.id)}">Bloquear</button>`}</td></tr>`).join('')}</tbody></table>`)};
+V.config=()=>{const c=db.config;return admWrap(`<div style="max-width:640px"><h1 class="h2">Comissão da plataforma</h1><p class="mut">Vale para os próximos fretes. Fretes já combinados mantêm a comissão do momento em que foram aceitos.</p><form data-f="config">
+ <label for="cfg_pct">Porcentagem por frete</label><div class="row" style="flex-wrap:nowrap"><input id="cfg_pct" type="range" min="0" max="40" step="1" value="${c.comissao}"><input id="cfg_pctn" type="number" min="0" max="40" value="${c.comissao}" style="width:90px" aria-label="Porcentagem"></div>
+ <label>Quem paga a comissão</label><label class="chk"><input type="radio" name="cfg_mod" id="cfg_m1" value="desconto" ${c.modelo!=='acrescimo'?'checked':''} style="width:22px"> Sai do valor combinado (fretista recebe o valor menos a comissão)</label>
+ <label class="chk"><input type="radio" name="cfg_mod" id="cfg_m2" value="acrescimo" ${c.modelo==='acrescimo'?'checked':''} style="width:22px"> Somada ao valor (cliente paga o valor mais a taxa)</label>
+ <label for="cfg_min">Comissão mínima por frete (R$)</label><input id="cfg_min" type="number" min="0" step="1" value="${c.min}">
+ <div class="card" id="cfg_prev"><b>Simulação com um frete de R$ 300</b>${splitBar(300)}</div><button class="pri full big">Salvar</button></form>
+ <h3 style="margin-top:32px">Dados de demonstração</h3><p class="sm mut">Apaga tudo o que foi criado neste navegador e volta aos dados iniciais.</p><button class="ghost danger" data-a="reset">Restaurar dados de demonstração</button></div>`)};
+
+/* ================= Render ================= */
+let lastKey='';
+function topbar(u){const nav=u?NAV[u.role].map(([v,l])=>`<button class="${S.view===v||SUB[S.view]===v?'on':''}" data-a="go" data-v="${v}">${l}${badge(v,u)}</button>`).join(''):'';
+ return `<div class="brand" data-a="go" data-v="${u?HOME[u.role]:ADM?'alogin':'home'}" role="link" tabindex="0">${LOGO}<b>Gofrete${ADM?' <span class="mut" style="font-weight:600">· Administração</span>':''}</b></div><nav aria-label="Menu">${nav}</nav>
+ <div class="who">${u?`<span class="sm mut">${u.role==='admin'?'Administrador':esc(u.nome.split(' ')[0])+' · '+ROLE[u.role]}</span><button class="ghost" data-a="sair">Sair</button>`:ADM?'':`<button class="ghost" data-a="go" data-v="login">Entrar</button>`}</div>`}
+function badge(v,u){let n=0;if(v==='pedidos')n=db.fretes.filter(f=>f.clienteId===u.id&&f.status==='aberto'&&f.propostas.some(p=>p.st==='pendente')).length;
+ if(v==='disp'&&u.online)n=db.fretes.filter(f=>f.status==='aberto'&&f.clienteId!==u.id&&elig(u,f)).length;
+ if(v==='afretistas')n=db.users.filter(x=>x.role==='fretista'&&x.status==='pendente').length;return n?`<span class="bdg">${n}</span>`:''}
+function render(){const keep={};document.querySelectorAll('#app input[id],#app textarea[id],#app select[id]').forEach(e=>{if(e.type!=='file'&&e.type!=='password')keep[e.id]=e.type==='checkbox'||e.type==='radio'?e.checked:e.value});
+ const a=document.activeElement,aid=a&&a.id,sel=a&&(()=>{try{return a.selectionStart}catch(e){return null}})();
+ if(me&&(user()?.role==='admin')!==ADM)setMe(null);
+ const u=user();if(ADM){if(!u)S.view='alogin'}else if(!u&&!['home','login','cadCli','cadFre'].includes(S.view))S.view='home';
+ if(u&&!(NAV[u.role].some(x=>x[0]===S.view)||SUB[S.view]&&NAV[u.role].some(x=>x[0]===SUB[S.view])))S.view=HOME[u.role];
+ const key=S.view+'|'+S.sel;$('#top').innerHTML=topbar(u);$('#app').innerHTML=(V[S.view]||V.home)(u);
+ if(key===lastKey){for(const id in keep){const e=document.getElementById(id);if(!e)continue;if(e.type==='checkbox'||e.type==='radio')e.checked=keep[id];else if(e.value!==keep[id])e.value=keep[id]}
+  if(aid){const e=document.getElementById(aid);if(e){e.focus();try{if(sel!=null)e.setSelectionRange(sel,sel)}catch(x){}}}}
+ lastKey=key;placeMap()}
+function go(v,id){S.view=v;if(id!==undefined)S.sel=id;S.counter=null;S.req=null;ss.set(SK+'view',v);ss.set(SK+'sel',S.sel);render();scrollTo(0,0)}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3800)}
+function openModal(h){const m=$('#modal');m.innerHTML=`<div class="dlg" role="dialog" aria-modal="true">${h}</div>`;m.hidden=false;m.querySelector('input,button')?.focus()}
+function closeModal(){$('#modal').hidden=true;$('#modal').innerHTML=''}
+function setMe(id){me=id;ss.set(SK+'me',id)}
+function sync(){db=load()||db}
+
+/* ================= Ações ================= */
+const A={};
+A.go=d=>go(d.v,d.id);
+A.sair=()=>{setMe(null);S.draft=null;go(ADM?'alogin':'home')};
+A.demo=d=>{const u=db.users.find(x=>x.email===d.e&&x.role!=='admin');if(!u)return;setMe(u.id);toast(`Entrou como ${u.nome}`);go(HOME[u.role])};
+A.dset=d=>{const D=S.draft;D[d.k]=d.val;if(d.k==='mud')D.ajud=MUD[d.val].aj;if(d.k==='servico'){D.ajud=d.val==='mudanca'?MUD[D.mud].aj:0}render()};
+A.exemplo=()=>{Object.assign(S.draft,{o:{lat:-23.5545,lng:-46.6595,label:'Rua Augusta, 1500',sub:'Consolação, São Paulo',num:'apto 42'},d:{lat:-23.5614,lng:-46.6559,label:'Avenida Paulista, 2000',sub:'Bela Vista, São Paulo',num:''},desc:'Geladeira e máquina de lavar',kg:'150',oferta:''});if(S.draft.servico==='frete'){S.draft.veic='utilitario';S.draft.ajud=1}calcRoute();mmKey='';render()};
+A.pick=d=>openPicker(d.w);
+A.pkBack=closePicker;
+A.pkSel=d=>{const r=PK.res[+d.i];if(!r)return;$('#pk_res').innerHTML='';$('#pk_q').value='';$('#pk_q').blur();
+ if(r.manual){PK.label=r.label;PK.sub='';pkShow();return}PK.label=r.label;PK.sub=r.sub;PK.skip=true;PM.setView([r.lat,r.lng],17);pkShow()};
+A.pkGps=()=>{if(!navigator.geolocation)return toast('Localização indisponível neste aparelho.');toast('Buscando sua localização…');
+ navigator.geolocation.getCurrentPosition(p=>{PM.setView([p.coords.latitude,p.coords.longitude],17)},()=>toast('Não foi possível obter sua localização. Permita o acesso ou busque o endereço.'),{enableHighAccuracy:true,timeout:10000})};
+A.pkOk=()=>{const c=PM.getCenter();if($('#pk_l').textContent==='Buscando endereço…')return toast('Aguarde o endereço carregar.');
+ S.draft[PK.w]={lat:r6(c.lat),lng:r6(c.lng),label:PK.label||'Ponto selecionado no mapa',sub:PK.sub||'',num:$('#pk_n').value.trim()};closePicker();calcRoute();mmKey='';render()};
+A.pedir=()=>{const u=user(),d=S.draft,km=kmOf(d),veic=vehOf(d),sug=price({...d,km}),of=+d.oferta||sug,min=Math.ceil(sug*.7);
+ if(!d.o||!d.d)return toast('Escolha no mapa os locais de coleta e de entrega.');
+ if(!d.desc.trim())return toast('Descreva o que vai ser transportado.');
+ const kg=+d.kg||(d.servico==='mudanca'?Math.round(MUD[d.mud].m3*100):0);
+ if(kg>VT[veic].kg)return toast('O peso passa da capacidade do veículo escolhido.');
+ if(d.quando==='agendar'&&!d.data)return toast('Escolha a data e a hora do agendamento.');
+ if(of<min)return toast(`A oferta mínima para este frete é ${brl(min)}.`);
+ const f={id:'F'+(1001+db.fretes.length)+uid().slice(0,2).toUpperCase(),clienteId:u.id,servico:d.servico,mud:d.mud,veic,o:d.o,d:d.d,route:d.route,km,quando:d.quando,data:d.data,desc:d.desc.trim(),kg,m3:d.servico==='mudanca'?MUD[d.mud].m3:0,ajud:+d.ajud||0,andO:+d.andO||0,andD:+d.andD||0,mont:!!d.mont,emb:!!d.emb,pag:d.pag,sug,oferta:of,propostas:[],chat:[],pin:String(1000+Math.floor(Math.random()*9000)),status:'aberto',criado:now(),log:[{s:'aberto',t:now()}]};
+ db.fretes.unshift(f);save();S.draft=null;toast('Pedido enviado. Os fretistas compatíveis estão sendo avisados.');go('pedido',f.id)};
+A.subir=d=>{const f=F(d.id);if(f?.status!=='aberto')return;f.oferta=r5(f.oferta*1.1);save();toast(`Oferta aumentada para ${brl(f.oferta)}`);render()};
+A.aceitarProp=d=>{const f=F(d.id);if(f?.status!=='aberto')return toast('Este pedido já foi fechado.');const p=f.propostas.find(x=>x.id===d.p);if(!p||p.st!=='pendente')return;
+ assign(f,p.fid,p.valor);f.propostas.forEach(q=>q.st=q===p?'aceita':'recusada');save();toast(`${U(p.fid).nome} confirmado. Acompanhe pelo mapa.`);render()};
+A.cancelar=d=>{const f=F(d.id);if(!f||!['aberto','aceito'].includes(f.status))return;openModal(`<h3>Cancelar este pedido?</h3><p class="mut">${f.status==='aceito'?'O fretista ainda não saiu para a coleta, então não há custo.':'Nenhum valor foi cobrado.'}</p><div class="row"><button class="danger ghost" data-a="cancelarOk" data-id="${esc(f.id)}">Sim, cancelar</button><button data-a="closeM">Voltar</button></div>`)};
+A.cancelarOk=d=>{const f=F(d.id);if(f&&['aberto','aceito'].includes(f.status)){setSt(f,'cancelado');save();toast('Pedido cancelado.')}closeModal();render()};
+A.closeM=closeModal;
+A.rate=d=>{const f=F(d.id);if(!f||f.nota)return;rateDriver(f,+d.n);save();toast('Obrigado pela avaliação!');render()};
+A.online=()=>{const u=user();u.online=!u.online;save();render()};
+A.autoAprova=()=>{const u=user();u.status='aprovado';u.online=true;save();toast('Cadastro aprovado. Você já pode receber pedidos.');render()};
+A.selReq=d=>{S.req=S.req===d.id?null:d.id;S.counter=null;render();if(S.req&&matchMedia('(max-width:900px)').matches)scrollTo({top:0,behavior:RM?'auto':'smooth'})};
+A.allReq=()=>{S.req=null;render()};
+A.counter=d=>{S.counter=d.id||null;if(d.id)S.req=d.id;render()};
+A.aceitarDireto=d=>{const u=user(),f=F(d.id);if(f?.status!=='aberto')return toast('Outro fretista pegou este pedido.');if(db.fretes.some(x=>x.fretistaId===u.id&&ACTIVE.includes(x.status)))return toast('Conclua a viagem atual primeiro.');
+ assign(f,u.id,f.oferta);f.propostas.forEach(q=>q.st='recusada');save();toast('Frete aceito! Vá até o endereço de coleta.');go('viagem',f.id)};
+A.avancar=d=>{const f=F(d.id),nx=NEXT[f?.status];if(!nx)return;
+ if(nx[0]==='pin'){const c=U(f.clienteId);return openModal(`<h3>Finalizar entrega</h3><p class="mut">Peça ao cliente o PIN de 4 dígitos que aparece no app dele.</p>${c?.bot?`<p class="sm">Cliente de demonstração: o PIN é <b>${esc(f.pin)}</b>.</p>`:''}<label for="pin_in">PIN</label><input id="pin_in" inputmode="numeric" maxlength="4" autocomplete="off"><div class="row" style="margin-top:12px"><button class="pri" data-a="pinOk" data-id="${esc(f.id)}">Confirmar entrega</button><button data-a="closeM">Voltar</button></div>`)}
+ setSt(f,nx[0]);save();toast(ST[f.status]);render()};
+A.pinOk=d=>{const f=F(d.id),v=$('#pin_in').value.trim();if(!f||f.status!=='transito')return closeModal();if(v!==f.pin)return toast('PIN incorreto. Confira com o cliente.');
+ concluir(f);save();closeModal();toast(`Entrega concluída. ${brl(splitF(f).fre)} creditados na sua carteira.`);render()};
+A.desistir=d=>{const f=F(d.id);if(f?.status!=='aceito')return;f.fretistaId=null;f.valor=undefined;f.propostas=f.propostas.filter(p=>p.fid!==me).map(p=>({...p,st:'pendente'}));setSt(f,'aberto');save();toast('Você saiu da viagem. O pedido voltou para a fila.');go('disp')};
+A.sacar=()=>{const u=user();openModal(`<h3>Sacar ${brl(u.saldo)}</h3><label for="pix_k">Chave Pix</label><input id="pix_k" value="${esc(u.tel||u.email)}"><p class="sm mut">No protótipo o saque é simulado.</p><div class="row"><button class="pri" data-a="sacarOk">Confirmar saque</button><button data-a="closeM">Voltar</button></div>`)};
+A.sacarOk=()=>{const u=user(),k=$('#pix_k').value.trim();if(!k)return toast('Informe a chave Pix.');(u.saques=u.saques||[]).unshift({v:u.saldo,chave:k,t:now()});toast(`Saque de ${brl(u.saldo)} enviado.`);u.saldo=0;save();closeModal();render()};
+A.aprovar=d=>{const x=U(d.id);x.status='aprovado';x.online=true;save();toast(`${x.nome} aprovado.`);render()};
+A.bloquear=d=>{const x=U(d.id);x.status='bloqueado';x.online=false;save();toast(`${x.nome} bloqueado.`);render()};
+A.reset=()=>openModal(`<h3>Restaurar dados de demonstração?</h3><p class="mut">Contas e fretes criados neste navegador serão apagados.</p><div class="row"><button class="ghost danger" data-a="resetOk">Restaurar</button><button data-a="closeM">Voltar</button></div>`);
+A.resetOk=()=>{seed();ensureAccounts();save();closeModal();setMe(null);toast('Dados restaurados.');go(ADM?'alogin':'home')};
+A.cfVeh=d=>{const v=VT[d.k];$('#c_tipo').value=d.k;document.querySelectorAll('#c_opts .opt').forEach(b=>b.classList.toggle('on',b.dataset.k===d.k));
+ $('#c_kg').value=v.kg;[['c_c',0],['c_l',1],['c_a',2]].forEach(([i,k])=>$('#'+i).value=v.dim[k]);updM3()};
+function updM3(){const m=(+$('#c_c').value||0)*(+$('#c_l').value||0)*(+$('#c_a').value||0);$('#c_m3').textContent=`Comprimento × largura × altura = ${fmtM3(m)} de espaço`}
+
+/* formulários */
+const FM={};
+const val=id=>($('#'+id)?.value||'').trim();
+FM.login=()=>{const e=val('l_email').toLowerCase(),p=$('#l_pass').value,u=db.users.find(x=>x.email.toLowerCase()===e&&x.senha===p);if(!u||u.role==='admin')return toast('E-mail ou senha incorretos.');setMe(u.id);toast(`Olá, ${u.nome.split(' ')[0]}!`);go(HOME[u.role])};
+FM.alogin=()=>{const e=val('a_email').toLowerCase(),p=$('#a_pass').value,u=db.users.find(x=>x.email.toLowerCase()===e&&x.senha===p&&x.role==='admin');if(!u)return toast('Acesso negado. Confira e-mail e senha.');setMe(u.id);toast('Painel liberado.');go('painel')};
+const emailUsado=e=>db.users.some(x=>x.email.toLowerCase()===e.toLowerCase());
+FM.cadCli=()=>{const e=val('k_email');if(emailUsado(e))return toast('Já existe uma conta com este e-mail.');if(!cpfOk(val('k_cpf')))return toast('CPF inválido.');
+ const u={id:'u'+uid(),role:'cliente',nome:val('k_nome'),tel:val('k_tel'),cpf:val('k_cpf'),email:e,senha:$('#k_senha').value,criado:now(),rating:5,nr:0,saldo:0};
+ db.users.push(u);save();setMe(u.id);toast('Conta criada! Peça seu primeiro frete.');go('novo')};
+FM.cadFre=()=>{const e=val('c_email'),tipo=$('#c_tipo').value,cat=$('#c_cat').value,pl=val('c_placa').toUpperCase().replace('-',''),kg=+val('c_kg'),dim=[+val('c_c'),+val('c_l'),+val('c_a')],ano=+val('c_ano');
+ if(emailUsado(e))return toast('Já existe uma conta com este e-mail.');if(!cpfOk(val('c_cpf')))return toast('CPF inválido.');
+ if(val('c_cnh').replace(/\D/g,'').length!==11)return toast('O número da CNH tem 11 dígitos.');
+ if(!catOk(cat,tipo))return toast(`Para ${VT[tipo].n.toLowerCase()} a CNH precisa da categoria ${VT[tipo].cnh} ou superior.`);
+ if(!/^[A-Z]{3}\d[A-Z0-9]\d{2}$/.test(pl))return toast('Placa inválida. Use o formato ABC1D23 ou ABC1234.');
+ if(ano<1990||ano>2027)return toast('Ano do veículo inválido.');if(!(kg>0))return toast('Informe a carga máxima.');
+ if(kg>VT[tipo].kg*1.5)return toast(`Capacidade alta demais para ${VT[tipo].n.toLowerCase()}. Confira o valor ou escolha outro tipo.`);
+ if(dim.some(x=>!(x>0)))return toast('Informe as medidas do espaço de carga.');
+ const u={id:'u'+uid(),role:'fretista',nome:val('c_nome'),tel:val('c_tel'),cpf:val('c_cpf'),regiao:val('c_cidade'),email:e,senha:$('#c_senha').value,cnh:val('c_cnh'),cat,rntrc:val('c_rntrc'),
+  veiculo:{tipo,modelo:val('c_modelo'),placa:pl,ano,kg,dim,m3:r2(dim[0]*dim[1]*dim[2])},ajud:+$('#c_aj').value,mudanca:$('#c_mud').checked,
+  docs:['c_doc1','c_doc2','c_doc3'].map(i=>$('#'+i).files?.[0]?.name).filter(Boolean),status:'pendente',online:false,criado:now(),rating:5,nr:0,saldo:0};
+ db.users.push(u);save();setMe(u.id);toast('Cadastro enviado para análise.');go('disp')};
+FM.perfil=()=>{const u=user();u.nome=val('p_nome')||u.nome;u.tel=val('p_tel');save();toast('Perfil atualizado.');render()};
+FM.veic=()=>{const u=user(),v=u.veiculo,dim=[+val('v_c'),+val('v_l'),+val('v_a')];if(dim.some(x=>!(x>0))||!(+val('v_kg')>0))return toast('Confira a capacidade e as medidas.');
+ Object.assign(v,{modelo:val('v_modelo'),placa:val('v_placa').toUpperCase(),kg:+val('v_kg'),dim,m3:r2(dim[0]*dim[1]*dim[2])});u.ajud=+$('#v_aj').value;u.mudanca=$('#v_mud').checked;save();toast('Veículo atualizado.');render()};
+FM.counter=fm=>{const u=user(),f=F(fm.dataset.id),v=+val('ct_v');if(f?.status!=='aberto')return toast('Este pedido já foi fechado.');if(!(v>0))return toast('Informe um valor.');
+ f.propostas=f.propostas.filter(p=>p.fid!==u.id);f.propostas.push({id:uid(),fid:u.id,valor:r2(v),msg:val('ct_m'),st:'pendente',t:now()});S.counter=null;save();toast('Proposta enviada ao cliente.');render()};
+FM.chat=fm=>{const f=F(fm.dataset.id),i=$('#chat_in'),t=i.value.trim();if(!t||!f)return;f.chat.push({de:me,txt:t,t:now()});i.value='';save();render();$('#chat_in')?.focus()};
+FM.config=()=>{const c=readCfg();Object.assign(db.config,c);save();toast('Comissão atualizada.');render()};
+function readCfg(){return{comissao:Math.min(40,Math.max(0,+$('#cfg_pctn').value||0)),modelo:$('#cfg_m2').checked?'acrescimo':'desconto',min:Math.max(0,+$('#cfg_min').value||0)}}
+
+/* ================= Simulação dos outros usuários ================= */
+function tick(){sync();const lk=+ls.get('mf_tick')||0;if(now()-lk<2000)return;ls.set('mf_tick',String(now()));let ch=false;
+ const bots=db.users.filter(x=>x.bot&&x.role==='fretista'&&x.status==='aprovado'&&x.online);
+ for(const f of db.fretes){
+  if(f.status==='aberto'){
+   if(now()-f.criado>2500&&f.propostas.filter(p=>p.st==='pendente').length<4&&Math.random()<(f.propostas.length?.35:.7)){const c=bots.filter(b=>elig(b,f)&&!f.propostas.some(p=>p.fid===b.id));
+    if(c.length){const b=pick(c),V=r5(f.oferta*pick([1,1,1.05,1.1,1.15,.95]));f.propostas.push({id:uid(),fid:b.id,valor:V,msg:pick(['Posso ir agora.','Tenho cobertor e cinta para proteger a carga.','Chego em uns 15 minutos.','','Faço com cuidado, tenho experiência.']),st:'pendente',t:now()});ch=true;
+     if(f.clienteId===me)toast(`Nova proposta de ${b.nome.split(' ')[0]}: ${brl(split(V).cli)}`)}}
+   if(U(f.clienteId)?.bot)for(const p of f.propostas){const d=U(p.fid);if(p.st==='pendente'&&d&&!d.bot&&now()-p.t>4000){
+    if(p.valor<=f.oferta*1.25){assign(f,p.fid,p.valor);f.propostas.forEach(q=>q.st=q===p?'aceita':'recusada');if(p.fid===me)toast('O cliente aceitou sua proposta! Abra Minhas viagens.')}
+    else{p.st='recusada';if(p.fid===me)toast('O cliente recusou sua contraproposta.')}ch=true;break}}
+  }
+  const d=f.fretistaId&&U(f.fretistaId);
+  if(d?.bot&&ACTIVE.includes(f.status)){const DUR={aceito:6000,coleta:8000,carregando:6000,transito:TRANSIT};
+   if(now()-stT(f)>DUR[f.status]){const nx={aceito:'coleta',coleta:'carregando',carregando:'transito',transito:'entregue'}[f.status];if(nx==='entregue')concluir(f);else setSt(f,nx);ch=true;if(f.clienteId===me)toast(`${d.nome.split(' ')[0]}: ${ST[f.status]}`)}}
+  if(f.status==='entregue'&&!f.nota&&U(f.clienteId)?.bot&&now()-stT(f)>3000){rateDriver(f,pick([5,5,5,4]));ch=true}
+  if(f.chat.length&&ACTIVE.includes(f.status)){const last=f.chat[f.chat.length-1],o=U(last.de===f.clienteId?f.fretistaId:f.clienteId);
+   if(o?.bot&&!U(last.de)?.bot&&now()-last.t>2500){f.chat.push({de:o.id,txt:pick(o.role==='fretista'?['Combinado!','Certo, já estou a caminho.','Ok, pode deixar.']:['Perfeito, obrigado!','Combinado, estarei aqui.','Ok!']),t:now()});ch=true}}
+ }
+ if(ch){save();render()}}
+
+/* ================= Eventos ================= */
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;if(t.dataset.a==='selReq'&&e.target.closest('form,input,textarea,select,a,label'))return;e.preventDefault();sync();A[t.dataset.a]?.(t.dataset,t)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#modal').hidden)closeModal();else if(!$('#picker').hidden)closePicker()}if(e.key==='Enter'&&e.target.id==='pk_q'){e.preventDefault();const b=$('#pk_res button');if(b)b.click();else pkSearch(e.target.value)}if(e.key==='Enter'&&e.target.matches('.brand'))e.target.click();if((e.key==='Enter'||e.key===' ')&&e.target.matches('.req')){e.preventDefault();e.target.click()}if(e.key==='Enter'&&e.target.id==='pin_in')$('[data-a=pinOk]')?.click()});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+document.addEventListener('submit',e=>{e.preventDefault();sync();FM[e.target.dataset.f]?.(e.target)});
+function onInput(e){const t=e.target,d=S.draft;
+ if(t.dataset.d&&d){const k=t.dataset.d;d[k]=t.type==='checkbox'?t.checked:t.value;if(k==='quando'&&e.type==='change')return render();updDraft()}
+ if(t.id==='pk_q'&&e.type==='input')pkSearch(t.value);
+ if(['c_c','c_l','c_a'].includes(t.id))updM3();
+ if(t.id==='ct_v'){const n=$('#ct_net');if(n)n.textContent=`Você recebe ${brl(split(+t.value||0).fre)}`}
+ if(t.id==='cfg_pct')$('#cfg_pctn').value=t.value;if(t.id==='cfg_pctn')$('#cfg_pct').value=t.value;
+ if(t.id&&t.id.startsWith('cfg_')){const p=$('#cfg_prev');if(p)p.innerHTML='<b>Simulação com um frete de R$ 300</b>'+splitBar(300,readCfg())}}
+document.addEventListener('input',onInput);document.addEventListener('change',onInput);
+addEventListener('storage',e=>{if(e.key===KEY){sync();render()}});
+
+/* ================= Início ================= */
+/* contas fixas da equipe: criadas também em navegadores que já têm dados salvos */
+const EXTRA=[
+ {id:'mot1',role:'fretista',nome:'Motorista Gofrete',email:'motorista@gofrete.com',senha:'gofrete123',tel:'(11) 90000-0001',cpf:'',cnh:'00000000000',cat:'B',status:'aprovado',online:true,veiculo:{tipo:'hr',modelo:'Hyundai HR',placa:'GOF1R23',ano:2022,kg:2000,dim:[3.6,2,1.8],m3:13},ajud:2,mudanca:true,rating:5,nr:0,saldo:0},
+ {id:'adm1',role:'admin',nome:'Administrador Gofrete',email:'adm@gofrete.com',senha:'gofrete123',rating:5,nr:0,saldo:0}];
+function ensureAccounts(){let ch=false;for(const a of EXTRA)if(!db.users.some(x=>x.id===a.id||x.email.toLowerCase()===a.email)){db.users.push({...a,veiculo:a.veiculo&&{...a.veiculo,dim:[...a.veiculo.dim]},criado:now()});ch=true}return ch}
+db=load();if(!db){seed();save()}if(ensureAccounts())save();
+function start(h){h=h||{};me=h.me??ss.get(SK+'me');if(!U(me))me=null;S.view=h.view||ss.get(SK+'view')||'home';S.sel=h.sel??ss.get(SK+'sel');S.draft=h.draft&&'o' in h.draft?h.draft:null;
+ if(!U(me)||(U(me).role==='admin')!==ADM)me=null;if(me&&['home','login','cadCli','cadFre','alogin'].includes(S.view))S.view=HOME[user().role];probeGeo();render();setInterval(tick,2500);setInterval(tickTrucks,500)}
+window.claude?.hot?.snapshot?.(()=>({view:S.view,sel:S.sel,draft:S.draft,me}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
