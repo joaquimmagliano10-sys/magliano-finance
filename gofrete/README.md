@@ -45,6 +45,8 @@ Fretistas e clientes "robôs" simulam o restante do mercado.
   outro depois de coletar e passar da metade do caminho até a entrega (o novo entra como "próxima viagem", uma por vez)
 - GPS do celular sempre ligado para o fretista online ou em viagem (sem simulação). "Finalizar entrega" só libera a até 300 m
   do destino. Durante a viagem o fretista só vê as abas "Pedidos" e "Viagem atual"
+- Localização pedida assim que qualquer pessoa abre o site (com ou sem conta); quem já permitiu não vê o aviso de novo.
+  O mapa abre na região da pessoa (última posição fica guardada no aparelho) e mostra a bolinha "Você"
 - Ao entrar, o fretista vê um aviso pedindo para ativar a localização (com instruções para Android e iPhone se estiver
   bloqueada). O cliente recebe um convite opcional para o mapa já abrir onde ele está
 - Região de 70 km: o cliente só pede frete com a coleta a até 70 km de onde está, e o fretista só vê e aceita pedidos com a

@@ -162,6 +162,9 @@ function vehIcon(k){const s='fill="none" stroke="currentColor" stroke-width="2.5
 const TRUCK=`<svg width="40" height="30" viewBox="0 0 40 30" aria-hidden="true"><rect x="1" y="4" width="25" height="17" rx="3" fill="#ffb400" stroke="#0b0b10" stroke-width="2"/><path d="M26 9h7l5 6v6H26z" fill="#fff" stroke="#0b0b10" stroke-width="2"/><circle cx="9" cy="23" r="4" fill="#0b0b10"/><circle cx="31" cy="23" r="4" fill="#0b0b10"/></svg>`;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SPC=[-23.5505,-46.6333];
+/* localização deste aparelho (para qualquer visitante, com ou sem conta). A última conhecida fica guardada para o mapa já abrir na região */
+let MYPOS=(()=>{try{const p=JSON.parse(ls.get('gf_pos'));return p&&isFinite(p.lat)?p:null}catch(e){return null}})();
+const here=()=>MYPOS?[MYPOS.lat,MYPOS.lng]:SPC;
 const LOK=typeof L!=='undefined';
 let GEO=null; /* serviços de endereço e rota: null = testando, true = ok, false = indisponíveis */
 const DEMOF={id:'demo',o:{lat:-23.5560,lng:-46.6580,label:'Rua Augusta, 1200'},d:{lat:-23.5612,lng:-46.6559,label:'Avenida Paulista, 1000'},route:null};
@@ -185,28 +188,30 @@ let MM=null,mmEl=null,mmLayer=null,mmKey='',truckM=null,truckF=null;
 const tried=new Set();
 const mapSlot=ctx=>`<div class="mslot" data-map="${esc(ctx)}"></div>`;
 function placeMap(){const slot=$('[data-map]');if(!slot)return;if(!LOK){slot.innerHTML='<p class="sm mut" style="padding:20px">O mapa precisa de internet para carregar.</p>';return}
- if(!MM){mmEl=document.createElement('div');mmEl.className='lmap';slot.appendChild(mmEl);MM=L.map(mmEl,{zoomControl:true}).setView(SPC,13);addTiles(MM);mmLayer=L.layerGroup().addTo(MM);
+ if(!MM){mmEl=document.createElement('div');mmEl.className='lmap';slot.appendChild(mmEl);MM=L.map(mmEl,{zoomControl:true}).setView(here(),13);addTiles(MM);mmLayer=L.layerGroup().addTo(MM);
   const Loc=L.Control.extend({onAdd(){const b=L.DomUtil.create('button','locbtn');b.type='button';b.title='Minha localização';b.setAttribute('aria-label','Mostrar minha localização');
    b.innerHTML='<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="4" fill="#0a5cff"/><circle cx="11" cy="11" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 0v4M11 18v4M0 11h4M18 11h4" stroke="currentColor" stroke-width="2"/></svg>';
    L.DomEvent.on(b,'click',e=>{L.DomEvent.stop(e);const p=user()?.pos;if(p)MM.setView([p.lat,p.lng],15);else if(user())gpsModal();else toast('Entre na sua conta para usar a localização.')});return b}});
   new Loc({position:'topright'}).addTo(MM)}
  else slot.appendChild(mmEl);MM.invalidateSize();drawCtx(slot.dataset.map)}
-function drawCtx(ctx){if(!MM)return;const refit=ctx!==mmKey;mmKey=ctx;mmLayer.clearLayers();truckM=null;truckF=null;let pts=[];const[kind,id]=ctx.split(':');
+function demoPerto(){if(!MYPOS)return;const k=MYPOS.lat.toFixed(2)+','+MYPOS.lng.toFixed(2);if(DEMOF.k===k)return;const b=[MYPOS.lat,MYPOS.lng];
+ DEMOF.k=k;DEMOF.o={lat:r6(b[0]+.004),lng:r6(b[1]-.006),label:'Coleta'};DEMOF.d={lat:r6(b[0]-.006),lng:r6(b[1]+.007),label:'Entrega'};DEMOF.route=null;tried.delete('demo')}
+function drawCtx(ctx){if(!MM)return;if(ctx==='demo')demoPerto();const refit=ctx!==mmKey;mmKey=ctx;mmLayer.clearLayers();truckM=null;truckF=null;let pts=[];const[kind,id]=ctx.split(':');
  const line=c=>{L.polyline(c,{color:'#0b0b10',opacity:.18,weight:12}).addTo(mmLayer);L.polyline(c,{color:'#0a5cff',weight:6}).addTo(mmLayer)};
  if(kind==='frete'||kind==='demo'){const f=kind==='demo'?DEMOF:F(id);if(f){const c=routeOf(f);line(c);L.marker(ll(f.o),{icon:pinIcon('A',1)}).addTo(mmLayer);L.marker(ll(f.d),{icon:pinIcon('B')}).addTo(mmLayer);
   if(kind==='demo'||ACTIVE.includes(f.status)||f.status==='entregue'){truckF=f;truckM=L.marker(alongR(c,kind==='demo'?.4:prog(f)),{icon:L.divIcon({className:'mtruck',html:TRUCK,iconSize:[40,30],iconAnchor:[20,22]}),zIndexOffset:500,interactive:false}).addTo(mmLayer)}
   pts=c;ensureRoute(f)}}
  if(kind==='draft'){const d=S.draft;if(d?.o){L.marker(ll(d.o),{icon:pinIcon('A',1)}).addTo(mmLayer);pts.push(ll(d.o))}if(d?.d){L.marker(ll(d.d),{icon:pinIcon('B')}).addTo(mmLayer);pts.push(ll(d.d))}
   if(d?.o&&d?.d){const c=d.route||[ll(d.o),ll(d.d)];line(c);pts=c}}
- {const eu=user();if(eu&&eu.role!=='admin'&&eu.pos&&kind!=='demo'&&!(kind==='frete'&&F(id)?.fretistaId===eu.id&&ACTIVE.includes(F(id)?.status))){const yp=[eu.pos.lat,eu.pos.lng];
+ {const eu=user(),yo=MYPOS||eu?.pos;if(!ADM&&yo&&!(eu&&kind==='frete'&&F(id)?.fretistaId===eu.id&&ACTIVE.includes(F(id)?.status))){const yp=[yo.lat,yo.lng],acc=yo.acc;
   if(kind==='disp'||kind==='draft')L.circle(yp,{radius:RAIO*1000,color:'#0a5cff',weight:1.5,opacity:.5,fillOpacity:.04,interactive:false}).addTo(mmLayer);
-  if(eu.pos.acc>30)L.circle(yp,{radius:eu.pos.acc,color:'#0a5cff',weight:0,fillOpacity:.12,interactive:false}).addTo(mmLayer);
+  if(acc>30)L.circle(yp,{radius:acc,color:'#0a5cff',weight:0,fillOpacity:.12,interactive:false}).addTo(mmLayer);
   L.circleMarker(yp,{radius:9,color:'#fff',weight:3,fillColor:'#0a5cff',fillOpacity:1}).bindTooltip('Você',{direction:'top',offset:[0,-8]}).addTo(mmLayer);
-  if(kind==='disp'||kind==='none'||kind==='draft'&&!pts.length)pts.push(yp)}}
+  if(kind==='disp'||kind==='none'||kind==='demo'||kind==='draft'&&!pts.length)pts.push(yp)}}
  if(kind==='disp'){const u=user();if(u)for(const f of availFor(u)){L.marker(ll(f.o),{icon:pinIcon('',1),title:f.o.label}).bindTooltip(`${tipoNome(f)} · ${brl(split(f.oferta).fre)}`).on('click',()=>A.selReq({id:f.id})).addTo(mmLayer);pts.push(ll(f.o))}}
  if(kind==='req'){const f=F(id);if(f){const c=routeOf(f);line(c);const tip=t=>[t,{permanent:true,direction:'top',offset:[0,-16],className:'rlab'}];
   L.marker(ll(f.o),{icon:pinIcon('A',1)}).bindTooltip(...tip('Coleta')).addTo(mmLayer);L.marker(ll(f.d),{icon:pinIcon('B')}).bindTooltip(...tip(`Entrega · ${String(f.km).replace('.',',')} km`)).addTo(mmLayer);pts=c;ensureRoute(f)}}
- if(refit){MM.stop();if(pts.length>1)MM.fitBounds(L.latLngBounds(pts),{padding:[60,60],maxZoom:16,animate:false});else if(pts.length===1)MM.setView(pts[0],14,{animate:false});else MM.setView(SPC,12,{animate:false})}}
+ if(refit){MM.stop();if(pts.length>1)MM.fitBounds(L.latLngBounds(pts),{padding:[60,60],maxZoom:16,animate:false});else if(pts.length===1)MM.setView(pts[0],14,{animate:false});else MM.setView(here(),MYPOS?13:12,{animate:false})}}
 function ensureRoute(f){if(f.id==='demo'){if(f.route||tried.has('demo')||GEO===false)return}else if(f.route||tried.has(f.id)||GEO===false)return;tried.add(f.id);
  getRoute(f.o,f.d).then(r=>{if(!r)return;if(f.id==='demo')DEMOF.route=r.coords;else{sync();const x=F(f.id);if(!x)return;x.route=r.coords;save()}if(mmKey===f.id||mmKey.endsWith(':'+f.id)){const k=mmKey;mmKey='';drawCtx(k)}})}
 function tickTrucks(){if(!truckM||!truckF)return;let p;if(truckF.id==='demo')p=RM?.45:(now()%18000)/18000;else{const f=F(truckF.id);if(f)truckF=f;const dp=dpos(truckF);if(dp&&ACTIVE.includes(truckF.status))return truckM.setLatLng([dp.lat,dp.lng]);p=prog(truckF)}truckM.setLatLng(alongR(routeOf(truckF),p))}
@@ -223,7 +228,7 @@ function openPicker(w){if(!LOK)return toast('O mapa precisa de internet para car
  PK={w,label:cur?.label||'',sub:cur?.sub||'',res:[],skip:!!cur};$('#pk_t').textContent=w==='o'?'Local de coleta':'Local de entrega';$('#pk_q').value='';$('#pk_res').innerHTML='';$('#pk_n').value=cur?.num||'';
  $('#picker').hidden=false;if(!PM){PM=L.map('pkmap',{zoomControl:false}).setView(SPC,15);addTiles(PM);
   PM.on('movestart',()=>$('#pk_pin').classList.add('up'));PM.on('moveend',()=>{$('#pk_pin').classList.remove('up');if(PK.skip){PK.skip=false;return}pkReverse()})}
- PM.invalidateSize();const mp=user()?.pos,c=cur?ll(cur):other?ll(other):mp?[mp.lat,mp.lng]:MM?[MM.getCenter().lat,MM.getCenter().lng]:SPC;PM.setView(c,16,{animate:false});
+ PM.invalidateSize();const mp=MYPOS||user()?.pos,c=cur?ll(cur):other?ll(other):mp?[mp.lat,mp.lng]:MM?[MM.getCenter().lat,MM.getCenter().lng]:SPC;PM.setView(c,16,{animate:false});
  if(cur)pkShow();else pkReverse();if(!cur)setTimeout(()=>$('#pk_q').focus(),50);pkHint()}
 function pkHint(){if(GEO===false&&!$('#pk_res').innerHTML)$('#pk_s').textContent=PK.sub||'A busca de endereços não está disponível nesta prévia. Digite o endereço acima e toque em usar.'}
 function pkShow(){$('#pk_l').textContent=PK.label||'Ponto selecionado no mapa';$('#pk_s').textContent=PK.sub||'';pkHint()}
@@ -518,7 +523,9 @@ function analisar(titulo,checks,onPass,okTxt){let i=0;ANA={running:true};const f
   ${i<checks.length?'<p class="sm mut">Conferindo seus dados…</p>':fails.length?`<div class="card" style="background:var(--red);color:#fff"><b>Não aprovado.</b> Corrija ${fails.length>1?'os itens marcados':'o item marcado'} e envie de novo.</div><button class="pri full" data-a="closeM">Corrigir dados</button>`
   :`<div class="card" style="background:var(--green);color:#fff"><b>Aprovado automaticamente.</b> ${okTxt}</div><button class="pri full" data-a="anaOk">Continuar</button>`}`);
  const step=()=>{draw();if(i<checks.length){i++;setTimeout(step,RM?80:420)}else{ANA=null;if(!fails.length)onPass()}};step()}
-function setMe(id){me=id;ss.set(SK+'me',id)}
+function setMe(id){me=id;ss.set(SK+'me',id);posParaConta()}
+/* ao entrar numa conta, ela recebe a localização que o aparelho já tem */
+function posParaConta(){const u=user();if(u&&u.role!=='admin'&&MYPOS&&(!u.pos||u.pos.t<MYPOS.t)){u.pos={...MYPOS};save()}}
 function sync(){db=load()||db;normAll()}
 
 /* ================= Ações ================= */
@@ -583,25 +590,25 @@ A.desistir=d=>{const f=F(d.id);if(f?.status!=='aceito')return;f.fretistaId=null;
 /* GPS do fretista: fica ligado sempre que ele está online ou em viagem */
 let GFIX=false,GW=null,GERR='',GSV=0,PERM='unknown',ASKED=false,GSHOWN=false;
 function gpsStop(){if(typeof GW==='number'&&navigator.geolocation)navigator.geolocation.clearWatch(GW);GW=null}
-const needGps=u=>!ADM&&(u?.role==='cliente'||u?.role==='fretista'&&u.status==='aprovado'&&(u.online||ativas(u).length>0));
+const needGps=u=>!ADM;
 function gpsEnsure(){const u=user(),need=needGps(u);
  if(!need){if(typeof GW==='number')gpsStop();return}if(GW!=null)return;
  if(!navigator.geolocation){GERR='indisponivel';GW='x';return}
  /* antes de o navegador perguntar, o app explica por que precisa da localização */
- if(PERM!=='granted'&&!ASKED){if(!GSHOWN){GSHOWN=true;setTimeout(gpsModal,300)}return}
+ if(PERM!=='granted'&&PERM!=='denied'&&!ASKED&&ls.get('gf_locok')!=='1'||PERM==='denied'&&!ASKED){if(!GSHOWN){GSHOWN=true;setTimeout(gpsModal,300)}return}
  GERR='';
- GW=navigator.geolocation.watchPosition(p=>{const was=GERR;GERR='';const c=p.coords;sync();const u=user();if(!u||u.role==='admin')return gpsStop();const o=u.pos;
-  if($('#gpsdlg'))closeModal();
+ GW=navigator.geolocation.watchPosition(p=>{const was=GERR;GERR='';const c=p.coords,o=MYPOS;if($('#gpsdlg'))closeModal();
   const first=!GFIX;GFIX=true;if(first)mmKey='';
-  if(first||!o||now()-GSV>4000||hav([o.lat,o.lng],[c.latitude,c.longitude])>0.01){u.pos={lat:r6(c.latitude),lng:r6(c.longitude),t:now(),acc:Math.round(c.accuracy||0)};GSV=now();save();if(first||!o||was)render();else softRender()}},
-  er=>{if(er.code===1){gpsStop();GW='x';GERR='negado';render();gpsModal()}else if(er.code===2&&GERR!=='desligado'){GERR='desligado';render()}},{enableHighAccuracy:true,maximumAge:3000})}
+  if(first||!o||now()-GSV>4000||hav([o.lat,o.lng],[c.latitude,c.longitude])>0.01){MYPOS={lat:r6(c.latitude),lng:r6(c.longitude),t:now(),acc:Math.round(c.accuracy||0)};GSV=now();ls.set('gf_pos',JSON.stringify(MYPOS));ls.set('gf_locok','1');
+   sync();const u=user();if(u&&u.role!=='admin'){u.pos={...MYPOS};save()}if(first||!o||was)render();else softRender()}},
+  er=>{if(er.code===1){ls.set('gf_locok','');gpsStop();GW='x';GERR='negado';render();gpsModal()}else if(er.code===2&&GERR!=='desligado'){GERR='desligado';render()}},{enableHighAccuracy:true,maximumAge:3000})}
 const COMO=`<details style="margin:10px 0"><summary style="cursor:pointer;font-weight:700">Como liberar a localização</summary>
  <p class="sm" style="margin:8px 0 4px"><b>Android (Chrome)</b></p><ol class="sm" style="margin:0;padding-left:20px"><li>Ligue a <b>Localização</b> do celular (puxe a barra de cima da tela).</li><li>No Chrome, toque no ícone à esquerda do endereço do site → <b>Permissões</b> → <b>Localização</b> → <b>Permitir</b>.</li></ol>
  <p class="sm" style="margin:8px 0 4px"><b>iPhone (Safari)</b></p><ol class="sm" style="margin:0;padding-left:20px"><li><b>Ajustes</b> → <b>Privacidade e Segurança</b> → <b>Serviços de Localização</b>: ligado, e em <b>Safari</b> escolha <b>Ao Usar o App</b>.</li><li><b>Ajustes</b> → <b>Safari</b> (ou Apps → Safari) → <b>Localização</b> → <b>Perguntar</b> ou <b>Permitir</b>.</li></ol>
  <p class="sm" style="margin:8px 0 0">Se você abriu o Gofrete dentro de outro aplicativo (WhatsApp, Instagram, Claude), abra o link direto no Chrome ou no Safari. Depois, volte aqui e toque em tentar de novo.</p></details>`;
 function gpsModal(){const u=user();if(!needGps(u)||(GW!=null&&!GERR)||!$('#modal').hidden)return;
- if(GERR==='negado'||PERM==='denied')return openModal(`<div id="gpsdlg"><h3>A localização está bloqueada</h3><p class="mut">${u.role==='cliente'?'O Gofrete precisa da sua localização para mostrar o mapa onde você está e conferir se a coleta fica na sua região (até 70 km). Sem ela não dá para pedir frete.':'O Gofrete precisa do GPS do celular para mostrar pedidos da sua região (até 70 km), acompanhar a viagem e liberar a finalização da entrega. Sem ele não dá para trabalhar como fretista.'}</p>${COMO}<div class="row"><button class="pri grow" data-a="gpsAsk">Já liberei, tentar de novo</button><button class="ghost" data-a="closeM">Agora não</button></div></div>`);
- openModal(`<div id="gpsdlg"><h3>Ative sua localização</h3><p>O Gofrete usa o GPS do celular para:</p><ul class="sm" style="padding-left:20px;margin:0 0 12px">${u.role==='cliente'?'<li>mostrar no mapa onde você está;</li><li>abrir a escolha da coleta perto de você;</li><li>conferir se a coleta fica na sua região (até 70 km).</li>':'<li>mostrar pedidos da sua região (até 70 km);</li><li>acompanhar o caminho da viagem para o cliente;</li><li>liberar a finalização quando você chegar na entrega.</li>'}</ul><p class="sm mut">Ao tocar no botão, o celular vai perguntar se você permite. Toque em <b>Permitir</b>.</p><div class="row"><button class="pri grow" data-a="gpsAsk">Ativar localização</button><button class="ghost" data-a="closeM">Agora não</button></div></div>`)}
+ if(GERR==='negado'||PERM==='denied')return openModal(`<div id="gpsdlg"><h3>A localização está bloqueada</h3><p class="mut">${!u?'O Gofrete usa sua localização para abrir o mapa onde você está e mostrar fretes e fretistas da sua região (até 70 km).':u.role==='cliente'?'O Gofrete precisa da sua localização para mostrar o mapa onde você está e conferir se a coleta fica na sua região (até 70 km). Sem ela não dá para pedir frete.':'O Gofrete precisa do GPS do celular para mostrar pedidos da sua região (até 70 km), acompanhar a viagem e liberar a finalização da entrega. Sem ele não dá para trabalhar como fretista.'}</p>${COMO}<div class="row"><button class="pri grow" data-a="gpsAsk">Já liberei, tentar de novo</button><button class="ghost" data-a="closeM">Agora não</button></div></div>`);
+ openModal(`<div id="gpsdlg"><h3>Ative sua localização</h3><p>O Gofrete usa a localização do seu celular para:</p><ul class="sm" style="padding-left:20px;margin:0 0 12px">${!u?'<li>abrir o mapa onde você está;</li><li>mostrar fretes e fretistas da sua região (até 70 km);</li><li>marcar a coleta e acompanhar a viagem.</li>':u.role==='cliente'?'<li>mostrar no mapa onde você está;</li><li>abrir a escolha da coleta perto de você;</li><li>conferir se a coleta fica na sua região (até 70 km).</li>':'<li>mostrar pedidos da sua região (até 70 km);</li><li>acompanhar o caminho da viagem para o cliente;</li><li>liberar a finalização quando você chegar na entrega.</li>'}</ul><p class="sm mut">Ao tocar no botão, o celular vai perguntar se você permite. Toque em <b>Permitir</b>.</p><div class="row"><button class="pri grow" data-a="gpsAsk">Ativar localização</button><button class="ghost" data-a="closeM">Agora não</button></div></div>`)}
 A.gpsAsk=()=>{ASKED=true;closeModal();gpsStop();GERR='';gpsEnsure();render()};
 A.gpsRetry=A.gpsAsk;
 A.gpsHelp=()=>openModal(`<div id="gpsdlg"><h3>Como ativar a localização</h3>${COMO.replace('<details','<details open')}<div class="row"><button class="pri grow" data-a="gpsAsk">Tentar de novo</button><button class="ghost" data-a="closeM">Fechar</button></div></div>`);
@@ -742,7 +749,7 @@ function ensureAccounts(){let ch=normAll();for(const a of EXTRA){const x=db.user
   else if(a.veiculos&&!x.vx){for(const v of a.veiculos)if(!x.veiculos.some(y=>y.placa===v.placa))x.veiculos.push(JSON.parse(JSON.stringify(v)));x.vx=1;ch=true}}return ch}
 db=load();if(!db){seed();save()}if(ensureAccounts())save();
 function start(h){h=h||{};me=h.me??ss.get(SK+'me');if(!U(me))me=null;S.view=h.view||ss.get(SK+'view')||'home';S.sel=h.sel??ss.get(SK+'sel');S.draft=h.draft&&'o' in h.draft?h.draft:null;
- if(!U(me)||(U(me).role==='admin')!==ADM)me=null;if(me&&['home','login','cadCli','cadFre','alogin'].includes(S.view))S.view=HOME[user().role];watchPerm();probeGeo();render();setInterval(tick,2500);setInterval(tickTrucks,500);}
+ if(!U(me)||(U(me).role==='admin')!==ADM)me=null;if(me&&['home','login','cadCli','cadFre','alogin'].includes(S.view))S.view=HOME[user().role];posParaConta();watchPerm();probeGeo();render();setInterval(tick,2500);setInterval(tickTrucks,500);}
 window.claude?.hot?.snapshot?.(()=>({view:S.view,sel:S.sel,draft:S.draft,me}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
