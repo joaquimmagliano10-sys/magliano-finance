@@ -45,6 +45,8 @@ Fretistas e clientes "robôs" simulam o restante do mercado.
   outro depois de coletar e passar da metade do caminho até a entrega (o novo entra como "próxima viagem", uma por vez)
 - GPS do celular sempre ligado para o fretista online ou em viagem (sem simulação). "Finalizar entrega" só libera a até 300 m
   do destino. Durante a viagem o fretista só vê as abas "Pedidos" e "Viagem atual"
+- Ao entrar, o fretista vê um aviso pedindo para ativar a localização (com instruções para Android e iPhone se estiver
+  bloqueada). O cliente recebe um convite opcional para o mapa já abrir onde ele está
 - Pedidos de teste: aparecem sozinhos perto da localização do fretista (sempre que há menos de 3 compatíveis) e pelo botão
   "Gerar pedidos de teste"; somem depois de 40 minutos sem ninguém aceitar
 - Chat, avaliação, carteira do fretista com saque Pix (simulado)
