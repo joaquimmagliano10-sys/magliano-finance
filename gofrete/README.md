@@ -34,8 +34,8 @@ Fretistas e clientes "robôs" simulam o restante do mercado.
   (ajudantes, andares de escada, montagem, embalagem)
 - Preço sugerido automático (base + km + ajudantes + extras); o cliente faz a oferta
 - Fretista só vê pedidos que cabem no veículo dele (peso, volume, ajudantes, mudança)
-- Aprovação automática do fretista (sem o administrador): o app confere CPF (dígitos e duplicidade), idade mínima de 21 anos,
-  CNH (dígitos, validade, duplicidade e categoria para o veículo), placa (formato e duplicidade), idade do veículo (até 25 anos)
+- Aprovação automática do fretista (sem o administrador): o app confere CPF (dígitos e duplicidade), idade mínima de 18 anos,
+  CNH (dígitos, validade, duplicidade e categoria para o veículo), placa (formato e duplicidade), ano do veículo (sem limite de idade)
   e se selfie, CNH, CRLV e foto do veículo foram enviados. Comparação de rosto e antecedentes são simulados no protótipo:
   na versão real usar serviços como Serpro Datavalid, Unico, idwall ou BigDataCorp. Veículo novo passa pela mesma conferência
 - Fretista pode ter vários veículos: adiciona, edita, apaga e escolhe qual está usando (a CNH precisa permitir o tipo)

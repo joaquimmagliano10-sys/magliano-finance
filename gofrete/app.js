@@ -303,7 +303,7 @@ V.cadFre=()=>{const t='van',v=VT[t];return `<div class="narrow"><h1 class="h2">C
  <fieldset><legend>Veículo</legend><input type="hidden" id="c_tipo" value="${t}">
  <div class="opts" id="c_opts">${Object.entries(VT).map(([k,x])=>`<button type="button" class="opt ${k===t?'on':''}" data-a="cfVeh" data-k="${k}"><span class="vi">${vehIcon(k)}</span><b>${x.n}</b><span class="sm mut">${x.ex}</span></button>`).join('')}</div>
  <div class="g2"><div><label for="c_modelo">Marca e modelo</label><input id="c_modelo" required placeholder="Ex.: Fiat Ducato"></div><div><label for="c_placa">Placa</label><input id="c_placa" required placeholder="ABC1D23" style="text-transform:uppercase"></div></div>
- <div class="g2"><div><label for="c_ano">Ano</label><input id="c_ano" type="number" required min="1990" max="2027" value="2020"></div><div><label for="c_kg">Carga máxima (kg)</label><input id="c_kg" type="number" required min="1" value="${v.kg}"></div></div>
+ <div class="g2"><div><label for="c_ano">Ano</label><input id="c_ano" type="number" required min="1900" max="${ANO+1}" value="2020"></div><div><label for="c_kg">Carga máxima (kg)</label><input id="c_kg" type="number" required min="1" value="${v.kg}"></div></div>
  <label>Medidas do espaço de carga (metros)</label><div class="row" style="flex-wrap:nowrap"><input id="c_c" type="number" step="0.1" min="0.1" value="${v.dim[0]}" aria-label="Comprimento"><span>×</span><input id="c_l" type="number" step="0.1" min="0.1" value="${v.dim[1]}" aria-label="Largura"><span>×</span><input id="c_a" type="number" step="0.1" min="0.1" value="${v.dim[2]}" aria-label="Altura"></div>
  <p class="sm mut" id="c_m3">Comprimento × largura × altura = ${fmtM3(v.dim[0]*v.dim[1]*v.dim[2])} de espaço</p></fieldset>
  <fieldset><legend>Serviços</legend><label class="chk"><input type="checkbox" id="c_mud" checked> Faço mudanças</label>
@@ -424,7 +424,7 @@ V.ganhos=u=>{const l=db.fretes.filter(f=>f.fretistaId===u.id&&f.status==='entreg
 function vehForm(v,pre){const t=v?.tipo||S.nvTipo||'van',d=v||{...VT[t],modelo:'',placa:'',ano:2020,dim:VT[t].dim};
  return `${v?'':`<input type="hidden" id="${pre}_tipo" value="${t}"><div class="opts">${Object.entries(VT).map(([k,x])=>`<button type="button" class="opt ${k===t?'on':''}" data-a="nvTipo" data-k="${k}"><span class="vi">${vehIcon(k)}</span><b>${x.n}</b><span class="sm mut">${x.ex}</span></button>`).join('')}</div>`}
  <div class="g2"><div><label for="${pre}_modelo">Marca e modelo</label><input id="${pre}_modelo" value="${esc(d.modelo)}" required placeholder="Ex.: Fiat Ducato"></div><div><label for="${pre}_placa">Placa</label><input id="${pre}_placa" value="${esc(d.placa)}" required placeholder="ABC1D23" style="text-transform:uppercase"></div></div>
- <div class="g2"><div><label for="${pre}_ano">Ano</label><input id="${pre}_ano" type="number" min="1990" max="2027" value="${esc(d.ano)}" required></div><div><label for="${pre}_kg">Carga máxima (kg)</label><input id="${pre}_kg" type="number" min="1" value="${d.kg}" required></div></div>
+ <div class="g2"><div><label for="${pre}_ano">Ano</label><input id="${pre}_ano" type="number" min="1900" max="${ANO+1}" value="${esc(d.ano)}" required></div><div><label for="${pre}_kg">Carga máxima (kg)</label><input id="${pre}_kg" type="number" min="1" value="${d.kg}" required></div></div>
  <label>Medidas do espaço de carga (metros)</label><div class="row" style="flex-wrap:nowrap"><input id="${pre}_c" type="number" step="0.1" min="0.1" value="${d.dim[0]}" aria-label="Comprimento"><span>×</span><input id="${pre}_l" type="number" step="0.1" min="0.1" value="${d.dim[1]}" aria-label="Largura"><span>×</span><input id="${pre}_a" type="number" step="0.1" min="0.1" value="${d.dim[2]}" aria-label="Altura"></div>
  ${v?'<p class="sm mut">Para trocar o tipo do veículo, apague este e adicione outro.</p>':`<label for="${pre}_doc">Documento do veículo (CRLV)</label><input id="${pre}_doc" type="file" accept="image/*,.pdf">`}`}
 V.veiculo=u=>{const act=veh(u),busy=emViagem(u);
@@ -586,12 +586,12 @@ FM.cadFre=()=>{const e=val('c_email'),tipo=$('#c_tipo').value,cat=$('#c_cat').va
   fl={c_self:'selfie',c_doc1:'foto da CNH',c_doc2:'documento do veículo (CRLV)',c_doc3:'foto do veículo'},falta=Object.keys(fl).filter(i=>!$('#'+i).files?.length).map(i=>fl[i]);
  const checks=[
   {t:'CPF válido e sem outro cadastro',ok:cpfOk(cpf)&&!db.users.some(x=>(x.cpf||'').replace(/\D/g,'')===cpfD),why:cpfOk(cpf)?'Já existe uma conta com este CPF.':'O número do CPF não é válido.'},
-  {t:'Idade mínima de 21 anos',ok:id>=21,why:id<0?'Informe a data de nascimento.':'É preciso ter 21 anos ou mais.'},
+  {t:'Idade mínima de 18 anos',ok:id>=18,why:id<0?'Informe a data de nascimento.':'É preciso ter 18 anos ou mais.'},
   {t:'CNH válida e sem outro cadastro',ok:cnhOk(cnh)&&!db.users.some(x=>(x.cnh||'')===cnh),why:cnhOk(cnh)?'Esta CNH já está em outra conta.':'O número da CNH não é válido.'},
   {t:'CNH dentro da validade',ok:!!vd&&new Date(vd+'T23:59')>=new Date(),why:vd?'A CNH está vencida.':'Informe a validade da CNH.'},
   {t:'Categoria da CNH permite o veículo',ok:catOk(cat,tipo),why:`Para ${VT[tipo].n.toLowerCase()} é preciso categoria ${VT[tipo].cnh} ou superior.`},
   {t:'Placa válida e não usada por outro motorista',ok:PLACA.test(pl)&&!placaUsada(pl),why:PLACA.test(pl)?'Esta placa já está cadastrada por outro motorista.':'Use o formato ABC1D23 ou ABC1234.'},
-  {t:'Veículo com até 25 anos de uso',ok:ano>=ANO-25&&ano<=ANO+1,why:`O ano precisa ser de ${ANO-25} em diante.`},
+  {t:'Ano do veículo informado',ok:ano>=1900&&ano<=ANO+1,why:'Informe o ano de fabricação do veículo.'},
   {t:'Selfie, CNH e documentos enviados',ok:!falta.length,why:'Falta enviar: '+falta.join(', ')+'.'},
   {t:'Rosto da selfie confere com a CNH (simulado no protótipo)',ok:true},
   {t:'Consulta de antecedentes criminais (simulada no protótipo)',ok:true}];
@@ -603,7 +603,7 @@ FM.cadFre=()=>{const e=val('c_email'),tipo=$('#c_tipo').value,cat=$('#c_cat').va
 FM.perfil=()=>{const u=user();u.nome=val('p_nome')||u.nome;u.tel=val('p_tel');save();toast('Perfil atualizado.');render()};
 function readVeh(pre,tipo){const pl=val(pre+'_placa').toUpperCase().replace('-',''),kg=+val(pre+'_kg'),dim=[+val(pre+'_c'),+val(pre+'_l'),+val(pre+'_a')],ano=+val(pre+'_ano');
  if(!val(pre+'_modelo'))return toast('Informe marca e modelo.');if(!/^[A-Z]{3}\d[A-Z0-9]\d{2}$/.test(pl))return toast('Placa inválida. Use o formato ABC1D23 ou ABC1234.');
- if(ano<1990||ano>2027)return toast('Ano do veículo inválido.');if(!(kg>0))return toast('Informe a carga máxima.');if(kg>VT[tipo].kg*1.5)return toast(`Capacidade alta demais para ${VT[tipo].n.toLowerCase()}.`);
+ if(ano<1900||ano>ANO+1)return toast('Ano do veículo inválido.');if(!(kg>0))return toast('Informe a carga máxima.');if(kg>VT[tipo].kg*1.5)return toast(`Capacidade alta demais para ${VT[tipo].n.toLowerCase()}.`);
  if(dim.some(x=>!(x>0)))return toast('Informe as medidas do espaço de carga.');return{modelo:val(pre+'_modelo'),placa:pl,ano,kg,dim,m3:r2(dim[0]*dim[1]*dim[2])}}
 FM.veic=fm=>{const u=user(),v=u.veiculos.find(x=>x.id===fm.dataset.id);if(!v)return;const r=readVeh('v',v.tipo);if(!r)return;
  if(u.veiculos.some(x=>x!==v&&x.placa===r.placa))return toast('Você já tem um veículo com essa placa.');if(placaUsada(r.placa,u.id))return toast('Esta placa já está cadastrada por outro motorista.');Object.assign(v,r);S.vEdit=null;save();toast('Veículo atualizado.');render()};
@@ -611,7 +611,7 @@ FM.vnovo=()=>{const u=user(),tipo=$('#n_tipo').value,pl=val('n_placa').toUpperCa
  if(!val('n_modelo'))return toast('Informe marca e modelo.');if(!(kg>0))return toast('Informe a carga máxima.');if(kg>VT[tipo].kg*1.5)return toast(`Capacidade alta demais para ${VT[tipo].n.toLowerCase()}.`);if(dim.some(x=>!(x>0)))return toast('Informe as medidas do espaço de carga.');
  const checks=[
   {t:'Placa válida e não cadastrada',ok:PLACA.test(pl)&&!placaUsada(pl),why:!PLACA.test(pl)?'Use o formato ABC1D23 ou ABC1234.':u.veiculos.some(v=>v.placa===pl)?'Você já tem um veículo com essa placa.':'Esta placa já está cadastrada por outro motorista.'},
-  {t:'Veículo com até 25 anos de uso',ok:ano>=ANO-25&&ano<=ANO+1,why:`O ano precisa ser de ${ANO-25} em diante.`},
+  {t:'Ano do veículo informado',ok:ano>=1900&&ano<=ANO+1,why:'Informe o ano de fabricação do veículo.'},
   {t:'Sua CNH permite este veículo',ok:catOk(u.cat||'',tipo),why:`Para ${VT[tipo].n.toLowerCase()} é preciso categoria ${VT[tipo].cnh} ou superior. A sua é ${u.cat}.`},
   {t:'Documento do veículo (CRLV) enviado',ok:!!$('#n_doc')?.files?.length,why:'Envie a foto do CRLV.'},
   {t:'Situação do veículo no Detran (simulada no protótipo)',ok:true}];
