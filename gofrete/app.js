@@ -27,7 +27,7 @@ const NEXT={aceito:['coleta','Saí para a coleta'],coleta:['carregando','Cheguei
 const TRANSIT=60000; /* só para os fretistas de demonstração (robôs): tempo da coleta até a entrega */
 const ROLE={cliente:'Cliente',fretista:'Fretista',admin:'Administrador'};
 const HOME={cliente:'novo',fretista:'disp',admin:'painel'};
-const NAV={cliente:[['novo','Pedir frete'],['pedidos','Meus fretes'],['perfil','Perfil']],fretista:[['disp','Pedidos'],['atual','Viagem atual'],['viagens','Minhas viagens'],['ganhos','Ganhos'],['veiculo','Veículos']],admin:[['painel','Painel'],['afretes','Fretes'],['afretistas','Fretistas'],['config','Comissão']]};
+const NAV={cliente:[['novo','Pedir frete'],['pedidos','Meus fretes'],['perfil','Perfil']],fretista:[['disp','Pedidos'],['atual','Viagem atual'],['viagens','Minhas viagens'],['ganhos','Ganhos'],['veiculo','Veículos']],admin:[['painel','Painel'],['suporte','Suporte'],['afretes','Fretes'],['afretistas','Fretistas'],['config','Preços e comissão']]};
 const SUB={pedido:'pedidos',viagem:'viagens'};
 
 /* ================= Utilidades ================= */
@@ -67,8 +67,18 @@ const user=()=>me?U(me):null;
 
 /* preço, comissão e elegibilidade */
 const vehOf=d=>d.servico==='mudanca'?MUD[d.mud].veic:d.veic;
-function price(d){const v=VT[vehOf(d)],km=+d.km||0,aj=+d.ajud||0;let p=v.base+km*v.km;
- if(d.servico==='mudanca')p+=100+aj*120+((+d.andO||0)+(+d.andD||0))*30+(d.mont?180:0)+(d.emb?150:0);else p+=aj*70;return r5(p)}
+function precoBase(d){const v=VT[vehOf(d)],km=+d.km||0,aj=+d.ajud||0;let p=v.base+km*v.km;
+ if(d.servico==='mudanca')p+=100+aj*120+((+d.andO||0)+(+d.andD||0))*30+(d.mont?180:0)+(d.emb?150:0);else p+=aj*70;return p}
+/* tarifa dinâmica: horário de pico, noite, chuva e regiões, definidos pelo administrador */
+const DYN0={pico:{on:true,m:1.2},noite:{on:true,m:1.15},chuva:{on:false,m:1.25},regioes:[]};
+const dynCfg=()=>({...DYN0,...(db?.config?.dyn||{})});
+function dinamica(d){const c=dynCfg(),w=d.quando==='agendar'&&d.data?new Date(d.data):new Date(),h=w.getHours(),dia=w.getDay(),mot=[];let m=1;
+ if(c.pico.on&&dia>=1&&dia<=5&&(h>=7&&h<9||h>=17&&h<19)){m*=c.pico.m;mot.push('horário de pico')}
+ if(c.noite.on&&(h>=22||h<6)){m*=c.noite.m;mot.push('noite')}
+ if(c.chuva.on){m*=c.chuva.m;mot.push('chuva')}
+ const txt=((d.o?.label||'')+' '+(d.o?.sub||'')).toLowerCase();for(const r of c.regioes||[])if(r.t&&txt.includes(r.t.toLowerCase())){m*=r.m;mot.push(r.t);break}
+ return{m:Math.min(2.5,r2(m)),mot}}
+function price(d){return r5(precoBase(d)*(db?.config?dinamica(d).m:1))}
 function split(V,pct,modelo,min){const c=db.config;pct=pct??c.comissao;modelo=modelo??c.modelo;min=min??c.min;const k=r2(Math.max(V*pct/100,min||0));
  return modelo==='acrescimo'?{cli:r2(V+k),fre:r2(V),pla:k}:{cli:r2(V),fre:r2(V-k),pla:k}}
 const splitF=f=>split(f.valor??f.oferta,f.pct,f.modelo);
@@ -86,7 +96,9 @@ function elig(u,f){if(u.role!=='fretista'||u.status!=='aprovado')return false;co
  if(f.servico==='mudanca'&&!u.mudanca)return false;if((+f.ajud||0)>(+u.ajud||0))return false;return true}
 const stT=f=>f.log[f.log.length-1].t;
 function setSt(f,s){f.status=s;f.log.push({s,t:now()})}
-function assign(f,fid,V){f.fretistaId=fid;f.valor=V;f.pct=db.config.comissao;f.modelo=db.config.modelo;setSt(f,'aceito')}
+const PRO0={preco:49.9,pct:10};const proCfg=()=>({...PRO0,...(db.config.pro||{})});
+const ehPro=u=>!!u?.pro&&u.pro.ate>now();
+function assign(f,fid,V){f.fretistaId=fid;f.valor=V;f.pct=ehPro(U(fid))?proCfg().pct:db.config.comissao;f.modelo=db.config.modelo;setSt(f,'aceito')}
 function concluir(f){setSt(f,'entregue');const d=U(f.fretistaId);if(d)d.saldo=r2((d.saldo||0)+splitF(f).fre);f.pago=now();
  /* indicação: quem indicou ganha R$ 10 quando o indicado conclui o primeiro frete */
  const c=U(f.clienteId);if(c?.indicadoPor&&!c.bonusPago){const r=U(c.indicadoPor);if(r){r.credito=r2((r.credito||0)+BONUS);c.bonusPago=true}}}
@@ -240,7 +252,8 @@ const RAIO=70;
 const distKm=(u,p)=>u?.pos&&p?hav([u.pos.lat,u.pos.lng],ll(p)):Infinity;
 const naRegiao=(u,f)=>distKm(u,f.o)<=RAIO;
 const kmTxt=k=>String(Math.round(k)).replace('.',',')+' km';
-const availFor=u=>db.fretes.filter(f=>f.status==='aberto'&&f.clienteId!==u.id&&elig(u,f)&&naRegiao(u,f));
+const PRIOR=30000;
+const availFor=u=>db.fretes.filter(f=>f.status==='aberto'&&f.clienteId!==u.id&&elig(u,f)&&naRegiao(u,f)&&(f.teste||ehPro(u)||now()-f.criado>=PRIOR));
 /* filtros escolhidos pelo motorista: distância até a coleta, valor mínimo que ele recebe e tipo de serviço */
 const FLT0={dist:RAIO,min:0,tipo:'todos'};
 const flt=u=>({...FLT0,...(u.filtros||{})});
@@ -364,7 +377,7 @@ function newDraft(){return{servico:'frete',veic:'utilitario',mud:'kit',o:null,d:
 function warnHTML(d){const veh=vehOf(d),kg=+d.kg||0;if(kg<=VT[veh].kg)return '';const alt=Object.keys(VT).find(k=>VT[k].kg>=kg);
  return `<div class="card hl sm">O peso passa da capacidade do ${VT[veh].n.toLowerCase()} (até ${fmtKg(VT[veh].kg)}).${alt&&d.servico==='frete'?` <button type="button" class="dark" data-a="dset" data-k="veic" data-val="${alt}">Trocar para ${VT[alt].n}</button>`:''}</div>`}
 function rinfo(d){if(!d.o||!d.d)return 'Toque em coleta e entrega para escolher no mapa.';if(d.routing)return 'Calculando a rota pelas ruas…';return `${String(kmOf(d)).replace('.',',')} km ${d.rkm?'pela rota':'(estimativa em linha reta)'}`}
-function pboxHTML(d){const km=kmOf(d),sug=price({...d,km});return `<div class="sm">${km?`Preço sugerido para ${String(km).replace('.',',')} km${d.servico==='mudanca'?' com ajudantes e extras':''}`:'Preço sugerido (escolha os locais para calcular)'}</div><div class="big">${brl(sug)}</div>`}
+function pboxHTML(d){const km=kmOf(d),sug=price({...d,km}),dn=dinamica(d);return (dn.m>1?`<div class="sm" style="color:var(--amber);font-weight:700">Tarifa dinâmica ${String(dn.m).replace('.',',')}× (${dn.mot.join(', ')})</div>`:'')+`<div class="sm">${km?`Preço sugerido para ${String(km).replace('.',',')} km${d.servico==='mudanca'?' com ajudantes e extras':''}`:'Preço sugerido (escolha os locais para calcular)'}</div><div class="big">${brl(sug)}</div>`}
 function pnoteHTML(d){const sug=price({...d,km:kmOf(d)}),of=+d.oferta||sug,s=split(of),cr=Math.min(user()?.credito||0,r2(s.cli*.5));return (cr>0?`Seu crédito de indicação desconta ${brl(cr)}. `:'')+(db.config.modelo==='acrescimo'?`Você paga ${brl(s.cli-cr)} (oferta + taxa de serviço de ${brl(s.pla)}).`:`Você paga ${brl(s.cli-cr)}. Taxa da plataforma já inclusa.`)}
 const locBtn=(w,p)=>`<button class="loc" data-a="pick" data-w="${w}"><span class="${w==='o'?'pa':'pb'}"></span><span class="grow"><span class="sm mut">${w==='o'?'Coleta':'Entrega'}</span><b>${p?esc(addr(p)):w==='o'?'De onde sai a carga?':'Para onde vai?'}</b>${p?.sub?`<span class="sm mut">${esc(p.sub)}</span>`:''}</span><span class="mut" aria-hidden="true">›</span></button>`;
 V.novo=u=>{let d=S.draft;if(!d||!('o' in d))d=S.draft=newDraft();const veh=vehOf(d),v=VT[veh],sug=price({...d,km:kmOf(d)});
@@ -398,19 +411,19 @@ V.pedidos=u=>{const l=db.fretes.filter(f=>f.clienteId===u.id);
  return shell(`<h1 class="h2">Meus fretes</h1>${l.map(f=>frRow(f,'pedido')).join('')||`<div class="card">Você ainda não pediu nenhum frete.</div>`}<button class="pri full" data-a="go" data-v="novo">Pedir novo frete</button>`,mapSlot(l[0]?'frete:'+l[0].id:'none'))};
 
 V.pedido=u=>{const f=F(S.sel);if(!f||f.clienteId!==u.id)return shell('<p>Pedido não encontrado.</p>',mapSlot('none'));let b=head(f);
- if(f.status==='aberto'){const ps=f.propostas.filter(p=>p.st==='pendente').sort((a,b)=>a.valor-b.valor);
+ if(f.status==='aberto'){const ps=f.propostas.filter(p=>p.st==='pendente').sort((a,b)=>(ehPro(U(b.fid))-ehPro(U(a.fid)))||a.valor-b.valor);
   b+=`<div class="card"><div class="row"><span class="dot"></span><b>Procurando fretistas</b></div><p class="sm mut" style="margin:6px 0 0">Sua oferta: ${brl(f.oferta)}. As propostas aparecem aqui em tempo real, da mais barata para a mais cara.</p>
   <div class="row" style="margin-top:8px"><button class="ghost sm" data-a="subir" data-id="${esc(f.id)}">Aumentar oferta em 10%</button></div></div>
-  ${ps.map(p=>{const d=U(p.fid);return `<div class="card prop"><div class="av">${ini(d.nome)}</div><div class="grow"><b>${esc(d.nome)}</b> <span class="sm">★ ${d.rating.toFixed(1)} (${d.nr})</span><div class="sm mut">${vehLine(d)}</div>${p.msg?`<div class="sm">“${esc(p.msg)}”</div>`:''}</div>
+  ${ps.map(p=>{const d=U(p.fid);return `<div class="card prop"><div class="av">${ini(d.nome)}</div><div class="grow"><b>${esc(d.nome)}</b>${ehPro(d)?' <span class="pill pro">Pro</span>':''} <span class="sm">★ ${d.rating.toFixed(1)} (${d.nr})</span><div class="sm mut">${vehLine(d)}</div>${p.msg?`<div class="sm">“${esc(p.msg)}”</div>`:''}</div>
   <div class="rt"><div class="price">${brl(split(p.valor).cli)}</div><button class="pri" data-a="aceitarProp" data-id="${esc(f.id)}" data-p="${p.id}">Aceitar</button></div></div>`}).join('')}
   <button class="ghost danger full" data-a="cancelar" data-id="${esc(f.id)}">Cancelar pedido</button>`}
- else if(f.status==='cancelado')b+=`<div class="card">Pedido cancelado. ${f.taxaCanc?`Foi cobrada a taxa de cancelamento de ${brl(f.taxaCanc.v)}, porque o fretista já estava a caminho.`:'Nenhum valor foi cobrado.'}</div>`+(f.fretistaId?payCard(f,'cli'):'');
+ else if(f.status==='cancelado')b+=ticketsCard(f,u)+`<div class="card">Pedido cancelado. ${f.taxaCanc?`Foi cobrada a taxa de cancelamento de ${brl(f.taxaCanc.v)}, porque o fretista já estava a caminho.`:'Nenhum valor foi cobrado.'}</div>`+(f.fretistaId?payCard(f,'cli'):'');
  else{const d=U(f.fretistaId);b+=personCard(d,`${vehLine(d)}<br>Telefone: ${esc(d.tel)}`);if(etaTxt(f))b+=`<div class="card hl"><b>${etaTxt(f)}</b></div>`;
   if(ACTIVE.includes(f.status))b+=`<button class="ghost full" data-a="compartilhar" data-id="${esc(f.id)}">Compartilhar acompanhamento</button>`;
   if(f.status!=='entregue')b+=`<div class="card pinbox"><div class="sm">PIN de entrega</div><div class="pin">${esc(f.pin)}</div><div class="sm mut">Passe ao fretista só quando a carga chegar inteira. É o PIN que libera o pagamento.</div></div>`;
   b+=payCard(f,'cli');
   if(f.status==='entregue')b+=f.nota?`<div class="card">Você avaliou com <span style="color:var(--amber)">${'★'.repeat(f.nota)}</span></div>`:`<div class="card"><b>Como foi o frete?</b><div class="stars row">${[1,2,3,4,5].map(n=>`<button data-a="rate" data-id="${esc(f.id)}" data-n="${n}" aria-label="${n} estrela(s)">★</button>`).join('')}</div></div>`;
-  b+=chat(f,u);if(f.status==='aceito')b+=`<button class="ghost danger full" data-a="cancelar" data-id="${esc(f.id)}">Cancelar sem custo</button>`;if(taxaCancel(f))b+=`<button class="ghost danger full" data-a="cancelar" data-id="${esc(f.id)}">Cancelar (taxa de ${brl(taxaCancel(f).v)})</button>`}
+  b+=chat(f,u);if(f.status!=='aberto')b+=ticketsCard(f,u);if(f.status==='aceito')b+=`<button class="ghost danger full" data-a="cancelar" data-id="${esc(f.id)}">Cancelar sem custo</button>`;if(taxaCancel(f))b+=`<button class="ghost danger full" data-a="cancelar" data-id="${esc(f.id)}">Cancelar (taxa de ${brl(taxaCancel(f).v)})</button>`}
  return shell(b+details(f),mapSlot('frete:'+f.id))};
 
 V.perfil=u=>{const l=db.fretes.filter(f=>f.clienteId===u.id&&f.status==='entregue');
@@ -460,7 +473,7 @@ V.viagens=u=>{const l=db.fretes.filter(f=>f.fretistaId===u.id&&!ACTIVE.includes(
 V.viagem=u=>{const f=F(S.sel);if(!f||f.fretistaId!==u.id)return shell('<p>Viagem não encontrada.</p>',mapSlot('none'));const c=U(f.clienteId);
  let b=head(f)+personCard(c,`Cliente · telefone ${esc(c.tel||'pelo chat')}`);
  if(f.status==='entregue')b+=`<div class="card"><b>Entrega concluída.</b> ${f.nota?`O cliente te avaliou com <span style="color:var(--amber)">${'★'.repeat(f.nota)}</span>`:'Aguardando a avaliação do cliente.'}<div style="margin-top:8px">${f.notaCli?`Você avaliou o cliente com <span style="color:var(--amber)">${'★'.repeat(f.notaCli)}</span>`:`<b>Avalie o cliente:</b><div class="stars row">${[1,2,3,4,5].map(n=>`<button data-a="rateCli" data-id="${esc(f.id)}" data-n="${n}" aria-label="${n} estrela(s)">★</button>`).join('')}</div>`}</div></div>`;
- return shell(b+payCard(f,'fre')+details(f),mapSlot('frete:'+f.id))};
+ return shell(b+payCard(f,'fre')+ticketsCard(f,u)+details(f),mapSlot('frete:'+f.id))};
 function gpsCard(u){if(GERR==='negado'||GERR==='indisponivel')return `<div class="card" style="background:var(--red);color:#fff"><b>${GERR==='negado'?'A localização está bloqueada para este site.':'Este aparelho não informa a localização.'}</b><p class="sm" style="margin:6px 0 10px">${u.role==='cliente'?'Sem a localização não dá para pedir frete: a coleta precisa ficar a até 70 km de você.':'Sem o GPS não dá para ver pedidos da sua região, acompanhar o caminho nem finalizar a entrega.'}</p><div class="row"><button class="light" data-a="gpsHelp">Como ativar</button><button class="light" data-a="gpsAsk">Tentar de novo</button></div></div>`;
  if(GERR==='desligado')return `<div class="card hl"><b>O GPS do celular está desligado.</b><p class="sm" style="margin:6px 0 10px">Ligue a localização do aparelho (puxe a barra de cima da tela) e espere alguns segundos.</p><button class="dark" data-a="gpsHelp">Como ativar</button></div>`;
  if(GW==null)return `<div class="card hl"><b>${u.role==='cliente'?'Ative a localização para pedir frete.':'Ative a localização para trabalhar.'}</b><p class="sm" style="margin:6px 0 10px">${u.role==='cliente'?'Você só pode pedir frete com coleta a até 70 km de onde está.':'O GPS mostra pedidos da sua região (até 70 km), acompanha a viagem e libera a finalização da entrega.'}</p><button class="dark" data-a="gpsAsk">Ativar localização</button></div>`;
@@ -495,6 +508,8 @@ V.ganhos=u=>{const l=db.fretes.filter(f=>f.fretistaId===u.id&&f.status==='entreg
   <div class="sm ${hoje>=meta?'g':'mut'}" style="font-weight:600">${hoje>=meta?'Meta batida! Parabéns.':`Faltam ${brl(meta-hoje)} para a meta.`}</div>
   <form data-f="meta" class="row" style="margin-top:8px"><label for="meta_v" class="sm" style="margin:0">Meta diária (R$)</label><input id="meta_v" type="number" min="10" step="10" value="${meta}" style="width:120px"><button class="ghost">Salvar meta</button></form></div>
   <div class="card"><div class="row sb"><b>Ganhos dos últimos 7 dias</b><span>${brl(sem)}</span></div>${barras(rows,brl,'Ganhos dos últimos 7 dias')}</div>`})()}
+ ${(()=>{const pc=proCfg();return ehPro(u)?`<div class="card hl"><b>Você é Gofrete Pro</b> até ${new Date(u.pro.ate).toLocaleDateString('pt-BR')}. Comissão de ${pc.pct}% e pedidos novos ${PRIOR/1000} segundos antes dos outros.</div>`
+  :`<div class="card"><div class="row sb"><b>Gofrete Pro</b><span class="pill pro">${brl(pc.preco)}/mês</span></div><ul class="sm" style="padding-left:20px;margin:8px 0"><li>Comissão de <b>${pc.pct}%</b> em vez de ${db.config.comissao}%</li><li>Vê os pedidos novos <b>${PRIOR/1000} segundos antes</b></li><li>Selo Pro e destaque nas propostas para o cliente</li></ul><button class="pri full" data-a="assinarPro">Assinar o Gofrete Pro</button></div>`})()}
  <div class="kpis"><div class="card"><div class="sm mut">Total recebido</div><div class="kv">${brl(tot)}</div></div><div class="card"><div class="sm mut">Fretes concluídos</div><div class="kv">${l.length}</div></div><div class="card"><div class="sm mut">Sua nota</div><div class="kv">★ ${u.rating.toFixed(2)}</div></div></div>
  <div class="card sm">Comissões pagas à plataforma: ${brl(com)}</div>
  <table class="stack"><thead><tr><th>Data</th><th>Frete</th><th>Valor</th><th>Você recebeu</th></tr></thead><tbody>${l.map(f=>`<tr><td>${dt(f.pago||stT(f))}</td><td>${esc(addr(f.o))} → ${esc(addr(f.d))}</td><td>${brl(f.valor)}</td><td><b class="g">${brl(splitF(f).fre)}</b></td></tr>`).join('')}</tbody></table>
@@ -520,26 +535,50 @@ V.veiculo=u=>{const act=veh(u),busy=emViagem(u);
 
 /* admin */
 const admWrap=h=>`<div class="wrap" style="padding-top:24px">${h}</div>`;
-V.painel=()=>{const done=db.fretes.filter(f=>f.status==='entregue'),sp=done.map(splitF),gmv=sum(sp.map(s=>s.cli)),rec=sum(sp.map(s=>s.pla)),rep=sum(sp.map(s=>s.fre));
+function receita(){const done=db.fretes.filter(f=>f.status==='entregue'),com=sum(done.map(f=>splitF(f).pla)),tx=sum(db.fretes.map(f=>f.taxaCanc?.pla||0)),pro=sum((db.assinaturas||[]).map(a=>a.v)),
+ cup=sum(db.fretes.filter(f=>f.status!=='cancelado').map(f=>f.cupom||0)),reb=sum(db.fretes.map(f=>f.reembolso||0));return{com,tx,pro,cup,reb,liq:r2(com+tx+pro-cup-reb)}}
+const cidadeDe=p=>{const s=(p?.sub||'').split(',').map(x=>x.trim()).filter(Boolean);return s.length?s[s.length-1]:'Sem cidade'};
+V.painel=()=>{const done=db.fretes.filter(f=>f.status==='entregue'),sp=done.map(splitF),gmv=sum(sp.map(s=>s.cli)),R=receita(),rec=R.liq,rep=sum(sp.map(s=>s.fre));
  const and=db.fretes.filter(f=>ACTIVE.includes(f.status)).length,ab=db.fretes.filter(f=>f.status==='aberto').length,fr=db.users.filter(x=>x.role==='fretista'),pend=fr.filter(x=>x.status==='pendente').length;
  const porV=Object.keys(VT).map(k=>[k,sum(done.filter(f=>f.veic===k).map(f=>splitF(f).pla))]),mx=Math.max(1,...porV.map(x=>x[1]));
  const emAnd=sum(db.fretes.filter(f=>ACTIVE.includes(f.status)).map(f=>splitF(f).pla));
- return admWrap(`<h1 class="h2">Sua receita: ${brl(rec)} em comissões de ${done.length} fretes concluídos</h1><p class="mut">Comissão atual de ${db.config.comissao}% ${db.config.modelo==='acrescimo'?'somada ao valor do fretista':'descontada do valor combinado'}, mínimo de ${brl(db.config.min)} por frete. Mais ${brl(emAnd)} a receber dos fretes em andamento.</p>
+ return admWrap(`<h1 class="h2">Sua receita: ${brl(rec)} com ${done.length} fretes concluídos</h1><p class="mut">Comissão atual de ${db.config.comissao}% ${db.config.modelo==='acrescimo'?'somada ao valor do fretista':'descontada do valor combinado'}, mínimo de ${brl(db.config.min)} por frete. Mais ${brl(emAnd)} a receber dos fretes em andamento.</p>
  <div class="kpis"><div class="card main"><div class="sm">Receita da plataforma</div><div class="kv">${brl(rec)}</div></div><div class="card"><div class="sm mut">Valor movimentado</div><div class="kv">${brl(gmv)}</div></div><div class="card"><div class="sm mut">Repassado a fretistas</div><div class="kv">${brl(rep)}</div></div><div class="card"><div class="sm mut">Ticket médio</div><div class="kv">${brl(done.length?gmv/done.length:0)}</div></div>
  <div class="card"><div class="sm mut">Em andamento</div><div class="kv">${and}</div></div><div class="card"><div class="sm mut">Aguardando propostas</div><div class="kv">${ab}</div></div><div class="card"><div class="sm mut">Fretistas aprovados</div><div class="kv">${fr.length-pend}</div>${pend?`<a class="sm" href="#" data-a="go" data-v="afretistas">${pend} aguardando análise</a>`:''}</div><div class="card"><div class="sm mut">Clientes</div><div class="kv">${db.users.filter(x=>x.role==='cliente').length}</div></div></div>
+ <div class="two"><div class="card"><h3 style="margin-top:0">De onde vem a receita</h3><dl>
+  <dt>Comissões</dt><dd>${brl(R.com)}</dd><dt>Taxas de cancelamento</dt><dd>${brl(R.tx)}</dd><dt>Assinaturas Pro</dt><dd>${brl(R.pro)}</dd><dt>Descontos de indicação</dt><dd>− ${brl(R.cup)}</dd><dt>Reembolsos</dt><dd>− ${brl(R.reb)}</dd><dt><b>Receita líquida</b></dt><dd><b>${brl(R.liq)}</b></dd></dl></div>
+  <div class="card"><div class="row sb"><h3 style="margin:0">Fretes por dia</h3><span class="sm mut">últimos 14 dias</span></div>${(()=>{const ds=diasAtras(14);return barras(ds.map((d,i)=>{const a=d.getTime(),b=a+864e5;return{l:d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'}),c:i===13?'hoje':String(d.getDate()),v:db.fretes.filter(f=>f.criado>=a&&f.criado<b).length}}),v=>v+(v===1?' frete':' fretes'),'Fretes pedidos por dia nos últimos 14 dias')})()}</div></div>
+ <div class="two"><div class="card"><h3 style="margin-top:0">Regiões com mais pedidos</h3>${(()=>{const m={};db.fretes.forEach(f=>{const c=cidadeDe(f.o);m[c]=(m[c]||0)+1});const l=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,6),mx=Math.max(1,...l.map(x=>x[1]));return l.map(([c,n])=>`<div class="brow"><span>${esc(c)}</span><div class="trk"><i style="width:${n/mx*100}%"></i></div><b>${n}</b></div>`).join('')})()}</div>
+  <div class="card"><h3 style="margin-top:0">Fretistas que mais entregaram</h3>${(()=>{const l=db.users.filter(x=>x.role==='fretista').map(x=>({x,n:done.filter(f=>f.fretistaId===x.id).length})).filter(o=>o.n).sort((a,b)=>b.n-a.n||b.x.rating-a.x.rating).slice(0,6);
+   return l.length?`<table><thead><tr><th>Fretista</th><th>Entregas</th><th>Nota</th></tr></thead><tbody>${l.map(o=>`<tr><td>${esc(o.x.nome)}${ehPro(o.x)?' <span class="pill pro">Pro</span>':''}</td><td>${o.n}</td><td>★ ${o.x.rating.toFixed(2)}</td></tr>`).join('')}</tbody></table>`:'<p class="sm mut">Ainda sem entregas.</p>'})()}</div></div>
  <div class="two"><div><h3>Comissão por tipo de veículo</h3>${porV.map(([k,v])=>`<div class="brow"><span>${VT[k].n}</span><div class="trk"><i style="width:${v/mx*100}%"></i></div><b>${brl(v)}</b></div>`).join('')}</div>
  <div><h3>Últimos fretes concluídos</h3>${fretesTable(done.slice(0,6))}</div></div>`)};
 function fretesTable(l){return `<table class="stack"><thead><tr><th>Pedido</th><th>Cliente</th><th>Fretista</th><th>Status</th><th>Valor</th><th>Comissão</th></tr></thead><tbody>${l.map(f=>{const s=splitF(f);return `<tr><td>${esc(f.id)}<br><span class="sm mut">${tipoNome(f)}</span></td><td>${esc(U(f.clienteId)?.nome)}</td><td>${esc(U(f.fretistaId)?.nome||'—')}</td><td>${pill(f.status)}</td><td>${brl(s.cli)}</td><td><b>${f.fretistaId?brl(s.pla):'—'}</b></td></tr>`}).join('')}</tbody></table>`}
+V.suporte=()=>{const ts=(db.tickets||[]).slice().sort((a,b)=>(a.st==='aberto'?0:1)-(b.st==='aberto'?0:1)||b.t-a.t);
+ return admWrap(`<h1 class="h2">Central de problemas</h1><p class="mut">${ts.filter(t=>t.st==='aberto').length} relato(s) aguardando resposta.</p>${ts.map(t=>{const f=F(t.freteId),a=U(t.autor);return `<div class="card ${t.st==='aberto'?'hl':''}">
+  <div class="row sb"><b>${esc(t.tipo)}</b><span class="sm">${dt(t.t)} · ${t.st==='aberto'?'<b>aberto</b>':'resolvido'}</span></div>
+  <p class="sm" style="margin:4px 0">${esc(a?.nome)} (${a?.role==='fretista'?'fretista':'cliente'}) · frete ${esc(t.freteId)}${f?` · ${tipoNome(f)} · ${pill(f.status)} · ${brl(splitF(f).cli)}`:''}</p>
+  <p style="margin:6px 0">${esc(t.texto)}</p>${t.foto?thumbs([t.foto],'','x').replace(/data-a="verFoto"[^>]*/,''):''}${f?.fotoEntrega?`<div class="sm">Foto da entrega feita pelo fretista:</div>${thumbs([f.fotoEntrega],f.id,'entrega')}`:''}
+  ${t.st==='aberto'?`<label for="tr_${t.id}">Resposta para ${esc(a?.nome?.split(' ')[0]||'a pessoa')}</label><textarea id="tr_${t.id}" rows="2"></textarea>
+  <div class="row" style="margin-top:8px"><button class="pri" data-a="tkResolver" data-id="${t.id}">Resolver</button><input id="trv_${t.id}" type="number" min="0" step="1" placeholder="Valor do reembolso" style="width:170px"><button class="ghost" data-a="tkResolver" data-id="${t.id}" data-r="1">Resolver com reembolso</button></div>`
+  :`${t.resp?`<p class="sm"><b>Resposta:</b> ${esc(t.resp)}</p>`:''}${t.reembolso?`<p class="sm"><b>Reembolso:</b> ${brl(t.reembolso)}</p>`:''}`}</div>`}).join('')||'<div class="card">Nenhum relato até agora.</div>'}`)};
 V.afretes=()=>admWrap(`<h1 class="h2">Todos os fretes</h1>${fretesTable(db.fretes)}`);
 V.afretistas=()=>{const l=db.users.filter(x=>x.role==='fretista').sort((a,b)=>(a.status==='pendente'?-1:1)-(b.status==='pendente'?-1:1));
  return admWrap(`<h1 class="h2">Fretistas</h1><table class="stack"><thead><tr><th>Nome</th><th>Veículo</th><th>Capacidade</th><th>Nota</th><th>Status</th><th>Ação</th></tr></thead><tbody>${l.map(d=>`<tr><td>${esc(d.nome)}<br><span class="sm mut">CNH ${esc(d.cat)} · ${esc(d.tel)}</span></td><td>${VT[veh(d).tipo].n}<br><span class="sm mut">${esc(veh(d).modelo)} · ${esc(veh(d).placa)}${d.veiculos.length>1?` · +${d.veiculos.length-1} veículo(s)`:''}</span></td><td>${fmtKg(veh(d).kg)} · ${fmtM3(veh(d).m3)}${d.mudanca?'<br><span class="sm mut">faz mudança</span>':''}</td><td>★ ${d.rating.toFixed(2)}</td><td>${d.status==='aprovado'?(d.auto?'Aprovado automaticamente':'Aprovado'):d.status==='bloqueado'?'<b>Bloqueado</b>':'Em análise'}</td>
  <td>${d.status!=='aprovado'?`<button class="pri" data-a="aprovar" data-id="${esc(d.id)}">Desbloquear</button>`:`<button class="ghost danger" data-a="bloquear" data-id="${esc(d.id)}">Bloquear</button>`}</td></tr>`).join('')}</tbody></table>`)};
-V.config=()=>{const c=db.config;return admWrap(`<div style="max-width:640px"><h1 class="h2">Comissão da plataforma</h1><p class="mut">Vale para os próximos fretes. Fretes já combinados mantêm a comissão do momento em que foram aceitos.</p><form data-f="config">
+V.config=()=>{const c=db.config;return admWrap(`<div style="max-width:640px"><h1 class="h2">Preços e comissão</h1><p class="mut">Vale para os próximos fretes. Fretes já combinados mantêm a comissão do momento em que foram aceitos.</p><form data-f="config">
  <label for="cfg_pct">Porcentagem por frete</label><div class="row" style="flex-wrap:nowrap"><input id="cfg_pct" type="range" min="0" max="40" step="1" value="${c.comissao}"><input id="cfg_pctn" type="number" min="0" max="40" value="${c.comissao}" style="width:90px" aria-label="Porcentagem"></div>
  <label>Quem paga a comissão</label><label class="chk"><input type="radio" name="cfg_mod" id="cfg_m1" value="desconto" ${c.modelo!=='acrescimo'?'checked':''} style="width:22px"> Sai do valor combinado (fretista recebe o valor menos a comissão)</label>
  <label class="chk"><input type="radio" name="cfg_mod" id="cfg_m2" value="acrescimo" ${c.modelo==='acrescimo'?'checked':''} style="width:22px"> Somada ao valor (cliente paga o valor mais a taxa)</label>
  <label for="cfg_min">Comissão mínima por frete (R$)</label><input id="cfg_min" type="number" min="0" step="1" value="${c.min}">
  <div class="card" id="cfg_prev"><b>Simulação com um frete de R$ 300</b>${splitBar(300)}</div><button class="pri full big">Salvar</button></form>
+ <form data-f="dyn" class="card" style="margin-top:24px"><h3 style="margin:0">Tarifa dinâmica</h3><p class="sm mut">Multiplica o preço sugerido ao cliente. Os fretistas recebem mais e sua comissão acompanha.</p>
+ ${(()=>{const c=dynCfg();const row=(k,l,ex)=>`<div class="row" style="flex-wrap:nowrap;margin-top:8px"><label class="chk grow" style="margin:0"><input type="checkbox" id="dy_${k}" ${c[k].on?'checked':''}> ${l}<span class="sm mut"> ${ex}</span></label><input id="dym_${k}" type="number" min="1" max="2.5" step="0.05" value="${c[k].m}" style="width:90px" aria-label="Multiplicador ${l}"><span>×</span></div>`;
+  return row('pico','Horário de pico','(seg. a sex., 7h–9h e 17h–19h)')+row('noite','Noite','(22h–6h)')+row('chuva','Chuva','(ligue quando estiver chovendo)')+`<label style="margin-top:14px">Regiões com preço diferente</label><p class="sm mut" style="margin:0 0 6px">Vale quando o endereço de coleta contém o nome (bairro ou cidade).</p>
+  ${(c.regioes||[]).map((r,i)=>`<div class="row" style="flex-wrap:nowrap;margin-top:6px"><span class="grow">${esc(r.t)}</span><b>${String(r.m).replace('.',',')}×</b><button type="button" class="ghost danger" data-a="dynDel" data-i="${i}">Remover</button></div>`).join('')}
+  <div class="row" style="flex-wrap:nowrap;margin-top:6px"><input id="dyr_t" placeholder="Ex.: Centro, Guarulhos" class="grow" style="width:auto"><input id="dyr_m" type="number" min="0.5" max="2.5" step="0.05" value="1.1" style="width:90px" aria-label="Multiplicador da região"><button type="button" class="ghost" data-a="dynAdd">Adicionar</button></div>`})()}
+ <button class="pri full">Salvar tarifa dinâmica</button></form>
+ <form data-f="procfg" class="card"><h3 style="margin:0">Gofrete Pro (plano para fretistas)</h3><div class="g2"><div><label for="pro_p">Mensalidade (R$)</label><input id="pro_p" type="number" min="0" step="0.1" value="${proCfg().preco}"></div><div><label for="pro_c">Comissão para Pro (%)</label><input id="pro_c" type="number" min="0" max="40" value="${proCfg().pct}"></div></div><button class="pri full">Salvar plano Pro</button></form>
  <h3 style="margin-top:32px">Dados de demonstração</h3><p class="sm mut">Apaga tudo o que foi criado neste navegador e volta aos dados iniciais.</p><button class="ghost danger" data-a="reset">Restaurar dados de demonstração</button></div>`)};
 
 /* ================= Render ================= */
@@ -550,7 +589,7 @@ function topbar(u){const nav=u?navFor(u).map(([v,l])=>`<button class="${S.view==
  <div class="who">${podeInstalar()?'<button class="ghost" data-a="instalar">Instalar app</button>':''}${u?`<span class="sm mut">${u.role==='admin'?'Administrador':esc(u.nome.split(' ')[0])+' · '+ROLE[u.role]}</span><button class="ghost" data-a="sair">Sair</button>`:ADM?'':`<button class="ghost" data-a="go" data-v="login">Entrar</button>`}</div>`}
 function badge(v,u){let n=0;if(v==='pedidos')n=db.fretes.filter(f=>f.clienteId===u.id&&f.status==='aberto'&&f.propostas.some(p=>p.st==='pendente')).length;
  if(v==='disp'&&u.online)n=db.fretes.filter(f=>f.status==='aberto'&&f.clienteId!==u.id&&elig(u,f)).length;
- if(v==='atual')n=ativas(u).length;if(v==='afretistas')n=db.users.filter(x=>x.role==='fretista'&&x.status==='pendente').length;return n?`<span class="bdg">${n}</span>`:''}
+ if(v==='atual')n=ativas(u).length;if(v==='suporte')n=(db.tickets||[]).filter(t=>t.st==='aberto').length;if(v==='afretistas')n=db.users.filter(x=>x.role==='fretista'&&x.status==='pendente').length;return n?`<span class="bdg">${n}</span>`:''}
 function render(){const keep={};document.querySelectorAll('#app input[id],#app textarea[id],#app select[id]').forEach(e=>{if(e.type!=='file'&&e.type!=='password')keep[e.id]=e.type==='checkbox'||e.type==='radio'?e.checked:e.value});
  const a=document.activeElement,aid=a&&a.id,sel=a&&(()=>{try{return a.selectionStart}catch(e){return null}})();
  if(me&&(user()?.role==='admin')!==ADM)setMe(null);
@@ -637,6 +676,16 @@ async function partilhar(txt,url){try{if(navigator.share){await navigator.share(
  try{await navigator.clipboard.writeText(txt+' '+url);toast('Link copiado. Cole no WhatsApp ou onde quiser.')}catch(e){openModal(`<h3>Copie o link</h3><p style="word-break:break-all">${esc(url)}</p><button class="pri full" data-a="closeM">Fechar</button>`)}}
 A.compartilhar=d=>partilhar('Acompanhe meu frete no Gofrete:',SITE+'#rastreio-'+d.id);
 A.indicar=()=>{const u=user();partilhar(`Use meu código ${codigoDe(u)} no Gofrete e ganhe ${brl(BONUS)} de desconto no primeiro frete.`,SITE)};
+const TIPOS=['Carga danificada','A carga não chegou','Cobrança errada','Atraso','Comportamento','Outro'];
+const ticketsDe=f=>(db.tickets||[]).filter(t=>t.freteId===f.id);
+function ticketsCard(f,u){const ts=ticketsDe(f).filter(t=>t.autor===u.id);return ts.map(t=>`<div class="card ${t.st==='aberto'?'hl':''}"><b>Seu relato: ${esc(t.tipo)}</b> · ${t.st==='aberto'?'em análise pela equipe':'resolvido'}<p class="sm" style="margin:6px 0 0">${esc(t.texto)}</p>${t.resp?`<p class="sm" style="margin:6px 0 0"><b>Resposta:</b> ${esc(t.resp)}</p>`:''}${t.reembolso?`<p class="sm" style="margin:6px 0 0"><b>Reembolso:</b> ${brl(t.reembolso)}</p>`:''}</div>`).join('')+`<button class="ghost full" data-a="problema" data-id="${esc(f.id)}">Relatar um problema</button>`}
+A.problema=d=>openModal(`<h3>Relatar um problema</h3><form data-f="ticket" data-id="${esc(d.id)}"><label for="tk_tipo">O que aconteceu?</label><select id="tk_tipo">${TIPOS.map(x=>`<option>${x}</option>`).join('')}</select>
+ <label for="tk_txt">Conte os detalhes</label><textarea id="tk_txt" rows="3" required></textarea><label for="tk_foto">Foto (opcional)</label><input id="tk_foto" type="file" accept="image/*">
+ <div class="row" style="margin-top:12px"><button class="pri grow">Enviar para a equipe</button><button type="button" data-a="closeM">Voltar</button></div></form>`);
+A.assinarPro=()=>{const u=user(),pc=proCfg();openModal(`<h3>Assinar o Gofrete Pro</h3><p>${brl(pc.preco)} por mês. Comissão de ${pc.pct}% e prioridade nos pedidos novos.</p>${u.saldo>=pc.preco?`<p class="sm mut">O valor sai do seu saldo de ${brl(u.saldo)}.</p>`:'<p class="sm mut">No protótipo o pagamento é simulado.</p>'}<div class="row"><button class="pri grow" data-a="assinarOk">Assinar</button><button data-a="closeM">Voltar</button></div>`)};
+A.assinarOk=()=>{const u=user(),pc=proCfg();if(u.saldo>=pc.preco)u.saldo=r2(u.saldo-pc.preco);u.pro={ate:Math.max(now(),u.pro?.ate||0)+30*864e5};(db.assinaturas=db.assinaturas||[]).push({uid:u.id,v:pc.preco,t:now()});save();closeModal();toast('Bem-vindo ao Gofrete Pro!');render()};
+A.tkResolver=d=>{const t=(db.tickets||[]).find(x=>x.id===d.id);if(!t)return;t.resp=$('#tr_'+t.id)?.value.trim()||t.resp||'';const rv=d.r?Math.max(0,+$('#trv_'+t.id)?.value||0):0;
+ if(d.r&&!(rv>0))return toast('Informe o valor do reembolso.');if(rv){t.reembolso=rv;const f=F(t.freteId);if(f)f.reembolso=r2((f.reembolso||0)+rv)}t.st='resolvido';t.tr=now();save();toast(rv?`Resolvido com reembolso de ${brl(rv)}.`:'Relato resolvido.');render()};
 A.counter=d=>{S.counter=d.id||null;if(d.id)S.req=d.id;render()};
 A.aceitarDireto=d=>{const u=user(),f=F(d.id);if(f?.status!=='aberto')return toast('Outro fretista pegou este pedido.');if(!naRegiao(u,f))return toast(u.pos?`Este pedido está fora da sua região (${kmTxt(distKm(u,f.o))}; o limite é ${RAIO} km).`:'Ative sua localização para aceitar pedidos.');const pp=podePegar(u);if(!pp.ok)return toast(pp.why);
  assign(f,u.id,f.oferta);f.propostas.forEach(q=>q.st='recusada');save();toast(pp.fila?'Pedido aceito como sua próxima viagem.':'Frete aceito! Vá até o endereço de coleta.');go('atual')};
@@ -757,10 +806,16 @@ FM.vnovo=()=>{const u=user(),tipo=$('#n_tipo').value,pl=val('n_placa').toUpperCa
  analisar('Verificando o veículo',checks,()=>{sync();const me_=user();me_.veiculos.push({id:'v'+uid(),tipo,modelo:val('n_modelo'),placa:pl,ano,kg,dim,m3:r2(dim[0]*dim[1]*dim[2]),doc:$('#n_doc').files[0].name});S.vAdd=false;save()},'Toque em "Usar este" para trabalhar com ele.')};
 FM.cnh=()=>{const u=user(),v=val('cnh_val');if(!v||new Date(v+'T23:59')<new Date())return toast('Informe uma validade futura.');u.cnhVal=v;save();toast('Validade da CNH atualizada.');render()};
 FM.meta=()=>{const u=user(),v=+val('meta_v');if(!(v>0))return toast('Informe um valor.');u.meta=v;save();toast('Meta atualizada.');render()};
+FM.ticket=async fm=>{const u=user(),f=F(fm.dataset.id),txt=val('tk_txt');if(!f||!txt)return toast('Conte o que aconteceu.');let foto=null;const a=$('#tk_foto').files?.[0];if(a){try{foto=await comprimir(a)}catch(e){}}
+ sync();(db.tickets=db.tickets||[]).unshift({id:'P'+uid().toUpperCase(),freteId:f.id,autor:u.id,papel:u.role,tipo:$('#tk_tipo').value,texto:txt,foto,st:'aberto',t:now()});save();closeModal();toast('Recebemos seu relato. A equipe vai analisar e responder aqui.');render()};
 FM.serv=()=>{const u=user();u.ajud=+$('#s_aj').value;u.mudanca=$('#s_mud').checked;save();toast('Serviços atualizados.');render()};
 FM.counter=fm=>{const u=user(),f=F(fm.dataset.id),v=+val('ct_v');if(f?.status!=='aberto')return toast('Este pedido já foi fechado.');if(!naRegiao(u,f))return toast('Este pedido está fora da sua região de 70 km.');const pp=podePegar(u);if(!pp.ok)return toast(pp.why);if(!(v>0))return toast('Informe um valor.');
  f.propostas=f.propostas.filter(p=>p.fid!==u.id);f.propostas.push({id:uid(),fid:u.id,valor:r2(v),msg:val('ct_m'),st:'pendente',t:now()});S.counter=null;save();toast('Proposta enviada ao cliente.');render()};
 FM.chat=fm=>{const f=F(fm.dataset.id),i=$('#chat_in'),t=i.value.trim();if(!t||!f)return;f.chat.push({de:me,txt:t,t:now()});i.value='';save();render();$('#chat_in')?.focus()};
+FM.dyn=()=>{const c=dynCfg(),g=k=>({on:$('#dy_'+k).checked,m:Math.min(2.5,Math.max(1,+$('#dym_'+k).value||1))});db.config.dyn={...c,pico:g('pico'),noite:g('noite'),chuva:g('chuva')};save();toast('Tarifa dinâmica salva.');render()};
+A.dynAdd=()=>{const t=val('dyr_t'),m=+val('dyr_m');if(!t||!(m>0))return toast('Informe o nome e o multiplicador.');const c=dynCfg();db.config.dyn={...c,regioes:[...(c.regioes||[]),{t,m:Math.min(2.5,Math.max(.5,m))}]};save();render()};
+A.dynDel=d=>{const c=dynCfg();c.regioes=(c.regioes||[]).filter((_,i)=>i!==+d.i);db.config.dyn=c;save();render()};
+FM.procfg=()=>{db.config.pro={preco:Math.max(0,+val('pro_p')||0),pct:Math.min(40,Math.max(0,+val('pro_c')||0))};save();toast('Plano Pro salvo.');render()};
 FM.config=()=>{const c=readCfg();Object.assign(db.config,c);save();toast('Comissão atualizada.');render()};
 function readCfg(){return{comissao:Math.min(40,Math.max(0,+$('#cfg_pctn').value||0)),modelo:$('#cfg_m2').checked?'acrescimo':'desconto',min:Math.max(0,+$('#cfg_min').value||0)}}
 
@@ -788,6 +843,7 @@ function vigiar(){const u=user();if(!u||ADM){VIS=null;return}const snap={st:{},p
   if(u.role==='cliente'){const n=U(f.fretistaId)?.nome?.split(' ')[0]||'O fretista';const m={aceito:`${n} confirmou seu frete`,coleta:`${n} está a caminho da coleta`,carregando:`${n} chegou na coleta`,transito:'Sua carga está a caminho da entrega',entregue:'Frete entregue'}[s];if(m){avisar(m,'',`st${id}`);beep()}}
 }
  if(u.role==='fretista')for(const id of VIS.mp||[])if(F(id)?.fretistaId===u.id&&!(id in VIS.st)){avisar('O cliente aceitou sua proposta','Veja em Viagem atual','ac'+id);beep()}
+ snap.tk={};for(const t of db.tickets||[])if(t.autor===u.id)snap.tk[t.id]=t.st;for(const id in snap.tk)if(VIS.tk?.[id]==='aberto'&&snap.tk[id]==='resolvido'){avisar('Seu relato foi respondido','Veja a resposta da equipe no frete','tk'+id);beep()}
  for(const id in snap.ch)if(VIS.ch[id]!=null&&snap.ch[id]>VIS.ch[id]){const f=F(id),m=f.chat[f.chat.length-1];if(m.de!==u.id){avisar('Nova mensagem',m.txt,'chat'+id)}}
  if(u.role==='fretista'){const novos=[...snap.av].filter(i=>!OFERECIDOS.has(i));novos.forEach(i=>OFERECIDOS.add(i));
   if(novos.length){const f=F(novos[novos.length-1]);avisar('Novo pedido perto de você',`${tipoNome(f)} · você recebe ${brl(split(f.oferta).fre)}`,'novo');beep();if(podePegar(u).ok&&!OFERTA)oferecer(f.id)}}

@@ -57,6 +57,26 @@ Fretistas e clientes "robôs" simulam o restante do mercado.
 - Painel do dono: receita, valor movimentado, repasses, comissão por veículo; comissão configurável
   (% descontada do fretista ou somada ao cliente, com valor mínimo)
 
+## Funções adicionadas na lista de melhorias
+- **Instalável na tela de início** (ícone, nome e tela cheia) e funciona com internet fraca (`manifest.webmanifest`, `sw.js`)
+- **Notificações e som**: nova proposta, pedido novo perto do fretista, mudança de etapa, mensagem, cancelamento, relato respondido.
+  Aparecem como notificação do celular quando o Gofrete está aberto em segundo plano (no iPhone, só instalado na tela de início).
+  Notificação com o app fechado depende do servidor
+- **Pedido novo com 20 segundos** para aceitar, com som e vibração
+- **Filtros do fretista**: distância até a coleta, valor mínimo, só fretes ou só mudanças
+- **Waze / Google Maps** na viagem atual (até a coleta e depois até a entrega)
+- **Fotos da carga** no pedido (até 3) e **foto obrigatória da entrega** junto com o PIN
+- **Tempo estimado** de chegada à coleta e de entrega (pelo GPS do fretista, ~25 km/h)
+- **Link de acompanhamento** (`#rastreio-ID`); entre celulares diferentes depende do servidor
+- **Taxa de cancelamento** com o fretista a caminho: 15% do valor, mínimo R$ 15 (80% para o fretista)
+- **Indicação**: código GOxxxx; o amigo ganha R$ 10 no primeiro frete e quem indicou ganha R$ 10 quando ele conclui
+- **Avaliação do cliente** pelo fretista; **aviso de CNH vencendo** (30 dias) e bloqueio se vencida
+- **Ganhos da semana** em gráfico e **meta diária**
+- **Tarifa dinâmica** (pico, noite, chuva e regiões) configurada no painel
+- **Central de problemas**: cliente ou fretista relata, o administrador responde e pode reembolsar
+- **Gofrete Pro** (R$ 49,90/mês, simulado): comissão de 10%, pedidos novos 30 s antes e selo Pro
+- **Relatórios**: receita por origem, fretes por dia, regiões e fretistas que mais entregaram
+
 ## Modelo de comissão
 Valor combinado V, comissão c%:
 - **Descontada (padrão, igual Uber):** cliente paga V, fretista recebe V − c%, plataforma fica com c%
