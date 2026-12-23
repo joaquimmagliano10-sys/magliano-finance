@@ -230,7 +230,7 @@ const tried=new Set();
 /* trecho do fretista até a coleta (rota pelas ruas quando o serviço de rotas responde) */
 const LEG={};const legKey=(p,f)=>p.lat.toFixed(3)+','+p.lng.toFixed(3)+'|'+f.id;
 function legAte(p,f){const k=legKey(p,f);if(LEG[k])return LEG[k];LEG[k]=[[p.lat,p.lng],ll(f.o)];if(GEO!==false)getRoute({lat:p.lat,lng:p.lng},f.o).then(r=>{if(r){LEG[k]=r.coords;if(mmKey.endsWith(':'+f.id)){const m=mmKey;mmKey='';drawCtx(m)}}});return LEG[k]}
-function desenhaIda(f,p,pts){const c=legAte(p,f);L.polyline(c,{color:'#0b0b10',opacity:.15,weight:11}).addTo(mmLayer);L.polyline(c,{color:'#ffb400',weight:6,dashArray:'2 10',lineCap:'round'}).addTo(mmLayer);c.forEach(x=>pts.push(x))}
+function desenhaIda(f,p,pts){const c=legAte(p,f);L.polyline(c,{color:'#ffffff',opacity:.9,weight:9}).addTo(mmLayer);L.polyline(c,{color:'#6b7280',weight:5,dashArray:'2 10',lineCap:'round'}).addTo(mmLayer);c.forEach(x=>pts.push(x))}
 const mapSlot=ctx=>`<div class="mslot" data-map="${esc(ctx)}"></div>`;
 function placeMap(){const slot=$('[data-map]');if(!slot)return;if(!LOK){slot.innerHTML='<p class="sm mut" style="padding:20px">O mapa precisa de internet para carregar.</p>';return}
  if(!MM){mmEl=document.createElement('div');mmEl.className='lmap';slot.appendChild(mmEl);MM=L.map(mmEl,{zoomControl:true}).setView(here(),13);addTiles(MM);mmLayer=L.layerGroup().addTo(MM);
@@ -242,14 +242,14 @@ function placeMap(){const slot=$('[data-map]');if(!slot)return;if(!LOK){slot.inn
 function demoPerto(){if(!MYPOS)return;const k=MYPOS.lat.toFixed(2)+','+MYPOS.lng.toFixed(2);if(DEMOF.k===k)return;const b=[MYPOS.lat,MYPOS.lng];
  DEMOF.k=k;DEMOF.o={lat:r6(b[0]+.004),lng:r6(b[1]-.006),label:'Coleta'};DEMOF.d={lat:r6(b[0]-.006),lng:r6(b[1]+.007),label:'Entrega'};DEMOF.route=null;tried.delete('demo')}
 function drawCtx(ctx){if(!MM)return;if(ctx==='demo')demoPerto();const refit=ctx!==mmKey;mmKey=ctx;mmLayer.clearLayers();truckM=null;truckF=null;let pts=[];const[kind,id]=ctx.split(':');
- const line=c=>{L.polyline(c,{color:'#0b0b10',opacity:.18,weight:12}).addTo(mmLayer);L.polyline(c,{color:'#0a5cff',weight:6}).addTo(mmLayer)};
+ const line=c=>{L.polyline(c,{color:'#ffffff',opacity:.9,weight:10}).addTo(mmLayer);L.polyline(c,{color:'#0b0b10',weight:5}).addTo(mmLayer)};
  if(kind==='frete'||kind==='demo'){const f=kind==='demo'?DEMOF:F(id);if(f){const c=routeOf(f);line(c);L.marker(ll(f.o),{icon:pinIcon('A',1)}).addTo(mmLayer);L.marker(ll(f.d),{icon:pinIcon('B')}).addTo(mmLayer);
   if(kind==='demo'||ACTIVE.includes(f.status)||f.status==='entregue'){truckF=f;truckM=L.marker(alongR(c,kind==='demo'?.4:prog(f)),{icon:L.divIcon({className:'mtruck',html:TRUCK,iconSize:[40,30],iconAnchor:[20,22]}),zIndexOffset:500,interactive:false}).addTo(mmLayer)}
   pts=c.slice();if(kind==='frete'&&['aceito','coleta'].includes(f.status)){const p=dpos(f)||(user()?.id===f.fretistaId?MYPOS:null);if(p)desenhaIda(f,p,pts)}ensureRoute(f)}}
  if(kind==='draft'){const d=S.draft;if(d?.o){L.marker(ll(d.o),{icon:pinIcon('A',1)}).addTo(mmLayer);pts.push(ll(d.o))}if(d?.d){L.marker(ll(d.d),{icon:pinIcon('B')}).addTo(mmLayer);pts.push(ll(d.d))}
   if(d?.o&&d?.d){const c=d.route||[ll(d.o),ll(d.d)];line(c);pts=c}}
  {const eu=user(),yo=MYPOS||eu?.pos;if(!ADM&&yo&&!(eu&&kind==='frete'&&F(id)?.fretistaId===eu.id&&ACTIVE.includes(F(id)?.status))){const yp=[yo.lat,yo.lng],acc=yo.acc;
-  if(kind==='disp'||kind==='draft')L.circle(yp,{radius:RAIO*1000,color:'#0a5cff',weight:1.5,opacity:.5,fillOpacity:.04,interactive:false}).addTo(mmLayer);
+  if(kind==='disp'||kind==='draft')L.circle(yp,{radius:RAIO*1000,color:'#0b0b10',weight:1.5,opacity:.35,fillOpacity:.03,interactive:false}).addTo(mmLayer);
   if(acc>30)L.circle(yp,{radius:acc,color:'#0a5cff',weight:0,fillOpacity:.12,interactive:false}).addTo(mmLayer);
   L.circleMarker(yp,{radius:9,color:'#fff',weight:3,fillColor:'#0a5cff',fillOpacity:1}).bindTooltip('Você',{direction:'top',offset:[0,-8]}).addTo(mmLayer);
   if(kind==='disp'||kind==='none'||kind==='demo'||kind==='draft'&&!pts.length)pts.push(yp)}}
@@ -295,7 +295,8 @@ function pkList(){$('#pk_res').innerHTML=PK.res.length?PK.res.map((r,i)=>`<butto
 function closePicker(){$('#picker').hidden=true}
 
 /* ================= Componentes ================= */
-const shell=(side,map)=>`<div class="shell"><div class="side">${side}</div><div class="mapbox">${map}</div></div>`;
+const COMMAPA=['disp','atual','pedido','rastreio'];
+const shell=(side,map)=>COMMAPA.includes(S.view)?`<div class="shell"><div class="side">${side}</div><div class="mapbox">${map}</div></div>`:`<div class="solo">${side}</div>`;
 const pill=s=>`<span class="pill s-${s}">${ST[s]}</span>`;
 const steps=l=>`<ol class="stp">${l.map(x=>`<li>${x}</li>`).join('')}</ol>`;
 function splitBar(V,cfg){const s=split(V,cfg?.comissao,cfg?.modelo,cfg?.min),tot=s.cli,mod=(cfg?.modelo??db.config.modelo);
@@ -331,7 +332,7 @@ V.home=()=>`
 <section class="hero"><div class="wrap">
  <div><h1>Fretes e mudanças sob demanda, com preço combinado na hora</h1>
  <p class="lead">Quem precisa transportar algo pede pelo app, escolhe o veículo e recebe propostas de fretistas por perto. Quem tem veículo se cadastra, informa quanto carrega e começa a receber pedidos.</p>
- <div class="row"><button class="dark big" data-a="go" data-v="cadCli">Quero contratar um frete</button><button class="light big" data-a="go" data-v="cadFre">Quero ser fretista</button></div>
+ <div class="row"><button class="dark big" data-a="go" data-v="cadCli">Quero contratar um frete</button><button class="light big" data-a="go" data-v="cadFre">Quero ser um motorista</button></div>
  <p class="sm" style="margin-top:14px">Já tem conta? <a href="#" data-a="go" data-v="login">Entrar</a></p></div>
  <div class="heromap">${mapSlot('demo')}</div></div></section>
 <section class="wrap"><h2>Sete veículos e mudança completa</h2><p class="mut">As modalidades mais pedidas nos apps de frete do Brasil, da entrega de moto à mudança de casa inteira.</p>
@@ -365,7 +366,7 @@ V.cadCli=()=>`<div class="narrow"><h1 class="h2">Cadastro de cliente</h1><p clas
  <label class="chk"><input type="checkbox" id="k_termos" required> Li e aceito os termos de uso e a política de privacidade</label>
  <button class="pri full big">Criar conta</button></form></div>`;
 
-V.cadFre=()=>{const t='van',v=VT[t];return `<div class="narrow"><h1 class="h2">Cadastro de fretista</h1><p class="mut">Seus dados, sua CNH e o veículo que você usa. O app confere tudo na hora e, se estiver certo, você já sai aprovado para receber pedidos.</p><form data-f="cadFre">
+V.cadFre=()=>{const t='van',v=VT[t];return `<div class="narrow"><h1 class="h2">Cadastro de motorista</h1><p class="mut">Seus dados, sua CNH e o veículo que você usa. O app confere tudo na hora e, se estiver certo, você já sai aprovado para receber pedidos.</p><form data-f="cadFre">
  <fieldset><legend>Dados pessoais</legend>
  <label for="c_nome">Nome completo</label><input id="c_nome" required autocomplete="name">
  <div class="g2"><div><label for="c_tel">Celular (WhatsApp)</label><input id="c_tel" type="tel" required autocomplete="tel"></div><div><label for="c_cpf">CPF</label><input id="c_cpf" required inputmode="numeric"></div></div>
@@ -398,7 +399,7 @@ function pboxHTML(d){const km=kmOf(d),sug=price({...d,km}),dn=dinamica(d);return
 function pnoteHTML(d){const sug=price({...d,km:kmOf(d)}),of=+d.oferta||sug,s=split(of),cr=Math.min(user()?.credito||0,r2(s.cli*.5));return (cr>0?`Seu crédito de indicação desconta ${brl(cr)}. `:'')+`Você paga ${brl(s.cli-cr)}.`}
 const locBtn=(w,p)=>`<button class="loc" data-a="pick" data-w="${w}"><span class="${w==='o'?'pa':'pb'}"></span><span class="grow"><span class="sm mut">${w==='o'?'Coleta':'Entrega'}</span><b>${p?esc(addr(p)):w==='o'?'De onde sai a carga?':'Para onde vai?'}</b>${p?.sub?`<span class="sm mut">${esc(p.sub)}</span>`:''}</span><span class="mut" aria-hidden="true">›</span></button>`;
 V.novo=u=>{let d=S.draft;if(!d||!('o' in d))d=S.draft=newDraft();const veh=vehOf(d),v=VT[veh],sug=price({...d,km:kmOf(d)});
- return shell(`<div class="row sb"><h1 class="h2" style="margin:0">Pedir frete</h1><button class="ghost sm" data-a="exemplo">Preencher exemplo</button></div>
+ return shell(`<div class="row sb"><div><p class="mut" style="margin:0">Olá, ${esc(u.nome.split(' ')[0])}</p><h1 class="h2" style="margin:0">Para onde vamos levar?</h1></div><button class="ghost sm" data-a="exemplo">Preencher exemplo</button></div>
  ${GERR||GW==null?gpsCard(u):''}${notifCard()}
  <div class="locs">${locBtn('o',d.o)}${locBtn('d',d.d)}</div>${d.o&&u.pos&&distKm(u,d.o)>RAIO?`<div class="card" style="background:var(--red);color:#fff;margin:0 0 8px"><b>Coleta fora da sua região.</b> Ela está a ${kmTxt(distKm(u,d.o))} de você; o limite é ${RAIO} km.</div>`:''}<p class="sm mut" id="rinfo" style="margin:0 0 6px">${rinfo(d)}</p>
  <div class="seg">${[['frete','Frete'],['mudanca','Mudança']].map(([k,l])=>`<button class="${d.servico===k?'on':''}" data-a="dset" data-k="servico" data-val="${k}">${l}</button>`).join('')}</div>
@@ -458,7 +459,11 @@ V.perfil=u=>{const fr=u.role==='fretista';
   <dt>Conta criada</dt><dd>${u.criado?new Date(u.criado).toLocaleDateString('pt-BR'):'—'}</dd></dl></div>`,mapSlot('none'))};
 /* engrenagem: editar perfil (e excluir conta), indicar, resgatar código e sair */
 V.ajustes=u=>{const a=S.aj,volta=`<button class="ghost" data-a="aj" data-k="">← Voltar</button>`;let b;
- if(a==='editar')b=`${volta}<h1 class="h2" style="margin-top:12px">Editar perfil</h1><form data-f="perfil"><label for="p_nome">Nome</label><input id="p_nome" value="${esc(u.nome)}" required><label for="p_tel">Celular</label><input id="p_tel" value="${esc(u.tel)}" required>${u.role==='fretista'?`<label for="p_reg">Região onde atende</label><input id="p_reg" value="${esc(u.regiao||'')}">`:''}<button class="pri full">Salvar</button></form>
+ if(a==='editar')b=`${volta}<h1 class="h2" style="margin-top:12px">Editar perfil</h1><form data-f="perfil"><label for="p_nome">Nome</label><input id="p_nome" value="${esc(u.nome)}" required autocomplete="name">
+  <label for="p_email">E-mail</label><input id="p_email" type="email" value="${esc(u.email||'')}" required autocomplete="email"><label for="p_tel">Celular</label><input id="p_tel" type="tel" value="${esc(u.tel||'')}" required autocomplete="tel">
+  ${u.role==='fretista'?`<label for="p_nasc">Data de nascimento</label><input id="p_nasc" type="date" value="${esc(u.nasc||'')}"><label for="p_reg">Região onde atende</label><input id="p_reg" value="${esc(u.regiao||'')}">`:''}
+  <label for="p_cpf">CPF</label><input id="p_cpf" value="${esc(u.cpf||'')}" disabled><p class="sm mut" style="margin:4px 0 0">O CPF não pode ser alterado.</p>
+  <label for="p_senha">Nova senha (opcional)</label><input id="p_senha" type="password" minlength="6" autocomplete="new-password" placeholder="Deixe em branco para manter"><button class="pri full">Salvar</button></form>
   <div class="card" style="margin-top:28px;border:1.5px solid var(--red)"><b style="color:var(--red)">Excluir conta</b><p class="sm mut" style="margin:6px 0 10px">Apaga sua conta e seus dados deste aparelho. Não dá para desfazer.</p><button class="red" data-a="excluir">Excluir minha conta</button></div>`;
  else if(a==='indicar')b=`${volta}<h1 class="h2" style="margin-top:12px">Indicar amigos</h1>${indicCard(u)}`;
  else if(a==='resgatar')b=`${volta}<h1 class="h2" style="margin-top:12px">Resgatar código</h1>${u.indicadoPor?`<div class="card">Você já usou o código de ${esc(U(u.indicadoPor)?.nome||'um amigo')} (${esc(codigoDe(U(u.indicadoPor)||{id:''}))}).</div>`
@@ -831,7 +836,12 @@ FM.cadFre=()=>{const ic=val('c_indic').toUpperCase(),ref=ic?db.users.find(x=>x.r
    veiculos:[{id:vid,tipo,modelo:val('c_modelo'),placa:pl,ano,kg,dim,m3:r2(dim[0]*dim[1]*dim[2])}],vAtivo:vid,ajud:+$('#c_aj').value,mudanca:$('#c_mud').checked,
    docs:Object.keys(fl).map(i=>$('#'+i).files?.[0]?.name).filter(Boolean),status:'aprovado',auto:true,aprovadoEm:now(),online:true,criado:now(),rating:5,nr:0,saldo:0,indicadoPor:ref?.id||null};
   if(ONLINE)return cadastrar(u,()=>render());db.users.push(u);save();setMe(u.id);render()},'Você já pode ficar online e aceitar pedidos.')};
-FM.perfil=()=>{const u=user();u.nome=val('p_nome')||u.nome;u.tel=val('p_tel');if($('#p_reg'))u.regiao=val('p_reg');save();toast('Perfil atualizado.');S.aj=null;go('perfil')};
+FM.perfil=async()=>{const u=user(),em=val('p_email').toLowerCase(),sn=$('#p_senha').value,ns=$('#p_nasc')?val('p_nasc'):null;
+ if(ns&&idade(ns)<18)return toast('É preciso ter 18 anos ou mais.');if(sn&&sn.length<6)return toast('A nova senha precisa ter pelo menos 6 caracteres.');
+ if(!ONLINE&&em!==(u.email||'').toLowerCase()&&emailUsado(em))return toast('Já existe uma conta com este e-mail.');
+ if(ONLINE&&(em!==(u.email||'').toLowerCase()||sn)){const r=await sb.auth.updateUser({...(em!==(u.email||'').toLowerCase()?{email:em}:{}),...(sn?{password:sn}:{})});if(r.error)return toast(erroTxt(r.error));if(em!==(u.email||'').toLowerCase())toast('Enviamos um link para o novo e-mail. A troca vale depois que você confirmar.')}
+ else if(sn)u.senha=sn;
+ u.nome=val('p_nome')||u.nome;u.tel=val('p_tel');u.email=em;if($('#p_reg'))u.regiao=val('p_reg');if(ns)u.nasc=ns;save();if(!(ONLINE&&em!==(u.email||'')))toast('Perfil atualizado.');S.aj=null;go('perfil')};
 function readVeh(pre,tipo){const pl=val(pre+'_placa').toUpperCase().replace('-',''),kg=+val(pre+'_kg'),dim=[+val(pre+'_c'),+val(pre+'_l'),+val(pre+'_a')],ano=+val(pre+'_ano');
  if(!val(pre+'_modelo'))return toast('Informe marca e modelo.');if(!/^[A-Z]{3}\d[A-Z0-9]\d{2}$/.test(pl))return toast('Placa inválida. Use o formato ABC1D23 ou ABC1234.');
  if(ano<1900||ano>ANO+1)return toast('Ano do veículo inválido.');if(!(kg>0))return toast('Informe a carga máxima.');if(kg>VT[tipo].kg*1.5)return toast(`Capacidade alta demais para ${VT[tipo].n.toLowerCase()}.`);
