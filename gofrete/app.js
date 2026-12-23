@@ -376,7 +376,7 @@ V.rastreio=()=>{const f=F(S.sel);if(!f)return `<div class="narrow"><h1 class="h2
 V.completar=()=>`<div class="narrow auth"><h1 class="h2">Complete seu cadastro</h1><p class="mut">Você entrou como <b>${esc(S.pendAuth?.email||'')}</b>. Para pedir ou fazer fretes, falta completar seus dados.</p>
  <div class="ctas solo2"><button class="cta" data-a="go" data-v="cadCli"><span class="vi">${vehIcon('utilitario')}</span><b>Quero pedir fretes</b><span class="sm">Conta de cliente</span><span class="arr">→</span></button>
  <button class="cta" data-a="go" data-v="cadFre"><span class="vi">${vehIcon('hr')}</span><b>Quero ser motorista</b><span class="sm">Conta de motorista</span><span class="arr">→</span></button></div>
- <button class="ghost full" data-a="sairPend" style="margin-top:16px">Usar outra conta</button></div>`;
+ <button class="ghost full" data-a="trocarGoogle" style="margin-top:16px">Usar outra conta Google</button><button class="ghost full" data-a="sairPend" style="margin-top:8px">Cancelar e voltar ao início</button></div>`;
 V.login=()=>`<div class="narrow auth"><button type="button" class="ghost back" data-a="go" data-v="home" aria-label="Voltar ao início">←</button><h1 class="h2">Entrar na Gofrete</h1><p class="mut">Use sua conta Google ou seu e-mail.</p>
  ${gBtn('Continuar com Google')}<form data-f="login">
  <label for="l_email">E-mail</label><input id="l_email" type="email" required autocomplete="username">
@@ -387,7 +387,7 @@ V.login=()=>`<div class="narrow auth"><button type="button" class="ghost back" d
 V.cadCli=()=>`<div class="narrow auth"><button type="button" class="ghost back" data-a="go" data-v="home" aria-label="Voltar ao início">←</button>${S.pendAuth?`<div class="okg">✓ Você entrou com o Google</div><h1 class="h2">Falta pouco${S.pendAuth.nome?', '+esc(S.pendAuth.nome.split(' ')[0]):''}!</h1><p class="mut">Complete seus dados para começar a pedir fretes. Só falta isso.</p>`:'<h1 class="h2">Criar conta de cliente</h1><p class="mut">Para pedir fretes e mudanças.</p>'}${S.pendAuth?'':gBtn('Cadastrar com Google')}<form data-f="cadCli">
  <label for="k_nome">Nome completo</label><input id="k_nome" required autocomplete="name" value="${esc(S.pendAuth?.nome||'')}">
  <div class="g2"><div><label for="k_tel">Celular</label><input id="k_tel" type="tel" required placeholder="(11) 90000-0000" autocomplete="tel"></div><div><label for="k_cpf">CPF</label><input id="k_cpf" required inputmode="numeric" placeholder="000.000.000-00"></div></div>
- ${S.pendAuth?`<div class="card sm">Conta conectada: <b>${esc(S.pendAuth.email)}</b>. Complete os dados abaixo para começar.</div>`:`<label for="k_email">E-mail</label><input id="k_email" type="email" required autocomplete="email">
+ ${S.pendAuth?`<div class="card sm">Conta conectada: <b>${esc(S.pendAuth.email)}</b>. Complete os dados abaixo para começar.<div class="row" style="margin-top:8px"><button type="button" class="ghost" data-a="trocarGoogle">Usar outra conta Google</button><button type="button" class="ghost" data-a="sairPend">Cancelar</button></div></div>`:`<label for="k_email">E-mail</label><input id="k_email" type="email" required autocomplete="email">
  <label for="k_senha">Senha</label><input id="k_senha" type="password" required minlength="6" autocomplete="new-password">`}
  <label for="k_indic">Código de indicação (opcional)</label><input id="k_indic" placeholder="Ex.: GO1A2B" style="text-transform:uppercase" autocomplete="off">
  <label class="chk"><input type="checkbox" id="k_termos" required> Li e aceito os termos de uso e a política de privacidade</label>
@@ -399,7 +399,7 @@ V.cadFre=()=>{const t='van',v=VT[t];return `<div class="narrow auth"><button typ
  <div class="g2"><div><label for="c_tel">Celular (WhatsApp)</label><input id="c_tel" type="tel" required autocomplete="tel"></div><div><label for="c_cpf">CPF</label><input id="c_cpf" required inputmode="numeric"></div></div>
  <label for="c_nasc">Data de nascimento</label><input id="c_nasc" type="date" required>
  <label for="c_cidade">Região onde atende</label><input id="c_cidade" placeholder="Ex.: Zona Sul de São Paulo e ABC">
- ${S.pendAuth?`<div class="card sm">Conta conectada: <b>${esc(S.pendAuth.email)}</b></div>`:`<label for="c_email">E-mail</label><input id="c_email" type="email" required autocomplete="email">
+ ${S.pendAuth?`<div class="card sm">Conta conectada: <b>${esc(S.pendAuth.email)}</b><div class="row" style="margin-top:8px"><button type="button" class="ghost" data-a="trocarGoogle">Usar outra conta Google</button><button type="button" class="ghost" data-a="sairPend">Cancelar</button></div></div>`:`<label for="c_email">E-mail</label><input id="c_email" type="email" required autocomplete="email">
  <label for="c_senha">Senha</label><input id="c_senha" type="password" required minlength="6" autocomplete="new-password">`}</fieldset>
  <fieldset><legend>Habilitação</legend><div class="g2"><div><label for="c_cnh">Número da CNH</label><input id="c_cnh" required inputmode="numeric" placeholder="11 dígitos"></div>
  <div><label for="c_cat">Categoria</label><select id="c_cat">${['A','B','AB','C','AC','D','AD','E','AE'].map(c=>`<option ${c==='B'?'selected':''}>${c}</option>`).join('')}</select></div></div>
@@ -1025,7 +1025,8 @@ A.fotoSalvar=()=>{if(!FOTOTMP)return closeModal();const u=user();u.foto=FOTOTMP;
 A.fotoRem=()=>{closeModal();const u=user();delete u.foto;save();toast('Foto removida.');render()};
 A.google=async()=>{if(!ONLINE)return toast('O login com Google funciona no site publicado.');
  try{const r=await fetch(SB_URL+'/auth/v1/settings',{headers:{apikey:SB_KEY}}).then(x=>x.json());if(!r?.external?.google)return toast('O login com Google ainda não foi ativado. Use seu e-mail por enquanto.')}catch(e){}
- const r=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(r.error)toast(erroTxt(r.error))};
+ const r=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});if(r.error)toast(erroTxt(r.error))};
+A.trocarGoogle=async()=>{const v=S.view;await sb?.auth.signOut();S.pendAuth=null;ss.set(SK+'view',v);A.google()};
 A.sairPend=async()=>{await sb?.auth.signOut();S.pendAuth=null;go('home')};
 A.recusar=d=>{const u=user();u.recusados=[...(u.recusados||[]).slice(-200),d.id];if(S.req===d.id)S.req=null;save();toast('Pedido recusado. Ele não aparece mais para você.');render()};
 A.ofRecusar=d=>{clearInterval(OFT);OFERTA=null;musicaParar();closeModal();A.recusar(d)};
