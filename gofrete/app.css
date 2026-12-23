@@ -331,3 +331,10 @@ dd{min-width:0;overflow-wrap:anywhere}dd.fit{overflow-wrap:break-word;word-break
 /* os dados do perfil nunca saem do quadro */
 .card dl{max-width:100%;overflow:hidden}.card dd{overflow-wrap:anywhere;word-break:break-word}
 @media(max-width:480px){.card dl{grid-template-columns:minmax(0,6.5em) minmax(0,1fr);column-gap:10px}}
+/* seletor de endereço e mapas em tela cheia: o mapa nunca passa por cima dos botões */
+#picker,#mapov{height:100dvh;bottom:auto}
+.pk-map,.ov-map{isolation:isolate;z-index:0;overflow:hidden}
+.pk-map .lmap,.ov-map .lmap{position:absolute;inset:0;height:auto}
+.pk-top,.pk-sheet,.ov-top,.ov-bot{position:relative;z-index:5;background:var(--bg);flex:none}
+.pk-sheet,.ov-bot{padding-bottom:calc(18px + env(safe-area-inset-bottom));max-height:55dvh;overflow:auto}
+#pk_res{z-index:1100}
