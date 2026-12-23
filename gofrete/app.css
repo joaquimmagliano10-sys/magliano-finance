@@ -269,3 +269,22 @@ button:active{transform:scale(.98)}
 .alt{margin-top:28px;padding-top:18px;border-top:1px solid var(--line)}.alt .row{margin-top:8px}
 .auth fieldset{border:0;padding:0;margin:18px 0 0}.auth legend{font-weight:700;font-size:17px;padding:0;margin-bottom:2px}
 @media(max-width:760px){nav button{min-width:0;padding:4px 0}nav .tlab{font-size:10.5px}}
+/* botões dos cartões */
+.req .row button.red:not(.x){background:#e5484d;color:#fff}.req .row button.light:not(.x){background:#f2f4f8;color:#0b0b10}
+/* transições mais suaves */
+@keyframes fadein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.fade{animation:fadein .34s cubic-bezier(.2,.7,.2,1)}#modal .dlg{animation:fadein .28s cubic-bezier(.2,.7,.2,1)}
+#modal{animation:bgin .22s ease-out}@keyframes bgin{from{background:rgba(0,0,0,0)}}
+#mapov:not([hidden]){animation:fadein .3s cubic-bezier(.2,.7,.2,1)}
+button,.btnlink,.card,.opt,.req{transition:background-color .25s,border-color .25s,color .25s,transform .18s ease,box-shadow .25s,opacity .25s}
+button:active{transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){#modal,#mapov:not([hidden]){animation:none}}
+/* topo com informações */
+.hinfo{display:flex;align-items:center;gap:10px;min-width:0}.hinfo>div{display:flex;flex-direction:column;min-width:0}.hinfo b{font-size:16px}
+.hinfo .sm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hav{width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;overflow:hidden;flex:none;display:grid;place-items:center}.hav img{width:100%;height:100%;object-fit:cover}
+header#top{padding-top:max(8px,env(safe-area-inset-top))}
+.resumo{margin:0}.resumo dt,.resumo dd{padding:3px 0}
+/* barra de abas acima da área de sair do iPhone */
+@media(max-width:760px){nav{padding-bottom:calc(12px + env(safe-area-inset-bottom))}body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}#toast,body:has(.onbar) #toast{bottom:calc(100px + env(safe-area-inset-bottom))}}
+.card input,.card select,.card textarea{background:var(--bg);border:1px solid var(--line)}.req input,.req select{background:#1b1f27;border-color:#3a4150}

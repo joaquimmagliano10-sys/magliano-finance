@@ -281,16 +281,19 @@ const availFor=u=>db.fretes.filter(f=>f.status==='aberto'&&(f.clienteId!==u.id||
 const pctDe=u=>ehPro(u)?proCfg().pct:db.config.comissao;
 const liq=(u,V)=>split(V,pctDe(u)).fre;
 function brutoDe(u,net){const c=db.config;if(c.modelo==='acrescimo')return r2(net);const p=pctDe(u)/100;return r2(Math.max(net/(1-p),net+(c.min||0)))}
-const FLT0={dist:RAIO,min:0,tipo:'todos'};
+const COLETA_MAX=10;
+const FLT0={distD:0,min:0,tipo:'todos'};
 const flt=u=>({...FLT0,...(u.filtros||{})});
-const availF=u=>{const q=flt(u),rc=u.recusados||[];return availFor(u).filter(f=>!rc.includes(f.id)&&distKm(u,f.o)<=q.dist&&liq(u,f.oferta)>=q.min&&(q.tipo==='todos'||q.tipo===f.servico))};
+const availF=u=>{const q=flt(u),rc=u.recusados||[];return availFor(u).filter(f=>!rc.includes(f.id)&&distKm(u,f.o)<=COLETA_MAX&&(!q.distD||(+f.km||0)<=q.distD)&&liq(u,f.oferta)>=q.min&&(q.tipo==='todos'||q.tipo===f.servico))};
 
 /* ---------- Seletor de local (estilo app de corrida) ---------- */
 let PM=null,PK={w:'o',label:'',sub:'',res:[],skip:false},pkT=null,pkS=null;
+let PKL=null;
 function openPicker(w){if(!LOK)return toast('O mapa precisa de internet para carregar.');const d=S.draft,cur=d[w],other=d[w==='o'?'d':'o'];
  PK={w,label:cur?.label||'',sub:cur?.sub||'',res:[],skip:!!cur};$('#pk_t').textContent=w==='o'?'Local de coleta':'Local de entrega';$('#pk_q').value='';$('#pk_res').innerHTML='';$('#pk_n').value=cur?.num||'';
  $('#picker').hidden=false;if(!PM){PM=L.map('pkmap',{zoomControl:false}).setView(SPC,15);addTiles(PM);
   PM.on('movestart',()=>$('#pk_pin').classList.add('up'));PM.on('moveend',()=>{$('#pk_pin').classList.remove('up');if(PK.skip){PK.skip=false;return}pkReverse()})}
+ PKL=PKL||L.layerGroup().addTo(PM);PKL.clearLayers();if(other)L.marker(ll(other),{icon:pinIcon(w==='o'?'B':'A',w==='d'),interactive:false}).bindTooltip(w==='d'?'Coleta':'Entrega',{permanent:true,direction:'top',offset:[0,-16],className:'rlab'}).addTo(PKL);
  PM.invalidateSize();const mp=MYPOS||user()?.pos,c=cur?ll(cur):other?ll(other):mp?[mp.lat,mp.lng]:MM?[MM.getCenter().lat,MM.getCenter().lng]:SPC;PM.setView(c,16,{animate:false});
  if(cur)pkShow();else pkReverse();if(!cur)setTimeout(()=>$('#pk_q').focus(),50);pkHint()}
 function pkHint(){if(GEO===false&&!$('#pk_res').innerHTML)$('#pk_s').textContent=PK.sub||'A busca de endereços não está disponível nesta prévia. Digite o endereço acima e toque em usar.'}
@@ -414,7 +417,7 @@ function pboxHTML(d){const km=kmOf(d),sug=price({...d,km}),dn=dinamica(d);return
 function pnoteHTML(d){const sug=price({...d,km:kmOf(d)}),of=+d.oferta||sug,s=split(of),cr=Math.min(user()?.credito||0,r2(s.cli*.5));return (cr>0?`Seu crédito de indicação desconta ${brl(cr)}. `:'')+`Você paga ${brl(s.cli-cr)}.`}
 const locBtn=(w,p)=>`<button class="loc" data-a="pick" data-w="${w}"><span class="${w==='o'?'pa':'pb'}"></span><span class="grow"><span class="sm mut">${w==='o'?'Coleta':'Entrega'}</span><b>${p?esc(addr(p)):w==='o'?'De onde sai a carga?':'Para onde vai?'}</b>${p?.sub?`<span class="sm mut">${esc(p.sub)}</span>`:''}</span><span class="mut" aria-hidden="true">›</span></button>`;
 V.novo=u=>{let d=S.draft;if(!d||!('o' in d))d=S.draft=newDraft();const veh=vehOf(d),v=VT[veh],sug=price({...d,km:kmOf(d)});
- return shell(`<div class="row sb"><div><p class="mut" style="margin:0">Olá, ${esc(u.nome.split(' ')[0])}</p><h1 class="h2" style="margin:0">Para onde vamos levar?</h1></div><button class="ghost sm" data-a="exemplo">Preencher exemplo</button></div>
+ return shell(`<div class="row sb"><div><p class="mut" style="margin:0">Olá, ${esc(u.nome.split(' ')[0])}</p><h1 class="h2" style="margin:0">Para onde vamos levar?</h1></div></div>
  ${GERR||GW==null?gpsCard(u):''}
  <div class="locs">${locBtn('o',d.o)}${locBtn('d',d.d)}</div>${d.o&&u.pos&&distKm(u,d.o)>RAIO?`<div class="card" style="background:var(--red);color:#fff;margin:0 0 8px"><b>Coleta fora da sua região.</b> Ela está a ${kmTxt(distKm(u,d.o))} de você; o limite é ${RAIO} km.</div>`:''}<p class="sm mut" id="rinfo" style="margin:0 0 6px">${rinfo(d)}</p>
  <div class="seg">${[['frete','Frete'],['mudanca','Mudança']].map(([k,l])=>`<button class="${d.servico===k?'on':''}" data-a="dset" data-k="servico" data-val="${k}">${l}</button>`).join('')}</div>
@@ -443,7 +446,7 @@ function calcRoute(){const d=S.draft;if(!d?.o||!d?.d)return;d.rkm=0;d.route=null
 V.pedidos=u=>{const l=db.fretes.filter(f=>f.clienteId===u.id);
  return shell(`<h1 class="h2">Meus fretes</h1>${l.map(f=>frRow(f,'pedido')).join('')||`<div class="card">Você ainda não pediu nenhum frete.</div>`}<button class="pri full" data-a="go" data-v="novo">Pedir novo frete</button>`,mapSlot(l[0]?'frete:'+l[0].id:'none'))};
 
-V.pedido=u=>{const f=F(S.sel);if(!f||f.clienteId!==u.id)return shell('<p>Pedido não encontrado.</p>',mapSlot('none'));let b=`<button type="button" class="ghost back" data-a="go" data-v="pedidos" aria-label="Voltar para Meus fretes">←</button>`+head(f);
+V.pedido=u=>{const f=F(S.sel);if(!f||f.clienteId!==u.id)return shell('<p>Pedido não encontrado.</p>',mapSlot('none'));let b=(f.status==='aberto'?'':`<button type="button" class="ghost back" data-a="go" data-v="pedidos" aria-label="Voltar para Meus fretes">←</button>`)+head(f);
  if(f.status==='aberto'){const ps=f.propostas.filter(p=>p.st==='pendente').sort((a,b)=>(ehPro(U(b.fid))-ehPro(U(a.fid)))||a.valor-b.valor);
   b+=`<div class="card"><div class="row"><span class="dot"></span><b>Procurando fretistas</b></div><p class="sm mut" style="margin:6px 0 0">Sua oferta: ${brl(f.oferta)}. As propostas aparecem aqui em tempo real, da mais barata para a mais cara.</p>
   <div class="row" style="margin-top:8px"><button class="ghost sm" data-a="subir" data-id="${esc(f.id)}">Aumentar oferta em 10%</button></div></div>
@@ -508,10 +511,10 @@ V.disp=u=>{if(u.status!=='aprovado')return shell(`<h1 class="h2">Conta bloqueada
  <div class="card row" style="margin-top:12px"><span class="vi">${vehIcon(veh(u).tipo)}</span><div class="grow"><label for="veh_sel" style="margin:0 0 4px">Veículo em uso</label>
  ${u.veiculos.length>1?`<select id="veh_sel">${u.veiculos.map(v=>`<option value="${esc(v.id)}" ${v.id===veh(u).id?'selected':''}>${esc(v.modelo)} · ${VT[v.tipo].n} · ${esc(v.placa)}</option>`).join('')}</select>`:`<b>${esc(veh(u).modelo)} · ${esc(veh(u).placa)}</b>`}
  <div class="sm mut" style="margin-top:4px">Até ${fmtKg(veh(u).kg)} e ${fmtM3(veh(u).m3)} · ${u.ajud} ajudante(s)${u.mudanca?' · faz mudança':''} · <a href="#" data-a="go" data-v="veiculo">Gerenciar veículos</a></div></div></div>
- ${GERR||GW==null?gpsCard(u):''}${cnhCard(u)}
+ ${GERR||GW==null?gpsCard(u):''}${cnhCard(u)}<p class="sm mut" style="margin:6px 0 0">Você vê pedidos com coleta a até ${COLETA_MAX} km de onde está.</p>
  ${ativo?`<div class="card hl row sb"><div><b>Você está numa viagem: ${ST[ativo.status].toLowerCase()}${ativo.status==='transito'?` · ${Math.round(tp(ativo)*100)}% do caminho`:''}</b>${at[1]?'<div class="sm">E já tem uma próxima viagem na fila.</div>':''}</div><button class="dark" data-a="go" data-v="atual">Ver viagem atual</button></div>`:''}
- ${u.online?`<details class="card" id="flt_box" ${S.fltOpen?'open':''}><summary style="cursor:pointer;font-weight:700">Filtros${q.dist<RAIO||q.min>0||q.tipo!=='todos'?' (aplicados)':''}</summary><form data-f="filtros"><div class="g2">
-  <div><label for="flt_dist">Distância máxima até a coleta (km)</label><input id="flt_dist" type="number" min="1" max="${RAIO}" step="1" inputmode="numeric" value="${q.dist}"></div>
+ ${u.online?`<details class="card" id="flt_box" ${S.fltOpen?'open':''}><summary style="cursor:pointer;font-weight:700">Filtros${q.distD>0||q.min>0||q.tipo!=='todos'?' (aplicados)':''}</summary><form data-f="filtros"><div class="g2">
+  <div><label for="flt_distD">Distância máxima até o destino (km)</label><input id="flt_distD" type="number" min="1" step="1" inputmode="numeric" value="${q.distD||''}" placeholder="Sem limite"></div>
   <div><label for="flt_min">Você recebe no mínimo (R$)</label><input id="flt_min" type="number" min="0" step="10" inputmode="decimal" value="${q.min||''}" placeholder="Qualquer valor"></div></div>
   <label>Tipo de serviço</label><div class="seg" role="radiogroup">${[['todos','Todos'],['frete','Só fretes'],['mudanca','Só mudanças']].map(([k,l])=>`<label class="segopt"><input type="radio" name="flt_tipo" id="flt_tipo_${k}" value="${k}" ${q.tipo===k?'checked':''}><span>${l}</span></label>`).join('')}</div>
   <div class="row" style="margin-top:12px"><button class="pri grow">Aplicar filtro</button><button type="button" class="ghost" data-a="limparFlt">Limpar</button></div></form></details>`:''}
@@ -644,6 +647,9 @@ const navFor=u=>u.role!=='fretista'?NAV[u.role]:ativas(u).length?NAV.fretista.fi
 const ICO={disp:'M4 6h16M4 12h16M4 18h10',atual:'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',viagens:'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z',ganhos:'M3 7h18v12H3zM3 11h18M16 15h2',veiculo:'M3 16V7h11v9M14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',perfil:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1.5-4 4.5-6 8-6s6.5 2 8 6',novo:'M12 5v14M5 12h14',pedidos:'M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10'};
 const ico=v=>ICO[v]?`<svg class="tico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[v]}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`:'';
 function topbar(u){const nav=u?navFor(u).map(([v,l])=>`<button class="${S.view===v||SUB[S.view]===v?'on':''}" data-a="go" data-v="${v}">${ico(v)}<span class="tlab">${l}</span>${badge(v,u)}</button>`).join(''):'';
+ const fr=u?.role==='fretista',emv=fr&&ativas(u).length,cliAt=u?.role==='cliente'&&db.fretes.some(f=>f.clienteId===u.id&&ACTIVE.includes(f.status));
+ const info=u&&!ADM?`<div class="hinfo"><button class="hav" data-a="go" data-v="perfil" aria-label="Perfil">${avatar(u)}</button><div><b>Olá, ${esc(u.nome.split(' ')[0])}</b><span class="sm mut">${fr?(emv?'Você está numa viagem':`<span class="dotst ${u.online?'on':''}"></span>${u.online?'Online':'Offline'} · saldo ${brl(u.saldo||0)}`):(cliAt?'Seu frete está a caminho':'Para onde vamos levar hoje?')}</span></div></div>`:'';
+ if(info)return info+`<nav aria-label="Menu">${nav}</nav><div class="who">${podeInstalar()?'<button class="ghost" data-a="instalar">Instalar app</button>':''}</div>`;
  return `<div class="brand" data-a="go" data-v="${u?HOME[u.role]:ADM?'alogin':'home'}" role="link" tabindex="0"><img src="${ADM?'../':''}logo-full.png" alt="Gofrete" class="logo">${ADM?' <span class="mut" style="font-weight:600">Administração</span>':''}</div><nav aria-label="Menu">${nav}</nav>
  <div class="who">${podeInstalar()?'<button class="ghost" data-a="instalar">Instalar app</button>':''}${u?(u.role==='admin'?`<span class="sm mut">Administrador</span><button class="ghost" data-a="sair">Sair</button>`:''):ADM?'':`<button class="ghost" data-a="go" data-v="login">Entrar</button>`}</div>`}
 function badge(v,u){let n=0;if(v==='pedidos')n=db.fretes.filter(f=>f.clienteId===u.id&&f.status==='aberto'&&f.propostas.some(p=>p.st==='pendente')).length;
@@ -696,7 +702,17 @@ A.pkGps=()=>{if(!navigator.geolocation)return toast('Localização indisponível
  navigator.geolocation.getCurrentPosition(p=>{PM.setView([p.coords.latitude,p.coords.longitude],17)},()=>toast('Não foi possível obter sua localização. Permita o acesso ou busque o endereço.'),{enableHighAccuracy:true,timeout:10000})};
 A.pkOk=()=>{const c=PM.getCenter();if($('#pk_l').textContent==='Buscando endereço…')return toast('Aguarde o endereço carregar.');
  const eu=user();if(PK.w==='o'&&eu?.pos){const k=hav([eu.pos.lat,eu.pos.lng],[c.lat,c.lng]);if(k>RAIO)return toast(`A coleta precisa ficar a até ${RAIO} km de você. Este ponto está a ${kmTxt(k)}.`)}
- S.draft[PK.w]={lat:r6(c.lat),lng:r6(c.lng),label:PK.label||'Ponto selecionado no mapa',sub:PK.sub||'',num:$('#pk_n').value.trim()};closePicker();calcRoute();mmKey='';render()};
+ S.draft[PK.w]={lat:r6(c.lat),lng:r6(c.lng),label:PK.label||'Ponto selecionado no mapa',sub:PK.sub||'',num:$('#pk_n').value.trim()};closePicker();calcRoute();mmKey='';render();if(S.draft.o&&S.draft.d)rotaDraft()};
+/* mapa em tela cheia com a rota da coleta à entrega */
+function ovRota(titulo,o,d,route,html){if(!LOK){openModal(html.replace(/btnlink/g,'ghost'));return}const ov=$('#mapov');ov.hidden=false;$('#ov_t').textContent=titulo;$('#ov_b').innerHTML=html;
+ if(!OVM){OVM=L.map('ovmap',{zoomControl:true});addTiles(OVM);OVL=L.layerGroup().addTo(OVM)}OVM.invalidateSize();OVL.clearLayers();const c=route&&route.length>1?route:[ll(o),ll(d)];
+ L.polyline(c,{color:'#ffffff',opacity:.9,weight:10}).addTo(OVL);L.polyline(c,{color:'#0b0b10',weight:5}).addTo(OVL);L.marker(ll(o),{icon:pinIcon('A',1)}).addTo(OVL);L.marker(ll(d),{icon:pinIcon('B')}).addTo(OVL);
+ OVM.fitBounds(L.latLngBounds(c),{padding:[50,50],maxZoom:16,animate:false})}
+async function esperaRota(d){for(let i=0;i<30&&d.routing;i++)await new Promise(r=>setTimeout(r,100))}
+async function rotaDraft(){const d=S.draft;await esperaRota(d);if(S.draft!==d||!d.o||!d.d)return;
+ ovRota('Confira a rota',d.o,d.d,d.route,`<div class="route" style="margin:0 0 8px"><div><span class="pa"></span>${esc(place(d.o))}</div><div><span class="pb"></span>${esc(place(d.d))}</div></div><p class="sm mut" style="margin:0 0 12px">${fmtKm(kmOf(d))}${d.rkm?' pela rota':''}</p>
+ <div class="row"><button class="pri grow big" data-a="rotaOk">Confirmar rota</button><button class="ghost" data-a="ovFechar">Alterar</button></div>`)}
+A.rotaOk=()=>{$('#mapov').hidden=true;S.rotaOk=true;toast('Rota confirmada. Agora conte o que vai levar.');setTimeout(()=>$('.seg')?.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'}),60)};
 A.pedir=()=>{const u=user(),d=S.draft,km=kmOf(d),veic=vehOf(d),sug=price({...d,km}),of=+d.oferta||sug,min=Math.ceil(sug*.7);
  if(!d.o||!d.d)return toast('Escolha no mapa os locais de coleta e de entrega.');
  if(!u.pos){gpsModal();return toast('Ative sua localização para pedir frete.')}
@@ -706,9 +722,15 @@ A.pedir=()=>{const u=user(),d=S.draft,km=kmOf(d),veic=vehOf(d),sug=price({...d,k
  if(kg>VT[veic].kg)return toast('O peso passa da capacidade do veículo escolhido.');
  if(d.quando==='agendar'&&!d.data)return toast('Escolha a data e a hora do agendamento.');
  if(of<min)return toast(`A oferta mínima para este frete é ${brl(min)}.`);
+ const cr=Math.min(u.credito||0,r2(split(of).cli*.5)),tot=split(of).cli-cr;
+ ovRota('Confirme seu frete',d.o,d.d,d.route,`<div class="route" style="margin:0 0 8px"><div><span class="pa"></span>${esc(place(d.o))}</div><div><span class="pb"></span>${esc(place(d.d))}</div></div>
+ <dl class="resumo"><dt>Serviço</dt><dd>${d.servico==='mudanca'?'Mudança · '+MUD[d.mud].n:'Frete'} · ${VT[veic].n}</dd><dt>Carga</dt><dd>${esc(d.desc.trim())}${kg?' · '+fmtKg(kg):''}</dd><dt>Ajudantes</dt><dd>${+d.ajud||'Nenhum'}</dd><dt>Quando</dt><dd>${d.quando==='agendar'&&d.data?new Date(d.data).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'Agora'}</dd><dt>Distância</dt><dd>${fmtKm(km)}</dd><dt>Pagamento</dt><dd>${d.pag==='pix'?'Pix':'Cartão de crédito'}</dd><dt><b>Total</b></dt><dd><b>${brl(tot)}</b></dd></dl>
+ <div class="row" style="margin-top:12px"><button class="pri grow big" data-a="pedirOk">Confirmar e pedir</button><button class="ghost" data-a="ovFechar">Voltar</button></div>`)};
+A.pedirOk=()=>{$('#mapov').hidden=true;const u=user(),d=S.draft;if(!d?.o||!d?.d)return;const km=kmOf(d),veic=vehOf(d),sug=price({...d,km}),of=+d.oferta||sug,kg=+d.kg||(d.servico==='mudanca'?Math.round(MUD[d.mud].m3*100):0);
  const f={id:ONLINE?'F'+(Date.now()%1e7).toString(36).toUpperCase()+uid().slice(0,3).toUpperCase():'F'+(1001+db.fretes.length)+uid().slice(0,2).toUpperCase(),clienteId:u.id,servico:d.servico,mud:d.mud,veic,o:d.o,d:d.d,route:d.route,km,fotos:d.fotos||[],quando:d.quando,data:d.data,desc:d.desc.trim(),kg,m3:d.servico==='mudanca'?MUD[d.mud].m3:0,ajud:+d.ajud||0,andO:+d.andO||0,andD:+d.andD||0,mont:!!d.mont,emb:!!d.emb,pag:d.pag,sug,oferta:of,propostas:[],chat:[],pin:String(1000+Math.floor(Math.random()*9000)),status:'aberto',criado:now(),log:[{s:'aberto',t:now()}]};
- const cr=Math.min(u.credito||0,r2(split(of).cli*.5));if(cr>0){f.cupom=cr;u.credito=r2(u.credito-cr)}
+ const cr=Math.min(u.credito||0,r2(split(of).cli*.5));if(cr>0){f.cupom=cr;u.credito=r2(u.credito-cr)}S.rotaOk=false;
  db.fretes.unshift(f);save();S.draft=null;toast((cr>0?`Desconto de ${brl(cr)} do seu crédito aplicado. `:'')+'Pedido enviado. Os fretistas compatíveis estão sendo avisados.');go('pedido',f.id)};
+window.__gfExemplo=()=>{A.exemplo()};
 A.subir=d=>{const f=F(d.id);if(f?.status!=='aberto')return;f.oferta=r5(f.oferta*1.1);save();toast(`Oferta aumentada para ${brl(f.oferta)}`);render()};
 A.aceitarProp=d=>{const f=F(d.id);if(f?.status!=='aberto')return toast('Este pedido já foi fechado.');const p=f.propostas.find(x=>x.id===d.p);if(!p||p.st!=='pendente')return;
  const dv=U(p.fid);if(dv&&!dv.bot&&(!podePegar(dv).ok||!naRegiao(dv,f))){p.st='recusada';save();render();return toast(`${dv.nome.split(' ')[0]} acabou de pegar outra viagem. Escolha outra proposta.`)}
@@ -884,8 +906,8 @@ FM.ticket=async fm=>{const u=user(),f=F(fm.dataset.id),txt=val('tk_txt');if(!f||
 FM.resgatar=()=>{const u=user(),c=val('rg_cod').toUpperCase(),r=db.users.find(x=>x.role!=='admin'&&codigoDe(x)===c);if(!r)return toast('Código não encontrado.');if(r.id===u.id)return toast('Esse é o seu próprio código.');if(u.indicadoPor)return toast('Você já usou um código.');
  if(db.fretes.some(f=>(f.clienteId===u.id||f.fretistaId===u.id)&&f.status==='entregue'))return toast('O código só pode ser usado antes do primeiro frete.');
  u.indicadoPor=r.id;if(u.role==='cliente')u.credito=r2((u.credito||0)+BONUS);save();toast(u.role==='cliente'?`Código resgatado! ${brl(BONUS)} de desconto no primeiro frete.`:'Código resgatado!');S.aj=null;render()};
-FM.filtros=()=>{const u=user();u.filtros={dist:Math.min(RAIO,Math.max(1,Math.round(+val('flt_dist')||RAIO))),min:Math.max(0,+val('flt_min')||0),tipo:document.querySelector('input[name=flt_tipo]:checked')?.value||'todos'};S.req=null;save();toast('Filtro aplicado.');render()};
-A.limparFlt=()=>{const u=user();u.filtros={...FLT0};save();toast('Filtros removidos.');render()};
+FM.filtros=()=>{const u=user();u.filtros={distD:Math.max(0,Math.round(+val('flt_distD')||0)),min:Math.max(0,+val('flt_min')||0),tipo:document.querySelector('input[name=flt_tipo]:checked')?.value||'todos'};S.req=null;save();toast('Filtro aplicado.');render()};
+A.limparFlt=()=>{const u=user();u.filtros={...FLT0};S.req=null;['flt_distD','flt_min'].forEach(i=>{const e=$('#'+i);if(e)e.value=''});const t=$('#flt_tipo_todos');if(t)t.checked=true;save();toast('Filtros removidos.');render()};
 FM.serv=()=>{const u=user();u.ajud=+$('#s_aj').value;u.mudanca=$('#s_mud').checked;save();toast('Serviços atualizados.');render()};
 FM.counter=fm=>{const u=user(),f=F(fm.dataset.id),v=+val('ct_v');if(f?.status!=='aberto')return toast('Este pedido já foi fechado.');if(!naRegiao(u,f))return toast('Este pedido está fora da sua região de 70 km.');const pp=podePegar(u);if(!pp.ok)return toast(pp.why);if(!(v>0))return toast('Informe um valor.');
  f.propostas=f.propostas.filter(p=>p.fid!==u.id);f.propostas.push({id:uid(),fid:u.id,valor:brutoDe(u,v),msg:val('ct_m'),st:'pendente',t:now()});S.counter=null;save();toast('Proposta enviada ao cliente.');render()};
