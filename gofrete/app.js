@@ -675,13 +675,14 @@ function render(){const keep={};document.querySelectorAll('#app input[id],#app t
  abertos.forEach(i=>{const x=document.getElementById(i);if(x)x.open=true});
  if(key===lastKey){for(const id in keep){const e=document.getElementById(id);if(!e)continue;if(e.type==='checkbox'||e.type==='radio')e.checked=keep[id];else if(e.value!==keep[id])e.value=keep[id]}
   if(aid){const e=document.getElementById(aid);if(e){e.focus();try{if(sel!=null)e.setSelectionRange(sel,sel)}catch(x){}}}}
- if(key!==lastKey&&!RM){const a=$('#app');a.classList.remove('fade');void a.offsetWidth;a.classList.add('fade')}lastKey=key;ajustarTextos();placeMap();gpsEnsure();vigiar()}
+ if(key!==lastKey&&!RM){const a=$('#app');a.classList.remove('fade');void a.offsetWidth;a.classList.add('fade')}lastKey=key;ajustarTextos();requestAnimationFrame(ajustarTextos);setTimeout(ajustarTextos,400);placeMap();gpsEnsure();vigiar()}
 /* atualização automática (robôs, outra aba): não redesenha telas de formulário, para não perder o que a pessoa digitou ou as fotos escolhidas */
 let TOPH='';function setTop(h){if(h===TOPH)return;const n=$('#top nav'),sl=n?n.scrollLeft:0;$('#top').innerHTML=h;TOPH=h;const m=$('#top nav');if(m&&!matchMedia('(max-width:760px)').matches)m.scrollLeft=sl}
 let PICK=0;addEventListener('click',e=>{const t=e.target.closest('input[type=file],label[for]');if(t&&(t.type==='file'||document.getElementById(t.htmlFor)?.type==='file'))PICK=Date.now()},true);
 /* textos longos (como e-mail) diminuem até caber; se nem assim couber, quebram depois do @ */
 function ajustarTextos(){document.querySelectorAll('.fit').forEach(e=>{e.style.whiteSpace='nowrap';let f=15;e.style.fontSize=f+'px';while(e.scrollWidth>e.clientWidth&&f>11){f-=.5;e.style.fontSize=f+'px'}if(e.scrollWidth>e.clientWidth)e.style.whiteSpace='normal'})}
 addEventListener('resize',()=>ajustarTextos());
+document.fonts?.ready.then(()=>ajustarTextos());document.fonts?.addEventListener?.('loadingdone',()=>ajustarTextos());
 function softRender(){const ae=document.activeElement,f=Date.now()-PICK<90000||['login','alogin','cadCli','cadFre','ajustes'].includes(S.view)||ae&&$('#app').contains(ae)&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)||S.view==='veiculo'&&(S.vAdd||S.vEdit)||!$('#modal').hidden&&$('#modal input');
  if(f){setTop(topbar(user()));vigiar();return}render()}
 function go(v,id){if(v!==S.view)S.aj=null;S.view=v;if(id!==undefined)S.sel=id;S.counter=null;S.req=null;S.vAdd=false;S.vEdit=null;S.todas=false;const ov=$('#mapov');if(ov)ov.hidden=true;ss.set(SK+'view',v);ss.set(SK+'sel',S.sel);render();scrollTo(0,0)}
