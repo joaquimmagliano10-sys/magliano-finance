@@ -328,3 +328,6 @@ nav:empty{display:none!important}body:not(.logado) header#top{padding-top:calc(1
 body::before{display:none}@media(max-width:760px){nav{bottom:calc(14px + env(safe-area-inset-bottom))}}
 .okg{display:inline-block;background:light-dark(#e7f7ee,#123222);color:#137a43;font-weight:700;font-size:14px;padding:6px 12px;border-radius:999px;margin-bottom:10px}
 dd{min-width:0;overflow-wrap:anywhere}dd.fit{overflow-wrap:break-word;word-break:normal}@media(max-width:400px){dl{grid-template-columns:minmax(0,7.5em) minmax(0,1fr)}}
+/* os dados do perfil nunca saem do quadro */
+.card dl{max-width:100%;overflow:hidden}.card dd{overflow-wrap:anywhere;word-break:break-word}
+@media(max-width:480px){.card dl{grid-template-columns:minmax(0,6.5em) minmax(0,1fr);column-gap:10px}}
