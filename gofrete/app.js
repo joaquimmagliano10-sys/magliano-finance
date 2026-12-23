@@ -1,6 +1,10 @@
 {
 /* ================= Modo: app (cliente e fretista) ou painel administrativo ================= */
 const ADM=document.body.dataset.mode==='admin';
+/* servidor: no site publicado o Gofrete usa o Supabase (contas, fretes e tempo real). Na prévia do Claude, ou com ?demo, roda o modo demonstração local */
+const SB_URL='https://uwlgevwtnanojjfgztyw.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV3bGdldnd0bmFub2pqZmd6dHl3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwMjAzMTcsImV4cCI6MjExMzU5NjMxN30.nSLTptd4f8yhfOyHRk1hYAtGIu6ULAaP4I7P-2t5NMU';
+const ONLINE=(()=>{try{return typeof supabase!=='undefined'&&window.self===window.top&&!/[?&]demo\b/.test(location.search)}catch(e){return false}})();
+const sb=ONLINE?supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'gofrete-auth'}}):null;
 const SK=ADM?'ga_':'mf_';
 
 /* ================= Catálogo ================= */
@@ -60,7 +64,7 @@ const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k
 const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}};
 let db=null,me=null;
 function load(){try{const d=JSON.parse(ls.get(KEY));return d&&d.v===2?d:null}catch(e){return null}}
-function save(){ls.set(KEY,JSON.stringify(db))}
+function save(){if(ONLINE)return enviar();ls.set(KEY,JSON.stringify(db))}
 const U=id=>db.users.find(x=>x.id===id);
 const F=id=>db.fretes.find(x=>x.id===id);
 const user=()=>me?U(me):null;
@@ -101,7 +105,7 @@ const ehPro=u=>!!u?.pro&&u.pro.ate>now();
 function assign(f,fid,V){f.fretistaId=fid;f.valor=V;f.pct=ehPro(U(fid))?proCfg().pct:db.config.comissao;f.modelo=db.config.modelo;setSt(f,'aceito')}
 function concluir(f){setSt(f,'entregue');const d=U(f.fretistaId);if(d)d.saldo=r2((d.saldo||0)+splitF(f).fre);f.pago=now();
  /* indicação: quem indicou ganha R$ 10 quando o indicado conclui o primeiro frete */
- for(const x of [U(f.clienteId),d])if(x&&x.indicadoPor&&!x.bonusPago){x.bonusPago=true;pagarIndicacao(U(x.indicadoPor))}}
+ if(!ONLINE)for(const x of [U(f.clienteId),d])if(x&&x.indicadoPor&&!x.bonusPago){x.bonusPago=true;pagarIndicacao(U(x.indicadoPor))}}
 /* quem indicou ganha R$ 10 a cada 10 amigos que concluírem o primeiro frete (cliente) ou a primeira entrega (fretista) */
 const META_IND=10;
 const indicados=u=>db.users.filter(x=>x.indicadoPor===u.id);
@@ -119,7 +123,7 @@ function etaTxt(f,quem){const e=eta(f);if(!e)return '';const m=e.min<60?`${e.min
 /* fotos: reduz para caber no aparelho (cerca de 30 KB cada) */
 function comprimir(file,max=560,q=.6){return new Promise((ok,er)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);ok(c.toDataURL('image/jpeg',q))};img.onerror=()=>{URL.revokeObjectURL(url);er()};img.src=url})}
 const thumbs=(fotos,fid,k)=>fotos?.length?`<div class="thumbs">${fotos.map((x,i)=>`<button type="button" class="thumb" data-a="verFoto" data-id="${esc(fid)}" data-k="${k}" data-i="${i}" aria-label="Ver foto ${i+1}"><img src="${x}" alt=""></button>`).join('')}</div>`:'';
-function rateDriver(f,n){f.nota=n;const d=U(f.fretistaId);if(d){d.rating=(d.rating*d.nr+n)/(d.nr+1);d.nr++}}
+function rateDriver(f,n){f.nota=n;if(ONLINE&&f.fretistaId)rpcDepois('avaliar',{alvo:f.fretistaId,nota:n});const d=U(f.fretistaId);if(d){d.rating=(d.rating*d.nr+n)/(d.nr+1);d.nr++}}
 /* andamento da ida até a entrega (0 a 1): sempre pelo GPS do celular do fretista. Os fretistas de demonstração (robôs) andam pelo tempo */
 const clamp=v=>Math.max(0,Math.min(1,v));
 const dpos=f=>{const d=f.fretistaId&&U(f.fretistaId);return d&&!d.bot&&d.pos?d.pos:null};
@@ -254,7 +258,7 @@ function drawCtx(ctx){if(!MM)return;if(ctx==='demo')demoPerto();const refit=ctx!
   L.marker(ll(f.o),{icon:pinIcon('A',1)}).bindTooltip(...tip('Coleta')).addTo(mmLayer);L.marker(ll(f.d),{icon:pinIcon('B')}).bindTooltip(...tip(`Entrega · ${String(f.km).replace('.',',')} km`)).addTo(mmLayer);pts=c.slice();{const p=user()?.pos||MYPOS;if(p)desenhaIda(f,p,pts)}ensureRoute(f)}}
  if(refit){MM.stop();if(pts.length>1)MM.fitBounds(L.latLngBounds(pts),{padding:[60,60],maxZoom:16,animate:false});else if(pts.length===1)MM.setView(pts[0],14,{animate:false});else MM.setView(here(),MYPOS?13:12,{animate:false})}}
 function ensureRoute(f){if(f.id==='demo'){if(f.route||tried.has('demo')||GEO===false)return}else if(f.route||tried.has(f.id)||GEO===false)return;tried.add(f.id);
- getRoute(f.o,f.d).then(r=>{if(!r)return;if(f.id==='demo')DEMOF.route=r.coords;else{sync();const x=F(f.id);if(!x)return;x.route=r.coords;save()}if(mmKey===f.id||mmKey.endsWith(':'+f.id)){const k=mmKey;mmKey='';drawCtx(k)}})}
+ getRoute(f.o,f.d).then(r=>{if(!r)return;if(f.id==='demo')DEMOF.route=r.coords;else{sync();const x=F(f.id);if(!x)return;x.route=r.coords;if(!ONLINE||x.clienteId===me||x.fretistaId===me)save()}if(mmKey===f.id||mmKey.endsWith(':'+f.id)){const k=mmKey;mmKey='';drawCtx(k)}})}
 function tickTrucks(){if(!truckM||!truckF)return;let p;if(truckF.id==='demo')p=RM?.45:(now()%18000)/18000;else{const f=F(truckF.id);if(f)truckF=f;const dp=dpos(truckF);if(dp&&ACTIVE.includes(truckF.status))return truckM.setLatLng([dp.lat,dp.lng]);p=prog(truckF)}truckM.setLatLng(alongR(routeOf(truckF),p))}
 /* região: cliente só pede e fretista só vê e aceita fretes com a coleta a até 70 km de onde a pessoa está (GPS) */
 const RAIO=70;
@@ -262,7 +266,7 @@ const distKm=(u,p)=>u?.pos&&p?hav([u.pos.lat,u.pos.lng],ll(p)):Infinity;
 const naRegiao=(u,f)=>distKm(u,f.o)<=RAIO;
 const kmTxt=k=>String(Math.round(k)).replace('.',',')+' km';
 const PRIOR=30000;
-const availFor=u=>db.fretes.filter(f=>f.status==='aberto'&&f.clienteId!==u.id&&elig(u,f)&&naRegiao(u,f)&&(f.teste||ehPro(u)||now()-f.criado>=PRIOR));
+const availFor=u=>db.fretes.filter(f=>f.status==='aberto'&&(f.clienteId!==u.id||f.teste)&&elig(u,f)&&naRegiao(u,f)&&(f.teste||ehPro(u)||now()-f.criado>=PRIOR));
 /* filtros escolhidos pelo motorista: distância até a coleta, valor mínimo que ele recebe e tipo de serviço */
 /* o fretista só vê quanto ele recebe; a comissão da plataforma não aparece para ele */
 const pctDe=u=>ehPro(u)?proCfg().pct:db.config.comissao;
@@ -335,8 +339,8 @@ V.home=()=>`
  <div class="card hl"><span class="vi">${vehIcon('tres4')}</span><b>Mudança</b><span class="sm">Residencial ou comercial, com ajudantes, montagem de móveis e embalagem</span></div></div></section>
 <section class="wrap two" style="padding-top:0"><div><h2>Para quem contrata</h2>${steps(['Cadastre-se com nome, telefone e CPF','Informe coleta, entrega, o que vai levar e o veículo','Receba propostas e escolha por preço, nota e veículo','Acompanhe no mapa e libere o pagamento com o PIN de entrega'])}</div>
  <div><h2>Para quem faz frete</h2>${steps(['Cadastre CNH, veículo, capacidade em kg e m³','Fique online e veja só os pedidos que cabem no seu veículo','Aceite pelo valor oferecido ou mande sua contraproposta','Conclua a entrega e receba na sua carteira, com saque por Pix'])}</div></section>
-<section class="wrap"><h2>Contas de demonstração</h2><p class="mut">Senha: 1234. Abra duas abas, uma como cliente e outra como fretista, para ver os dois lados conversando em tempo real.</p>
- <div class="row">${[['cliente@demo','Entrar como cliente'],['fretista@demo','Entrar como fretista'],].map(([e,l])=>`<button class="ghost" data-a="demo" data-e="${e}">${l}</button>`).join('')}</div></section>
+${ONLINE?'':`<section class="wrap"><h2>Contas de demonstração</h2><p class="mut">Senha: 1234. Abra duas abas, uma como cliente e outra como fretista, para ver os dois lados conversando em tempo real.</p>
+ <div class="row">${[['cliente@demo','Entrar como cliente'],['fretista@demo','Entrar como fretista'],].map(([e,l])=>`<button class="ghost" data-a="demo" data-e="${e}">${l}</button>`).join('')}</div></section>`}
 <footer class="band dark"><div class="wrap sm" style="padding:24px 20px">Gofrete · protótipo · os dados ficam salvos só neste navegador</div></footer>`;
 
 V.alogin=()=>`<div class="narrow"><h1 class="h2">Painel administrativo</h1><p class="mut">Acesso restrito à equipe Gofrete.</p><form data-f="alogin">
@@ -356,7 +360,7 @@ V.cadCli=()=>`<div class="narrow"><h1 class="h2">Cadastro de cliente</h1><p clas
  <label for="k_nome">Nome completo</label><input id="k_nome" required autocomplete="name">
  <div class="g2"><div><label for="k_tel">Celular</label><input id="k_tel" type="tel" required placeholder="(11) 90000-0000" autocomplete="tel"></div><div><label for="k_cpf">CPF</label><input id="k_cpf" required inputmode="numeric" placeholder="000.000.000-00"></div></div>
  <label for="k_email">E-mail</label><input id="k_email" type="email" required autocomplete="email">
- <label for="k_senha">Senha</label><input id="k_senha" type="password" required minlength="4" autocomplete="new-password">
+ <label for="k_senha">Senha</label><input id="k_senha" type="password" required minlength="6" autocomplete="new-password">
  <label for="k_indic">Código de indicação (opcional)</label><input id="k_indic" placeholder="Ex.: GO1A2B" style="text-transform:uppercase" autocomplete="off">
  <label class="chk"><input type="checkbox" id="k_termos" required> Li e aceito os termos de uso e a política de privacidade</label>
  <button class="pri full big">Criar conta</button></form></div>`;
@@ -368,7 +372,7 @@ V.cadFre=()=>{const t='van',v=VT[t];return `<div class="narrow"><h1 class="h2">C
  <label for="c_nasc">Data de nascimento</label><input id="c_nasc" type="date" required>
  <label for="c_cidade">Região onde atende</label><input id="c_cidade" placeholder="Ex.: Zona Sul de São Paulo e ABC">
  <label for="c_email">E-mail</label><input id="c_email" type="email" required autocomplete="email">
- <label for="c_senha">Senha</label><input id="c_senha" type="password" required minlength="4" autocomplete="new-password"></fieldset>
+ <label for="c_senha">Senha</label><input id="c_senha" type="password" required minlength="6" autocomplete="new-password"></fieldset>
  <fieldset><legend>Habilitação</legend><div class="g2"><div><label for="c_cnh">Número da CNH</label><input id="c_cnh" required inputmode="numeric" placeholder="11 dígitos"></div>
  <div><label for="c_cat">Categoria</label><select id="c_cat">${['A','B','AB','C','AC','D','AD','E','AE'].map(c=>`<option ${c==='B'?'selected':''}>${c}</option>`).join('')}</select></div></div>
  <label for="c_val">Validade da CNH</label><input id="c_val" type="date" required></fieldset>
@@ -610,7 +614,7 @@ V.config=()=>{const c=db.config;return admWrap(`<div style="max-width:640px"><h1
   <div class="row" style="flex-wrap:nowrap;margin-top:6px"><input id="dyr_t" placeholder="Ex.: Centro, Guarulhos" class="grow" style="width:auto"><input id="dyr_m" type="number" min="0.5" max="2.5" step="0.05" value="1.1" style="width:90px" aria-label="Multiplicador da região"><button type="button" class="ghost" data-a="dynAdd">Adicionar</button></div>`})()}
  <button class="pri full">Salvar tarifa dinâmica</button></form>
  <form data-f="procfg" class="card"><h3 style="margin:0">Gofrete Pro (plano para fretistas)</h3><div class="g2"><div><label for="pro_p">Mensalidade (R$)</label><input id="pro_p" type="number" min="0" step="0.1" value="${proCfg().preco}"></div><div><label for="pro_c">Comissão para Pro (%)</label><input id="pro_c" type="number" min="0" max="40" value="${proCfg().pct}"></div></div><button class="pri full">Salvar plano Pro</button></form>
- <h3 style="margin-top:32px">Dados de demonstração</h3><p class="sm mut">Apaga tudo o que foi criado neste navegador e volta aos dados iniciais.</p><button class="ghost danger" data-a="reset">Restaurar dados de demonstração</button></div>`)};
+ ${ONLINE?'':`<h3 style="margin-top:32px">Dados de demonstração</h3><p class="sm mut">Apaga tudo o que foi criado neste navegador e volta aos dados iniciais.</p><button class="ghost danger" data-a="reset">Restaurar dados de demonstração</button>`}</div>`)};
 
 /* ================= Render ================= */
 let lastKey='';
@@ -650,12 +654,12 @@ function analisar(titulo,checks,onPass,okTxt){let i=0;ANA={running:true};const f
 function setMe(id){me=id;ss.set(SK+'me',id);posParaConta()}
 /* ao entrar numa conta, ela recebe a localização que o aparelho já tem */
 function posParaConta(){const u=user();if(u&&u.role!=='admin'&&MYPOS&&(!u.pos||u.pos.t<MYPOS.t)){u.pos={...MYPOS};save()}}
-function sync(){db=load()||db;normAll()}
+function sync(){if(ONLINE)return;db=load()||db;normAll()}
 
 /* ================= Ações ================= */
 const A={};
 A.go=d=>go(d.v,d.id);
-A.sair=()=>{S.aj=null;setMe(null);S.draft=null;go(ADM?'alogin':'home')};
+A.sair=()=>{if(ONLINE){sb.auth.signOut();db.users=[];db.fretes=[];db.tickets=[];LAST={}}S.aj=null;setMe(null);S.draft=null;go(ADM?'alogin':'home')};
 A.demo=d=>{const u=db.users.find(x=>x.email===d.e&&x.role!=='admin');if(!u)return;setMe(u.id);toast(`Entrou como ${u.nome}`);go(HOME[u.role])};
 A.dset=d=>{const D=S.draft;D[d.k]=d.val;if(d.k==='mud')D.ajud=MUD[d.val].aj;if(d.k==='servico'){D.ajud=d.val==='mudanca'?MUD[D.mud].aj:0}render()};
 A.exemplo=()=>{const eu=user();if(eu?.pos){const o=perto([eu.pos.lat,eu.pos.lng],.2,1),dd=perto([o.lat,o.lng],2,6);Object.assign(S.draft,{o:{...o,label:'Ponto perto de você',sub:'Exemplo',num:''},d:{...dd,label:'Ponto de entrega de exemplo',sub:'Exemplo',num:''},desc:'Geladeira e máquina de lavar',kg:'150',oferta:''});if(S.draft.servico==='frete'){S.draft.veic='utilitario';S.draft.ajud=1}calcRoute();mmKey='';return render()}
@@ -678,7 +682,7 @@ A.pedir=()=>{const u=user(),d=S.draft,km=kmOf(d),veic=vehOf(d),sug=price({...d,k
  if(kg>VT[veic].kg)return toast('O peso passa da capacidade do veículo escolhido.');
  if(d.quando==='agendar'&&!d.data)return toast('Escolha a data e a hora do agendamento.');
  if(of<min)return toast(`A oferta mínima para este frete é ${brl(min)}.`);
- const f={id:'F'+(1001+db.fretes.length)+uid().slice(0,2).toUpperCase(),clienteId:u.id,servico:d.servico,mud:d.mud,veic,o:d.o,d:d.d,route:d.route,km,fotos:d.fotos||[],quando:d.quando,data:d.data,desc:d.desc.trim(),kg,m3:d.servico==='mudanca'?MUD[d.mud].m3:0,ajud:+d.ajud||0,andO:+d.andO||0,andD:+d.andD||0,mont:!!d.mont,emb:!!d.emb,pag:d.pag,sug,oferta:of,propostas:[],chat:[],pin:String(1000+Math.floor(Math.random()*9000)),status:'aberto',criado:now(),log:[{s:'aberto',t:now()}]};
+ const f={id:ONLINE?'F'+(Date.now()%1e7).toString(36).toUpperCase()+uid().slice(0,3).toUpperCase():'F'+(1001+db.fretes.length)+uid().slice(0,2).toUpperCase(),clienteId:u.id,servico:d.servico,mud:d.mud,veic,o:d.o,d:d.d,route:d.route,km,fotos:d.fotos||[],quando:d.quando,data:d.data,desc:d.desc.trim(),kg,m3:d.servico==='mudanca'?MUD[d.mud].m3:0,ajud:+d.ajud||0,andO:+d.andO||0,andD:+d.andD||0,mont:!!d.mont,emb:!!d.emb,pag:d.pag,sug,oferta:of,propostas:[],chat:[],pin:String(1000+Math.floor(Math.random()*9000)),status:'aberto',criado:now(),log:[{s:'aberto',t:now()}]};
  const cr=Math.min(u.credito||0,r2(split(of).cli*.5));if(cr>0){f.cupom=cr;u.credito=r2(u.credito-cr)}
  db.fretes.unshift(f);save();S.draft=null;toast((cr>0?`Desconto de ${brl(cr)} do seu crédito aplicado. `:'')+'Pedido enviado. Os fretistas compatíveis estão sendo avisados.');go('pedido',f.id)};
 A.subir=d=>{const f=F(d.id);if(f?.status!=='aberto')return;f.oferta=r5(f.oferta*1.1);save();toast(`Oferta aumentada para ${brl(f.oferta)}`);render()};
@@ -686,7 +690,7 @@ A.aceitarProp=d=>{const f=F(d.id);if(f?.status!=='aberto')return toast('Este ped
  const dv=U(p.fid);if(dv&&!dv.bot&&(!podePegar(dv).ok||!naRegiao(dv,f))){p.st='recusada';save();render();return toast(`${dv.nome.split(' ')[0]} acabou de pegar outra viagem. Escolha outra proposta.`)}
  assign(f,p.fid,p.valor);f.propostas.forEach(q=>q.st=q===p?'aceita':'recusada');save();toast(`${U(p.fid).nome} confirmado. Acompanhe pelo mapa.`);render()};
 A.cancelar=d=>{const f=F(d.id);if(!f||!['aberto','aceito','coleta','carregando'].includes(f.status))return;const tx=taxaCancel(f);openModal(`<h3>Cancelar este pedido?</h3><p class="mut">${tx?`O fretista já está a caminho. Será cobrada a <b>taxa de cancelamento de ${brl(tx.v)}</b> (15% do valor, mínimo R$ 15), que cobre o deslocamento dele.`:f.status==='aceito'?'O fretista ainda não saiu para a coleta, então não há custo.':'Nenhum valor foi cobrado.'}</p><div class="row"><button class="danger ghost" data-a="cancelarOk" data-id="${esc(f.id)}">Sim, cancelar</button><button data-a="closeM">Voltar</button></div>`)};
-A.cancelarOk=d=>{const f=F(d.id);if(f&&['aberto','aceito','coleta','carregando'].includes(f.status)){const tx=taxaCancel(f);if(tx){f.taxaCanc=tx;const dv=U(f.fretistaId);if(dv)dv.saldo=r2((dv.saldo||0)+tx.fre)}
+A.cancelarOk=d=>{const f=F(d.id);if(f&&['aberto','aceito','coleta','carregando'].includes(f.status)){const tx=taxaCancel(f);if(tx){f.taxaCanc=tx;const dv=U(f.fretistaId);if(dv)dv.saldo=r2((dv.saldo||0)+tx.fre);if(ONLINE)rpcDepois('creditar_taxa',{p_frete:f.id})}
  if(f.cupom){const c=U(f.clienteId);if(c)c.credito=r2((c.credito||0)+f.cupom);f.cupom=0}setSt(f,'cancelado');save();toast(tx?`Pedido cancelado. Taxa de ${brl(tx.v)} cobrada.`:'Pedido cancelado.')}closeModal();render()};
 A.closeM=closeModal;
 A.anaOk=()=>{closeModal();const u=user();if(u&&S.view==='cadFre')go('disp');else render()};
@@ -724,13 +728,13 @@ A.aceitarDireto=d=>{const u=user(),f=F(d.id);if(f?.status!=='aberto')return toas
  assign(f,u.id,f.oferta);f.propostas.forEach(q=>q.st='recusada');save();toast(pp.fila?'Pedido aceito como sua próxima viagem.':'Frete aceito! Vá até o endereço de coleta.');go('atual')};
 A.avancar=d=>{const f=F(d.id),nx=NEXT[f?.status];if(!nx)return;const u=user();if(ativas(u)[0]!==f)return toast('Termine a viagem atual antes de começar a próxima.');
  if(nx[0]==='pin'&&!chegou(f))return toast('Você só pode finalizar quando chegar ao endereço de entrega.');
- if(nx[0]==='pin'){const c=U(f.clienteId);return openModal(`<h3>Finalizar entrega</h3><p class="mut">Peça ao cliente o PIN de 4 dígitos que aparece no app dele.</p>${c?.bot?`<p class="sm">Cliente de demonstração: o PIN é <b>${esc(f.pin)}</b>.</p>`:''}<label for="pin_in">PIN</label><input id="pin_in" inputmode="numeric" maxlength="4" autocomplete="off"><label for="ent_foto">Foto da carga entregue</label><input id="ent_foto" type="file" accept="image/*" capture="environment"><p class="sm mut" style="margin:4px 0 0">Obrigatória. Protege você e o cliente se houver reclamação.</p><div class="row" style="margin-top:12px"><button class="pri" data-a="pinOk" data-id="${esc(f.id)}">Confirmar entrega</button><button data-a="closeM">Voltar</button></div>`)}
+ if(nx[0]==='pin'){const c=U(f.clienteId);return openModal(`<h3>Finalizar entrega</h3><p class="mut">Peça ao cliente o PIN de 4 dígitos que aparece no app dele.</p>${(c?.bot||f.teste&&f.pin)?`<p class="sm">Pedido de teste: o PIN é <b>${esc(f.pin)}</b>.</p>`:''}<label for="pin_in">PIN</label><input id="pin_in" inputmode="numeric" maxlength="4" autocomplete="off"><label for="ent_foto">Foto da carga entregue</label><input id="ent_foto" type="file" accept="image/*" capture="environment"><p class="sm mut" style="margin:4px 0 0">Obrigatória. Protege você e o cliente se houver reclamação.</p><div class="row" style="margin-top:12px"><button class="pri" data-a="pinOk" data-id="${esc(f.id)}">Confirmar entrega</button><button data-a="closeM">Voltar</button></div>`)}
  setSt(f,nx[0]);save();toast(ST[f.status]);render()};
-A.pinOk=async d=>{const f=F(d.id),v=$('#pin_in').value.trim(),arq=$('#ent_foto').files?.[0];if(!f||f.status!=='transito')return closeModal();if(!chegou(f)){closeModal();return toast('Você só pode finalizar quando chegar ao endereço de entrega.')}if(v!==f.pin)return toast('PIN incorreto. Confira com o cliente.');
+A.pinOk=async d=>{const f=F(d.id),v=$('#pin_in').value.trim(),arq=$('#ent_foto').files?.[0];if(!f||f.status!=='transito')return closeModal();if(!chegou(f)){closeModal();return toast('Você só pode finalizar quando chegar ao endereço de entrega.')}if(f.pin?v!==f.pin:!(ONLINE&&(await sb.rpc('conferir_pin',{p_frete:f.id,p_pin:v})).data===true))return toast('PIN incorreto. Confira com o cliente.');
  if(!arq)return toast('Tire uma foto da carga entregue.');let foto;try{foto=await comprimir(arq)}catch(e){return toast('Não foi possível ler a foto. Tente outra.')}
  sync();const g=F(d.id);if(g?.status!=='transito')return closeModal();g.fotoEntrega=foto;concluir(g);save();closeModal();toast(`Entrega concluída. ${brl(splitF(g).fre)} creditados na sua carteira.`);render();avaliarCliente(g.id)};
 function avaliarCliente(id){const f=F(id),c=U(f?.clienteId);if(!f||f.notaCli)return;openModal(`<h3>Como foi o cliente ${esc(c?.nome?.split(' ')[0]||'')}?</h3><p class="sm mut">Sua avaliação ajuda outros fretistas.</p><div class="stars row">${[1,2,3,4,5].map(n=>`<button data-a="rateCli" data-id="${esc(id)}" data-n="${n}" aria-label="${n} estrela(s)">★</button>`).join('')}</div><button class="ghost full" data-a="closeM">Avaliar depois</button>`)}
-function rateCli(f,n){f.notaCli=n;const c=U(f.clienteId);if(c){c.nr=c.nr||0;c.rating=((c.rating||5)*c.nr+n)/(c.nr+1);c.nr++}}
+function rateCli(f,n){f.notaCli=n;if(ONLINE)rpcDepois('avaliar',{alvo:f.clienteId,nota:n});const c=U(f.clienteId);if(c){c.nr=c.nr||0;c.rating=((c.rating||5)*c.nr+n)/(c.nr+1);c.nr++}}
 A.rateCli=d=>{const f=F(d.id);if(!f||f.notaCli)return closeModal();rateCli(f,+d.n);save();closeModal();toast('Obrigado pela avaliação!');render()};
 A.desistir=d=>{const f=F(d.id);if(f?.status!=='aceito')return;f.fretistaId=null;f.valor=undefined;f.propostas=f.propostas.filter(p=>p.fid!==me).map(p=>({...p,st:'pendente'}));setSt(f,'aberto');save();toast('Você saiu da viagem. O pedido voltou para a fila.');render()};
 /* GPS do fretista: fica ligado sempre que ele está online ou em viagem */
@@ -797,12 +801,13 @@ function updM3(){const m=(+$('#c_c').value||0)*(+$('#c_l').value||0)*(+$('#c_a')
 /* formulários */
 const FM={};
 const val=id=>($('#'+id)?.value||'').trim();
-FM.login=()=>{const e=val('l_email').toLowerCase(),p=$('#l_pass').value,u=db.users.find(x=>x.email.toLowerCase()===e&&x.senha===p);if(!u||u.role==='admin')return toast('E-mail ou senha incorretos.');setMe(u.id);toast(`Olá, ${u.nome.split(' ')[0]}!`);go(HOME[u.role])};
-FM.alogin=()=>{const e=val('a_email').toLowerCase(),p=$('#a_pass').value,u=db.users.find(x=>x.email.toLowerCase()===e&&x.senha===p&&x.role==='admin');if(!u)return toast('Acesso negado. Confira e-mail e senha.');setMe(u.id);toast('Painel liberado.');go('painel')};
-const emailUsado=e=>db.users.some(x=>x.email.toLowerCase()===e.toLowerCase());
+FM.login=()=>{if(ONLINE)return entrar(val('l_email').toLowerCase(),$('#l_pass').value,false);const e=val('l_email').toLowerCase(),p=$('#l_pass').value,u=db.users.find(x=>x.email.toLowerCase()===e&&x.senha===p);if(!u||u.role==='admin')return toast('E-mail ou senha incorretos.');setMe(u.id);toast(`Olá, ${u.nome.split(' ')[0]}!`);go(HOME[u.role])};
+FM.alogin=()=>{if(ONLINE)return entrar(val('a_email').toLowerCase(),$('#a_pass').value,true);const e=val('a_email').toLowerCase(),p=$('#a_pass').value,u=db.users.find(x=>x.email.toLowerCase()===e&&x.senha===p&&x.role==='admin');if(!u)return toast('Acesso negado. Confira e-mail e senha.');setMe(u.id);toast('Painel liberado.');go('painel')};
+const emailUsado=e=>db.users.some(x=>(x.email||'').toLowerCase()===e.toLowerCase());
 FM.cadCli=()=>{const e=val('k_email');if(emailUsado(e))return toast('Já existe uma conta com este e-mail.');if(!cpfOk(val('k_cpf')))return toast('CPF inválido.');
  const ic=val('k_indic').toUpperCase(),ref=ic?db.users.find(x=>x.role!=='admin'&&codigoDe(x)===ic):null;if(ic&&!ref)return toast('Código de indicação não encontrado. Confira ou deixe em branco.');
  const u={id:'u'+uid(),role:'cliente',nome:val('k_nome'),tel:val('k_tel'),cpf:val('k_cpf'),email:e,senha:$('#k_senha').value,criado:now(),rating:5,nr:0,saldo:0,credito:ref?BONUS:0,indicadoPor:ref?.id||null};
+ if(ONLINE)return cadastrar(u,()=>{toast(ref?`Conta criada! Você ganhou ${brl(BONUS)} de desconto no primeiro frete.`:'Conta criada! Peça seu primeiro frete.');go('novo')});
  db.users.push(u);save();setMe(u.id);toast(ref?`Conta criada! Você ganhou ${brl(BONUS)} de desconto no primeiro frete.`:'Conta criada! Peça seu primeiro frete.');go('novo')};
 FM.cadFre=()=>{const ic=val('c_indic').toUpperCase(),ref=ic?db.users.find(x=>x.role!=='admin'&&codigoDe(x)===ic):null;if(ic&&!ref)return toast('Código de indicação não encontrado. Confira ou deixe em branco.');const e=val('c_email'),tipo=$('#c_tipo').value,cat=$('#c_cat').value,pl=val('c_placa').toUpperCase().replace(/[-\s]/g,''),kg=+val('c_kg'),dim=[+val('c_c'),+val('c_l'),+val('c_a')],ano=+val('c_ano');
  if(emailUsado(e))return toast('Já existe uma conta com este e-mail.');if(!val('c_modelo'))return toast('Informe marca e modelo do veículo.');
@@ -825,7 +830,7 @@ FM.cadFre=()=>{const ic=val('c_indic').toUpperCase(),ref=ic?db.users.find(x=>x.r
   const u={id:'u'+uid(),role:'fretista',nome:val('c_nome'),tel:val('c_tel'),cpf,nasc:val('c_nasc'),regiao:val('c_cidade'),email:e,senha:$('#c_senha').value,cnh,cnhVal:vd,cat,rntrc:val('c_rntrc'),
    veiculos:[{id:vid,tipo,modelo:val('c_modelo'),placa:pl,ano,kg,dim,m3:r2(dim[0]*dim[1]*dim[2])}],vAtivo:vid,ajud:+$('#c_aj').value,mudanca:$('#c_mud').checked,
    docs:Object.keys(fl).map(i=>$('#'+i).files?.[0]?.name).filter(Boolean),status:'aprovado',auto:true,aprovadoEm:now(),online:true,criado:now(),rating:5,nr:0,saldo:0,indicadoPor:ref?.id||null};
-  db.users.push(u);save();setMe(u.id);render()},'Você já pode ficar online e aceitar pedidos.')};
+  if(ONLINE)return cadastrar(u,()=>render());db.users.push(u);save();setMe(u.id);render()},'Você já pode ficar online e aceitar pedidos.')};
 FM.perfil=()=>{const u=user();u.nome=val('p_nome')||u.nome;u.tel=val('p_tel');if($('#p_reg'))u.regiao=val('p_reg');save();toast('Perfil atualizado.');S.aj=null;go('perfil')};
 function readVeh(pre,tipo){const pl=val(pre+'_placa').toUpperCase().replace('-',''),kg=+val(pre+'_kg'),dim=[+val(pre+'_c'),+val(pre+'_l'),+val(pre+'_a')],ano=+val(pre+'_ano');
  if(!val(pre+'_modelo'))return toast('Informe marca e modelo.');if(!/^[A-Z]{3}\d[A-Z0-9]\d{2}$/.test(pl))return toast('Placa inválida. Use o formato ABC1D23 ou ABC1234.');
@@ -909,7 +914,7 @@ A.aj=d=>{S.aj=d.k||null;render();scrollTo(0,0)};
 A.verTodas=()=>{go('ganhos');setTimeout(()=>document.getElementById('lista_viagens')?.scrollIntoView({block:'start'}),50)};
 A.excluir=()=>{const u=user();if(u.role==='fretista'&&ativas(u).length||db.fretes.some(f=>f.clienteId===u.id&&ACTIVE.includes(f.status)))return toast('Termine as viagens em andamento antes de excluir a conta.');
  openModal(`<h3>Excluir sua conta?</h3><p class="mut">Sua conta e seus dados serão apagados deste aparelho. Não dá para desfazer.</p><div class="row"><button class="red grow" data-a="excluirOk">Excluir conta</button><button data-a="closeM">Voltar</button></div>`)};
-A.excluirOk=()=>{const u=user();closeModal();for(const f of db.fretes)if(f.clienteId===u.id&&f.status==='aberto')setSt(f,'cancelado');db.users=db.users.filter(x=>x.id!==u.id);save();setMe(null);S.aj=null;toast('Sua conta foi excluída.');go('home')};
+A.excluirOk=async()=>{const u=user();closeModal();if(ONLINE){const r=await sb.rpc('excluir_conta');if(r.error)return toast('Não foi possível excluir: '+r.error.message);await sb.auth.signOut();db.users=[];db.fretes=[];LAST={};setMe(null);S.aj=null;toast('Sua conta foi excluída.');return go('home')}for(const f of db.fretes)if(f.clienteId===u.id&&f.status==='aberto')setSt(f,'cancelado');db.users=db.users.filter(x=>x.id!==u.id);save();setMe(null);S.aj=null;toast('Sua conta foi excluída.');go('home')};
 A.recusar=d=>{const u=user();u.recusados=[...(u.recusados||[]).slice(-200),d.id];if(S.req===d.id)S.req=null;save();toast('Pedido recusado. Ele não aparece mais para você.');render()};
 A.ofRecusar=d=>{clearInterval(OFT);OFERTA=null;closeModal();A.recusar(d)};
 /* instalar o Gofrete na tela de início */
@@ -934,7 +939,7 @@ const TPL=[['moto','frete',['Documentos para cartório','Chaves e documentos','P
 function perto(b,a,z){const r=a+Math.random()*(z-a),g=Math.random()*2*Math.PI;return{lat:r6(b[0]+r*Math.cos(g)/111),lng:r6(b[1]+r*Math.sin(g)/(111*Math.cos(b[0]*Math.PI/180)))}}
 function gerarPedido(eu){const base=eu?.pos?[eu.pos.lat,eu.pos.lng]:SPC,vv=eu&&veh(eu);let op=TPL;
  if(vv)op=TPL.filter(t=>t[0]===vv.tipo&&t[3][0]<=vv.kg&&t[4]<=(+eu.ajud||0)&&(t[1]!=='mudanca'||eu.mudanca&&MUD[t[5]].m3<=vv.m3));if(!op.length)op=TPL;
- const[veic,servico,descs,[k1,k2],aj,mud]=pick(op),o=perto(base,.3,3),d=perto([o.lat,o.lng],2,12),cli=pick(db.users.filter(x=>x.role==='cliente'&&x.bot));
+ const[veic,servico,descs,[k1,k2],aj,mud]=pick(op),o=perto(base,.3,3),d=perto([o.lat,o.lng],2,12),cli=ONLINE?eu:pick(db.users.filter(x=>x.role==='cliente'&&x.bot));
  const P=(p,l)=>({...p,label:l,sub:'Localizando endereço…',num:''});
  const f={id:'T'+uid().toUpperCase(),clienteId:cli.id,servico,mud:mud||'kit',veic,o:P(o,'Local de coleta'),d:P(d,'Local de entrega'),route:null,quando:'agora',data:'',desc:pick(descs),
   kg:Math.min(Math.round(k1+Math.random()*(k2-k1)),vv?vv.kg:1e9),m3:servico==='mudanca'?MUD[mud].m3:0,ajud:aj,andO:0,andD:0,mont:false,emb:false,pag:pick(['pix','cartao']),
@@ -987,6 +992,69 @@ document.addEventListener('toggle',e=>{if(e.target.id==='flt_box')S.fltOpen=e.ta
 document.addEventListener('input',onInput);document.addEventListener('change',onInput);
 addEventListener('storage',e=>{if(e.key===KEY){sync();softRender()}});
 
+/* ================= Servidor (Supabase) ================= */
+let LAST={},ENV=null,ENVP=Promise.resolve(),QUALIF=false;
+const PUBK=['rating','nr','tel','veiculos','vAtivo','ajud','mudanca','pro','status','online','indicadoPor','bonusPago','auto','aprovadoEm','criado'];
+const FORAK=['id','role','nome','pos','senha','bot'];
+function partes(u){const pub={},priv={};for(const k in u){if(FORAK.includes(k)||u[k]===undefined)continue;(PUBK.includes(k)?pub:priv)[k]=u[k]}return{pub,priv}}
+const chk=async q=>{const r=await q;if(r.error)throw r.error;return r.data};
+const semPin=f=>{const{pin,...r}=f;return r};
+function linhaFrete(r){return{...r.dados,id:r.id,clienteId:r.cliente_id,fretistaId:r.fretista_id||null,status:r.status}}
+function erroTxt(e){const m=String(e?.message||e||'');return /Invalid login/i.test(m)?'E-mail ou senha incorretos.':/Email not confirmed/i.test(m)?'Confirme seu e-mail antes de entrar (veja a mensagem que enviamos).':/already registered|already been registered/i.test(m)?'Já existe uma conta com este e-mail.':/Password should be/i.test(m)?'A senha precisa ter pelo menos 6 caracteres.':m||'Erro de conexão.'}
+async function carregar(){
+ const [ps,pv,po,fr,pn,tk,cf,as]=await Promise.all([chk(sb.from('perfis').select('*')),chk(sb.from('perfis_priv').select('*')),chk(sb.from('posicoes').select('*')),
+  chk(sb.from('fretes').select('*').order('criado',{ascending:false}).limit(500)),chk(sb.from('pins').select('*')),chk(sb.from('tickets').select('*')),chk(sb.from('config').select('*').eq('id',1).maybeSingle()),chk(sb.from('assinaturas').select('*'))]);
+ const priv=Object.fromEntries(pv.map(x=>[x.id,x.dados])),pos=Object.fromEntries(po.map(x=>[x.id,{lat:x.lat,lng:x.lng,acc:x.acc||0,t:Date.parse(x.t)}])),pins=Object.fromEntries(pn.map(x=>[x.frete_id,x.pin]));
+ const L={};
+ const users=ps.map(p=>{const u={...p.pub,...(priv[p.id]||{}),id:p.id,role:p.role,nome:p.nome};if(pos[p.id])u.pos=pos[p.id];const pt=partes(u);L['p:'+p.id]=JSON.stringify([u.nome,pt.pub]);if(priv[p.id])L['v:'+p.id]=JSON.stringify(pt.priv);if(u.pos)L['q:'+p.id]=JSON.stringify(u.pos);return u});
+ const fretes=fr.map(r=>{const f=linhaFrete(r);L['f:'+f.id]=JSON.stringify(f);if(pins[f.id]){f.pin=pins[f.id];L['n:'+f.id]='1'}return f});
+ const tickets=tk.map(r=>{const t={...r.dados,st:r.st};L['t:'+t.id]=JSON.stringify(t);return t});
+ db.users=users;db.fretes=fretes;db.tickets=tickets;db.config=cf?.dados||{comissao:15,modelo:'desconto',min:5};L.c=JSON.stringify(db.config);
+ db.assinaturas=as.map(a=>({uid:a.uid,v:+a.v,t:Date.parse(a.t),sid:a.id}));LAST=L;
+ const eu=me&&U(me);if(eu&&MYPOS&&(!eu.pos||eu.pos.t<MYPOS.t))eu.pos={...MYPOS};normAll()}
+function enviar(){clearTimeout(ENV);ENV=setTimeout(descarregar,250)}
+function descarregar(){clearTimeout(ENV);ENVP=ENVP.then(enviarAgora).catch(e=>{toast(erroTxt(e));return carregar().then(()=>render()).catch(()=>{})});return ENVP}
+function rpcDepois(fn,args){setTimeout(()=>{descarregar().then(()=>sb.rpc(fn,args)).then(r=>{if(r?.error)toast(erroTxt(r.error))})},300)}
+async function enviarAgora(){const u=user();if(!u)return;
+ const pt=partes(u),jp=JSON.stringify([u.nome,pt.pub]),jv=JSON.stringify(pt.priv);
+ if(LAST['p:'+u.id]!==jp){await chk(sb.from('perfis').update({nome:u.nome,pub:pt.pub,updated_at:new Date().toISOString()}).eq('id',u.id));LAST['p:'+u.id]=jp}
+ if(LAST['v:'+u.id]!==jv){await chk(sb.from('perfis_priv').upsert({id:u.id,dados:pt.priv,updated_at:new Date().toISOString()}));LAST['v:'+u.id]=jv}
+ if(u.pos){const jq=JSON.stringify(u.pos);if(LAST['q:'+u.id]!==jq){await chk(sb.from('posicoes').upsert({id:u.id,lat:u.pos.lat,lng:u.pos.lng,acc:u.pos.acc||null,t:new Date(u.pos.t||now()).toISOString()}));LAST['q:'+u.id]=jq}}
+ if(u.role==='admin'){for(const x of db.users){if(x.id===u.id)continue;const p2=partes(x),j=JSON.stringify([x.nome,p2.pub]);if(LAST['p:'+x.id]!==j){await chk(sb.from('perfis').update({nome:x.nome,pub:p2.pub}).eq('id',x.id));LAST['p:'+x.id]=j}}
+  const jc=JSON.stringify(db.config);if(LAST.c!==jc){await chk(sb.from('config').update({dados:db.config}).eq('id',1));LAST.c=jc}}
+ for(const f of db.fretes){const r=semPin(f),j=JSON.stringify(r);if(LAST['f:'+f.id]!==j){await chk(sb.rpc('salvar_frete',{p:r}));LAST['f:'+f.id]=j}
+  if(f.pin&&f.clienteId===u.id&&!LAST['n:'+f.id]){const q=await sb.from('pins').insert({frete_id:f.id,pin:f.pin});if(q.error&&q.error.code!=='23505')throw q.error;LAST['n:'+f.id]='1'}}
+ for(const t of db.tickets||[]){const j=JSON.stringify(t);if(LAST['t:'+t.id]!==j){await chk(sb.from('tickets').upsert({id:t.id,frete_id:t.freteId,autor:t.autor,st:t.st,dados:t,updated_at:new Date().toISOString()}));LAST['t:'+t.id]=j}}
+ for(const a of db.assinaturas||[])if(!a.sid&&a.uid===u.id){await chk(sb.from('assinaturas').insert({uid:a.uid,v:a.v}));a.sid=1}}
+async function criarPerfil(u){const pt=partes(u);await chk(sb.from('perfis').insert({id:u.id,role:u.role,nome:u.nome,pub:pt.pub}));await chk(sb.from('perfis_priv').upsert({id:u.id,dados:pt.priv}));
+ LAST['p:'+u.id]=JSON.stringify([u.nome,pt.pub]);LAST['v:'+u.id]=JSON.stringify(pt.priv)}
+async function entrar(email,senha,admin){toast('Entrando…');const r=await sb.auth.signInWithPassword({email,password:senha});if(r.error)return toast(erroTxt(r.error));
+ try{await abrirSessao(r.data.user,admin)}catch(e){toast(erroTxt(e))}}
+async function abrirSessao(au,admin){me=au.id;await carregar();let u=U(au.id);
+ if(!u){const g=au.user_metadata?.gf;if(!g){await sb.auth.signOut();me=null;return toast('Esta conta não tem perfil no Gofrete.')}u={...g,id:au.id};delete u.senha;db.users.push(u);await criarPerfil(u)}
+ if((u.role==='admin')!==!!admin){await sb.auth.signOut();me=null;db.users=[];db.fretes=[];LAST={};return toast(admin?'Acesso negado. Use uma conta de administrador.':'E-mail ou senha incorretos.')}
+ setMe(u.id);normAll();tempoReal();toast(`Olá, ${u.nome.split(' ')[0]}!`);go(HOME[u.role])}
+async function cadastrar(u,depois){const{senha,...g}=u;delete g.id;toast('Criando sua conta…');
+ const r=await sb.auth.signUp({email:u.email,password:senha,options:{data:{gf:g},emailRedirectTo:location.href.split('#')[0]}});
+ if(r.error)return toast(erroTxt(r.error));if(r.data.user&&r.data.user.identities?.length===0)return toast('Já existe uma conta com este e-mail.');
+ if(!r.data.session){closeModal();return openModal(`<h3>Confirme seu e-mail</h3><p>Enviamos um link para <b>${esc(u.email)}</b>. Toque nele e depois entre no Gofrete com seu e-mail e senha.</p><button class="pri full" data-a="closeM">Entendi</button>`)}
+ me=r.data.user.id;try{await carregar();const nu={...g,id:me};db.users.push(nu);await criarPerfil(nu);setMe(me);normAll();tempoReal();closeModal();depois()}catch(e){toast(erroTxt(e))}}
+let CANAL=null;
+function tempoReal(){if(CANAL)return;CANAL=sb.channel('gofrete-'+me)
+ .on('postgres_changes',{event:'*',schema:'public',table:'fretes'},({eventType,new:n,old:o})=>{if(eventType==='DELETE'){db.fretes=db.fretes.filter(f=>f.id!==o.id);return softRender()}
+  const f=linhaFrete(n),i=db.fretes.findIndex(x=>x.id===f.id);LAST['f:'+f.id]=JSON.stringify(f);if(i>=0){if(db.fretes[i].pin)f.pin=db.fretes[i].pin;db.fretes[i]=f}else db.fretes.unshift(f);softRender()})
+ .on('postgres_changes',{event:'*',schema:'public',table:'perfis'},({eventType,new:n,old:o})=>{if(eventType==='DELETE'){db.users=db.users.filter(x=>x.id!==o.id);return softRender()}
+  let u=U(n.id);if(!u){u={id:n.id};db.users.push(u)}if(n.id===me&&!ADM){/* o próprio perfil só muda por funções do servidor (nota) */u.rating=n.pub.rating;u.nr=n.pub.nr;u.bonusPago=n.pub.bonusPago}else Object.assign(u,n.pub,{role:n.role,nome:n.nome});
+  LAST['p:'+n.id]=JSON.stringify([u.nome,partes(u).pub]);softRender()})
+ .on('postgres_changes',{event:'*',schema:'public',table:'posicoes'},({new:n})=>{if(!n||n.id===me)return;const u=U(n.id);if(u){u.pos={lat:n.lat,lng:n.lng,acc:n.acc||0,t:Date.parse(n.t)};LAST['q:'+n.id]=JSON.stringify(u.pos)}})
+ .on('postgres_changes',{event:'*',schema:'public',table:'tickets'},({new:n})=>{if(!n?.dados)return;const t={...n.dados,st:n.st};db.tickets=db.tickets||[];const i=db.tickets.findIndex(x=>x.id===t.id);if(i>=0)db.tickets[i]=t;else db.tickets.unshift(t);LAST['t:'+t.id]=JSON.stringify(t);softRender()})
+ .on('postgres_changes',{event:'*',schema:'public',table:'config'},({new:n})=>{if(n?.dados){db.config=n.dados;LAST.c=JSON.stringify(n.dados);softRender()}})
+ .subscribe()}
+/* créditos e indicação calculados no servidor: atualiza saldo e crédito de vez em quando */
+async function atualizarPriv(){const u=user();if(!u)return;const r=await sb.from('perfis_priv').select('dados').eq('id',u.id).maybeSingle();if(r.data){const d=r.data.dados;for(const k of['saldo','credito','bonusN'])if(d[k]!==undefined)u[k]=d[k];LAST['v:'+u.id]=JSON.stringify(partes(u).priv)}}
+function rotinaOnline(){const u=user();if(!u||ADM)return;
+ if(!QUALIF&&!u.bonusPago&&u.indicadoPor&&db.fretes.some(f=>f.status==='entregue'&&(f.clienteId===u.id||f.fretistaId===u.id))){QUALIF=true;rpcDepois('indicacao_qualificar',{})}}
+
 /* ================= Início ================= */
 /* contas fixas da equipe: criadas também em navegadores que já têm dados salvos */
 const EXTRA=[
@@ -995,10 +1063,16 @@ const EXTRA=[
 function ensureAccounts(){let ch=normAll();for(const a of EXTRA){const x=db.users.find(x=>x.id===a.id||x.email.toLowerCase()===a.email);
   if(!x){db.users.push({...JSON.parse(JSON.stringify(a)),criado:now(),vx:1});ch=true}
   else if(a.veiculos&&!x.vx){for(const v of a.veiculos)if(!x.veiculos.some(y=>y.placa===v.placa))x.veiculos.push(JSON.parse(JSON.stringify(v)));x.vx=1;ch=true}}for(const u of db.users)if(u.role==='fretista'&&!u.cnhVal){const d=new Date();d.setDate(d.getDate()+(u.id==='mot1'?20:u.bot?900:700));u.cnhVal=d.toISOString().slice(0,10);ch=true}return ch}
-db=load();if(!db){seed();save()}if(ensureAccounts())save();
+if(ONLINE)db={v:2,config:{comissao:15,modelo:'desconto',min:5},users:[],fretes:[],tickets:[],assinaturas:[]};else{db=load();if(!db){seed();save()}if(ensureAccounts())save()}
 function lerHash(){const m=/^#rastreio-([A-Za-z0-9]+)$/.exec(location.hash);if(m){S.view='rastreio';S.sel=m[1];return true}return false}
 addEventListener('hashchange',()=>{if(lerHash())render()});
-function start(h){h=h||{};me=h.me??ss.get(SK+'me');if(!U(me))me=null;S.view=h.view||ss.get(SK+'view')||'home';S.sel=h.sel??ss.get(SK+'sel');S.draft=h.draft&&'o' in h.draft?h.draft:null;
+async function start(h){h=h||{};
+ if(ONLINE){$('#app').innerHTML='<div class="wrap"><p>Carregando o Gofrete…</p></div>';me=null;
+  try{const {data}=await sb.auth.getSession();if(data.session){me=data.session.user.id;await carregar();if(!U(me)||(U(me).role==='admin')!==ADM){me=null}else tempoReal()}}catch(e){me=null;toast('Sem conexão com o servidor. Confira a internet.')}
+  if(me)ss.set(SK+'me',me);else ss.set(SK+'me',null);
+  setInterval(()=>{if(me&&!document.hidden){const ae=document.activeElement;if(!(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)))carregar().then(()=>{rotinaOnline();softRender()}).catch(()=>{})}},45000);
+  setInterval(()=>{if(me)atualizarPriv().then(()=>softRender())},20000)}
+ me=ONLINE?me:(h.me??ss.get(SK+'me'));if(!U(me))me=null;S.view=h.view||ss.get(SK+'view')||'home';S.sel=h.sel??ss.get(SK+'sel');S.draft=h.draft&&'o' in h.draft?h.draft:null;
  if(!U(me)||(U(me).role==='admin')!==ADM)me=null;if(me&&['home','login','cadCli','cadFre','alogin','rastreio'].includes(S.view))S.view=HOME[user().role];if(!ADM&&!lerHash()&&S.view==='rastreio')S.view=me?HOME[user().role]:'home';posParaConta();watchPerm();probeGeo();render();setInterval(tick,2500);setInterval(tickTrucks,500);}
 window.claude?.hot?.snapshot?.(()=>({view:S.view,sel:S.sel,draft:S.draft,me}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
