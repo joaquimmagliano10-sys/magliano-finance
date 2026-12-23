@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../app.css?v=cd36b0cb">
+<link rel="stylesheet" href="../app.css?v=c74ff681">
 </head>
 <body data-mode="admin">
 <header id="top"><div class="brand"><b>Gofrete</b></div></header>
@@ -20,13 +20,14 @@
 <div id="picker" hidden role="dialog" aria-modal="true" aria-labelledby="pk_t">
  <div class="pk-top"><button data-a="pkBack" aria-label="Voltar">←</button><div class="grow"><div class="sm mut" id="pk_t">Local de coleta</div><input id="pk_q" placeholder="Buscar rua, número ou lugar" autocomplete="off" aria-label="Buscar endereço"></div></div>
  <div class="pk-map"><div id="pk_res"></div><div id="pkmap" class="lmap"></div>
-  <div class="pk-pin" id="pk_pin"><svg width="36" height="46" viewBox="0 0 36 46" aria-hidden="true"><path d="M18 45C18 45 3 26 3 17a15 15 0 0 1 30 0c0 9-15 28-15 28z" fill="#0b0b10" stroke="#fff" stroke-width="3"/><circle cx="18" cy="17" r="6" fill="#fff"/></svg></div></div>
+  <div class="pk-pin" id="pk_pin"><svg width="36" height="46" viewBox="0 0 36 46" aria-hidden="true"><path d="M18 45C18 45 3 26 3 17a15 15 0 0 1 30 0c0 9-15 28-15 28z" fill="#0663fc" stroke="#fff" stroke-width="3"/><circle cx="18" cy="17" r="6" fill="#fff"/></svg></div></div>
  <div class="pk-sheet"><span class="sm mut">Arraste o mapa para ajustar o ponto</span><b id="pk_l">Buscando endereço…</b><div class="sm mut" id="pk_s"></div>
   <label for="pk_n">Número e complemento</label><input id="pk_n" placeholder="Ex.: 1200, apto 32, portão azul" autocomplete="off">
   <div class="row" style="margin-top:12px"><button class="ghost" data-a="pkGps">Minha localização</button><button class="pri grow" data-a="pkOk">Confirmar local</button></div></div>
 </div>
+<div id="mapov" hidden role="dialog" aria-modal="true" aria-labelledby="ov_t"><div class="ov-top"><b id="ov_t"></b><button data-a="ovFechar" aria-label="Fechar o mapa">✕</button></div><div class="ov-map"><div id="ovmap" class="lmap"></div></div><div class="ov-bot" id="ov_b"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="../app.js?v=cd36b0cb"></script>
+<script src="../app.js?v=c74ff681"></script>
 </body>
 </html>

@@ -177,10 +177,23 @@ nav{scroll-behavior:auto;overscroll-behavior-x:contain;-webkit-overflow-scrollin
 .solo{max-width:680px;margin:0 auto;padding:22px 20px 60px}
 /* mapa em preto e branco, estilo app de corrida */
 .lmap .leaflet-tile-pane{filter:grayscale(1) contrast(1.08) brightness(1.04)}
-.mpin{background:#0b0b10}.mpin:not(.dk){background:#fff;color:#0b0b10;border-color:#0b0b10;border-radius:6px}
+
 /* campos de data alinhados como os outros (iPhone centraliza por padrão) */
 input[type=date]{display:block;width:100%;min-width:0;-webkit-appearance:none;appearance:none;text-align:left}
 input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
 input:disabled{opacity:.6;cursor:not-allowed}
 .logo{height:30px;width:auto;display:block}.brand{gap:8px}
 .back{width:44px;padding:0;font-size:22px;margin:0 0 14px;display:grid;place-items:center}
+/* pontos de coleta e entrega no azul da marca */
+.mpin,.mpin.dk{background:var(--blue);color:#fff;border-color:#fff}.mpin:not(.dk){border-radius:6px}
+/* online / offline no rodapé da tela de pedidos */
+.onbar{position:fixed;left:16px;bottom:16px;z-index:40;display:flex;align-items:center;gap:14px;background:#0b0b10;color:#fff;border-radius:18px;padding:10px 12px 10px 16px;box-shadow:0 8px 24px rgba(0,0,0,.25);width:min(438px,calc(100vw - 32px))}
+.onbar>span{flex:1;display:flex;flex-direction:column}.onbar .sm{color:#a7afbd}
+.onbar button{width:60px;height:34px;min-height:34px;padding:3px;border-radius:17px;background:#3a4150;position:relative}.onbar button i{display:block;width:28px;height:28px;border-radius:50%;background:#fff;transition:transform .2s}
+.onbar.on button{background:#2fd37f}.onbar.on button i{transform:translateX(26px)}
+.shell .side{padding-bottom:110px}
+/* mapa do percurso de uma viagem */
+#mapov{position:fixed;inset:0;z-index:46;background:var(--bg);display:flex;flex-direction:column}#mapov[hidden]{display:none}
+.ov-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px 10px 16px;border-bottom:1px solid var(--line)}
+.ov-top button{width:44px;padding:0;font-size:20px}.ov-map{position:relative;flex:1;min-height:0}.ov-bot{padding:14px 16px 18px;max-width:640px;width:100%;margin:0 auto}
+body:has(.onbar) #toast{bottom:96px}
