@@ -15,7 +15,8 @@ const VT={
  van:{n:'Van',d:'Mudança pequena, lote de mercadorias',kg:1500,m3:9.8,base:90,km:3.6,t:3,dim:[3.2,1.7,1.8],cnh:'B',ex:'Ducato, Master, Sprinter'},
  hr:{n:'Caminhão leve',d:'Mudança de 2 quartos, paletes',kg:2000,m3:13,base:140,km:4.4,t:4,dim:[3.6,2,1.8],cnh:'B',ex:'HR, Bongo, VUC'},
  tres4:{n:'Caminhão 3/4',d:'Mudança de 3 quartos, carga comercial',kg:4000,m3:21.8,base:230,km:5.4,t:5,dim:[4.5,2.2,2.2],cnh:'C',ex:'Accelo, Delivery 9.170'},
- toco:{n:'Caminhão toco',d:'Casa grande, carga pesada',kg:6000,m3:37,base:340,km:6.8,t:6,dim:[6.5,2.4,2.4],cnh:'C',ex:'Atego, Cargo 1119'}
+ toco:{n:'Caminhão toco',d:'Casa grande, carga pesada',kg:6000,m3:37,base:340,km:6.8,t:6,dim:[6.5,2.4,2.4],cnh:'C',ex:'Atego, Cargo 1119'},
+ tracado:{n:'Caminhão traçado',d:'Carga pesada, 12 m² de carroceria',kg:14000,m3:30,base:460,km:8.4,t:7,dim:[5,2.4,2.5],cnh:'C',ex:'Truck 6x4, Constellation, Atego 2430'}
 };
 const MUD={
  poucos:{n:'Poucos itens',d:'Até 5 móveis',veic:'utilitario',aj:1,m3:2.5},
@@ -192,15 +193,19 @@ function seed(){const T=now(),M=60e3,H=60*M,D=24*H;
 
 /* ================= Desenhos ================= */
 const LOGO=`<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="currentColor"/><polyline points="7,25 15,25 26,10" fill="none" stroke="#0a5cff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="10" r="3.5" fill="#ffb400"/></svg>`;
-function vehIcon(k){const s='fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"',bx='fill="#ffb400" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"';
- const w=c=>c.map(x=>`<circle cx="${x}" cy="25" r="4.5" fill="var(--card)" stroke="currentColor" stroke-width="2.5"/>`).join('');
- const truck=(bw,bh)=>`<rect x="${46-bw}" y="${21-bh}" width="${bw}" height="${bh}" rx="2" ${bx}/><path ${s} d="M46 22V11h7l6 7v4z"/><path stroke="currentColor" stroke-width="2.5" d="M${46-bw} 22h${bw+13}"/>`+w([46-bw+7,53]);
- const b={moto:`<path ${s} d="M12 25l10-10h12l8 10M30 15l-3-6h-5"/><rect x="34" y="5" width="14" height="10" rx="2" ${bx}/>`+w([12,46]),
- carro:`<path ${s} d="M5 23v-6l9-2 7-7h17l9 7 11 2v6z"/>`+w([16,48]),
- utilitario:`<path ${s} d="M5 22V14h26V8h13l9 7h6v7z"/><rect x="7" y="9" width="22" height="9" rx="1" ${bx}/>`+w([16,48]),
- van:`<path ${bx} d="M5 22V8h35l13 8h6v6z"/>`+w([16,48]),
- hr:truck(24,12),tres4:truck(32,15),toco:truck(40,18)}[k];
- return `<svg viewBox="0 0 64 32" aria-hidden="true">${b}</svg>`}
+function vehIcon(k){const L='#2a2a2a',B='#f4f4f4',W='#33475b',A='#0663fc';
+ const rd=x=>`<circle cx="${x}" cy="39" r="6.5" fill="#1d1d1d"/><circle cx="${x}" cy="39" r="2.6" fill="#c8c8c8"/>`,sh=`<ellipse cx="48" cy="45.5" rx="42" ry="2.3" fill="#000" opacity=".13"/>`,st=`stroke="${L}" stroke-width="1.4" stroke-linejoin="round"`;
+ const cab=(x)=>`<path d="M${x} 37V17h13l9 8 5 1q3 1 3 5v6z" fill="${B}" ${st}/><path d="M${x+3} 19.5h9l6 5.5h-15z" fill="${W}"/>`;
+ const bau=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="${B}" ${st}/><rect x="${x}" y="${y+h-4}" width="${w}" height="2.2" fill="${A}"/>`;
+ const v={moto:`${sh}<rect x="12" y="11" width="22" height="16" rx="2" fill="${A}" ${st}/><path d="M22 39L33 28h18l9 7" fill="none" stroke="${L}" stroke-width="3.2" stroke-linecap="round"/><rect x="34" y="23" width="17" height="4.5" rx="2.2" fill="${L}"/><path d="M60 36l6-19m-4 0h8" fill="none" stroke="${L}" stroke-width="3" stroke-linecap="round"/>${rd(22)}${rd(70)}`,
+  carro:`${sh}<path d="M7 37v-8q1-5 8-6l12-1 11-9h22l13 9 12 2q4 1 4 6v7z" fill="${B}" ${st}/><path d="M40 15h11v7H31zM54 15h6l10 7H54z" fill="${W}"/><path d="M52 23v12" stroke="${L}" stroke-width="1" opacity=".4"/>${rd(24)}${rd(74)}`,
+  utilitario:`${sh}<path d="M5 37V24h44v-1l7-10h15l10 10 7 1q3 1 3 6v7z" fill="${B}" ${st}/><path d="M58 15h12l7 8H58z" fill="${W}"/><path d="M5 24h44" stroke="${L}" stroke-width="1.4"/><rect x="7" y="21" width="40" height="3" fill="${A}"/>${rd(22)}${rd(77)}`,
+  van:`${sh}<path d="M5 37V11q0-4 4-4h58l14 13 8 3q3 1 3 6v8z" fill="${B}" ${st}/><path d="M69 10l11 10H69zM12 11h14v8H12zM30 11h14v8H30zM48 11h14v8H48z" fill="${W}"/><rect x="5" y="27" width="62" height="2.2" fill="${A}"/>${rd(21)}${rd(77)}`,
+  hr:`${sh}${bau(4,9,58,26)}${cab(64)}${rd(20)}${rd(78)}`,
+  tres4:`${sh}${bau(3,6,60,29)}${cab(64)}${rd(18)}${rd(31)}${rd(78)}`,
+  toco:`${sh}${bau(2,3,61,32)}${cab(64)}${rd(16)}${rd(30)}${rd(79)}`,
+  tracado:`${sh}${bau(1,3,62,32)}${cab(64)}${rd(11)}${rd(25)}${rd(39)}${rd(79)}`}[k]||'';
+ return `<svg viewBox="0 0 96 48" aria-hidden="true">${v}</svg>`}
 const TRUCK=`<svg width="40" height="30" viewBox="0 0 40 30" aria-hidden="true"><rect x="1" y="4" width="25" height="17" rx="3" fill="#ffb400" stroke="#0b0b10" stroke-width="2"/><path d="M26 9h7l5 6v6H26z" fill="#fff" stroke="#0b0b10" stroke-width="2"/><circle cx="9" cy="23" r="4" fill="#0b0b10"/><circle cx="31" cy="23" r="4" fill="#0b0b10"/></svg>`;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SPC=[-23.5505,-46.6333];
@@ -454,7 +459,7 @@ function indicCard(u){const n=indicados(u),ok=n.filter(x=>x.bonusPago).length,fx
 const GEAR='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.3 2.9a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1L11 21h4l.3-2.9a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z"/></svg>';
 V.perfil=u=>{const fr=u.role==='fretista';
  return shell(`<div class="row sb"><h1 class="h2" style="margin:0">Perfil</h1><button class="ghost gear" data-a="go" data-v="ajustes" aria-label="Configurações">${GEAR}</button></div>
- <div class="card prop" style="margin-top:14px"><label class="av avbig" for="p_foto" title="Trocar foto">${avatar(u)}<span class="avcam" aria-hidden="true">+</span></label><input id="p_foto" type="file" accept="image/*" class="vh" aria-label="Escolher foto de perfil"><div class="grow"><b style="font-size:20px">${esc(u.nome)}</b><div class="sm">★ ${(u.rating||5).toFixed(2)}${u.nr?` · ${u.nr} avaliações`:''}</div><div class="sm"><label for="p_foto" style="color:var(--blue);font-weight:700;cursor:pointer">${u.foto?'Trocar foto':'Adicionar foto'}</label>${u.foto?` · <a href="#" data-a="fotoRem">Remover</a>`:''}${fr&&ehPro(u)?' · <span class="pill pro">Pro</span>':''}</div></div></div>
+ <div class="card prop" style="margin-top:14px"><button type="button" class="av avbig" data-a="fotoMenu" aria-label="Editar foto de perfil">${avatar(u)}<span class="avcam" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg></span></button><input id="p_foto" type="file" accept="image/*" class="vh" aria-label="Escolher foto da galeria"><input id="p_foto_cam" type="file" accept="image/*" capture="user" class="vh" aria-label="Tirar foto"><div class="grow"><b style="font-size:20px">${esc(u.nome)}</b><div class="sm">★ ${(u.rating||5).toFixed(2)}${u.nr?` · ${u.nr} avaliações`:''}</div>${fr&&ehPro(u)?'<div class="sm"><span class="pill pro">Pro</span></div>':''}</div></div>
  <div class="card"><dl><dt>E-mail</dt><dd>${esc(u.email)}</dd><dt>Celular</dt><dd>${esc(u.tel||'—')}</dd><dt>CPF</dt><dd>${esc(u.cpf||'—')}</dd>
   ${fr?`<dt>Nascimento</dt><dd>${dataBR(u.nasc)||'—'}</dd><dt>CNH</dt><dd>${esc(u.cnh||'—')} · categoria ${esc(u.cat||'—')}</dd><dt>Validade da CNH</dt><dd>${dataBR(u.cnhVal)||'—'}</dd><dt>Região</dt><dd>${esc(u.regiao||'—')}</dd>
   <dt>Cadastro</dt><dd>${u.auto?'Aprovado automaticamente':'Aprovado'}${u.aprovadoEm?' em '+new Date(u.aprovadoEm).toLocaleDateString('pt-BR'):''}</dd>`:''}
@@ -470,7 +475,7 @@ V.ajustes=u=>{const a=S.aj,volta=`<button class="ghost" data-a="aj" data-k="">�
  else if(a==='indicar')b=`${volta}<h1 class="h2" style="margin-top:12px">Indicar amigos</h1>${indicCard(u)}`;
  else if(a==='resgatar')b=`${volta}<h1 class="h2" style="margin-top:12px">Resgatar código</h1>${u.indicadoPor?`<div class="card">Você já usou o código de ${esc(U(u.indicadoPor)?.nome||'um amigo')} (${esc(codigoDe(U(u.indicadoPor)||{id:''}))}).</div>`
   :`<p class="mut">Recebeu o código de um amigo? Digite aqui.${u.role==='cliente'?` Você ganha ${brl(BONUS)} de desconto no primeiro frete.`:''}</p><form data-f="resgatar"><label for="rg_cod">Código de indicação</label><input id="rg_cod" placeholder="Ex.: GO1A2B" style="text-transform:uppercase" autocomplete="off" required><button class="pri full">Resgatar</button></form>`}`;
- else b=`<h1 class="h2">Configurações</h1><div class="menu">${u.role==='fretista'?`<div class="onrow"><span><b>Receber pedidos</b><span class="sm mut">${u.online?'Você está online':'Você está offline'}</span></span><button data-a="online" class="sw ${u.online?'on':''}" role="switch" aria-checked="${u.online}" aria-label="Receber pedidos"><i></i></button></div>`:''}${[['editar','Editar perfil','Nome, celular e excluir conta'],['indicar','Indicar amigos','Seu código e o progresso das indicações'],['resgatar','Resgatar código','Use o código de um amigo']].map(([k,t,d])=>`<button data-a="aj" data-k="${k}"><b>${t}</b><span class="sm mut">${d}</span></button>`).join('')}
+ else b=`<button type="button" class="ghost back" data-a="go" data-v="perfil" aria-label="Voltar ao perfil">←</button><h1 class="h2">Configurações</h1><div class="menu">${u.role==='fretista'?`<div class="onrow"><span><b>Receber pedidos</b><span class="sm mut">${u.online?'Você está online':'Você está offline'}</span></span><button data-a="online" class="sw ${u.online?'on':''}" role="switch" aria-checked="${u.online}" aria-label="Receber pedidos"><i></i></button></div>`:''}${[['editar','Editar perfil','Nome, celular e excluir conta'],['indicar','Indicar amigos','Seu código e o progresso das indicações'],['resgatar','Resgatar código','Use o código de um amigo']].map(([k,t,d])=>`<button data-a="aj" data-k="${k}"><b>${t}</b><span class="sm mut">${d}</span></button>`).join('')}
   <button data-a="sair" class="sair"><b>Sair da conta</b></button></div>`;
  return shell(b,mapSlot('none'))};
 /* fretista */
@@ -628,7 +633,9 @@ V.config=()=>{const c=db.config;return admWrap(`<div style="max-width:640px"><h1
 /* ================= Render ================= */
 let lastKey='';
 const navFor=u=>u.role!=='fretista'?NAV[u.role]:ativas(u).length?NAV.fretista.filter(x=>x[0]==='disp'||x[0]==='atual'):NAV.fretista.filter(x=>x[0]!=='atual');
-function topbar(u){const nav=u?navFor(u).map(([v,l])=>`<button class="${S.view===v||SUB[S.view]===v?'on':''}" data-a="go" data-v="${v}">${l}${badge(v,u)}</button>`).join(''):'';
+const ICO={disp:'M4 6h16M4 12h16M4 18h10',atual:'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',viagens:'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z',ganhos:'M3 7h18v12H3zM3 11h18M16 15h2',veiculo:'M3 16V7h11v9M14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',perfil:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1.5-4 4.5-6 8-6s6.5 2 8 6',novo:'M12 5v14M5 12h14',pedidos:'M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10'};
+const ico=v=>ICO[v]?`<svg class="tico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[v]}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`:'';
+function topbar(u){const nav=u?navFor(u).map(([v,l])=>`<button class="${S.view===v||SUB[S.view]===v?'on':''}" data-a="go" data-v="${v}">${ico(v)}<span class="tlab">${l}</span>${badge(v,u)}</button>`).join(''):'';
  return `<div class="brand" data-a="go" data-v="${u?HOME[u.role]:ADM?'alogin':'home'}" role="link" tabindex="0"><img src="${ADM?'../':''}logo-full.png" alt="Gofrete" class="logo">${ADM?' <span class="mut" style="font-weight:600">Administração</span>':''}</div><nav aria-label="Menu">${nav}</nav>
  <div class="who">${podeInstalar()?'<button class="ghost" data-a="instalar">Instalar app</button>':''}${u?(u.role==='admin'?`<span class="sm mut">Administrador</span><button class="ghost" data-a="sair">Sair</button>`:''):ADM?'':`<button class="ghost" data-a="go" data-v="login">Entrar</button>`}</div>`}
 function badge(v,u){let n=0;if(v==='pedidos')n=db.fretes.filter(f=>f.clienteId===u.id&&f.status==='aberto'&&f.propostas.some(p=>p.st==='pendente')).length;
@@ -646,7 +653,7 @@ function render(){const keep={};document.querySelectorAll('#app input[id],#app t
   if(aid){const e=document.getElementById(aid);if(e){e.focus();try{if(sel!=null)e.setSelectionRange(sel,sel)}catch(x){}}}}
  lastKey=key;placeMap();gpsEnsure();vigiar()}
 /* atualização automática (robôs, outra aba): não redesenha telas de formulário, para não perder o que a pessoa digitou ou as fotos escolhidas */
-let TOPH='';function setTop(h){if(h===TOPH)return;const n=$('#top nav'),sl=n?n.scrollLeft:0;$('#top').innerHTML=h;TOPH=h;const m=$('#top nav');if(m)m.scrollLeft=sl}
+let TOPH='';function setTop(h){if(h===TOPH)return;const n=$('#top nav'),sl=n?n.scrollLeft:0;$('#top').innerHTML=h;TOPH=h;const m=$('#top nav');if(m&&!matchMedia('(max-width:760px)').matches)m.scrollLeft=sl}
 function softRender(){const ae=document.activeElement,f=['login','alogin','cadCli','cadFre','ajustes'].includes(S.view)||ae&&$('#app').contains(ae)&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)||S.view==='veiculo'&&(S.vAdd||S.vEdit)||!$('#modal').hidden&&$('#modal input');
  if(f){setTop(topbar(user()));vigiar();return}render()}
 function go(v,id){if(v!==S.view)S.aj=null;S.view=v;if(id!==undefined)S.sel=id;S.counter=null;S.req=null;S.vAdd=false;S.vEdit=null;S.todas=false;const ov=$('#mapov');if(ov)ov.hidden=true;ss.set(SK+'view',v);ss.set(SK+'sel',S.sel);render();scrollTo(0,0)}
@@ -955,7 +962,9 @@ A.verCarga=d=>{const f=F(d.id);if(!f)return;const ex=[f.servico==='mudanca'&&(f.
  <dl><dt>Serviço</dt><dd>${tipoNome(f)}</dd><dt>Veículo</dt><dd>${VT[f.veic].n}</dd>${f.kg?`<dt>Peso</dt><dd>${fmtKg(f.kg)}</dd>`:''}${f.m3?`<dt>Volume</dt><dd>${fmtM3(f.m3)}</dd>`:''}<dt>Ajudantes</dt><dd>${f.ajud||'Nenhum'}</dd><dt>Quando</dt><dd>${quandoTxt(f)}</dd><dt>Distância</dt><dd>${fmtKm(f.km)}</dd>${ex.length?`<dt>Extras</dt><dd>${ex.join('<br>')}</dd>`:''}</dl>
  ${f.fotos?.length?`<p class="sm mut" style="margin:12px 0 6px">Fotos da carga</p>${f.fotos.map((x,i)=>`<img src="${x}" alt="Foto ${i+1} da carga" class="fotog">`).join('')}`:'<p class="sm mut" style="margin-top:12px">O cliente não enviou fotos da carga.</p>'}
  <button class="pri full" data-a="closeM">Fechar</button>`)};
-A.fotoRem=()=>{const u=user();delete u.foto;save();toast('Foto removida.');render()};
+A.fotoMenu=()=>{const u=user();openModal(`<h3>Foto de perfil</h3><div class="menu"><button data-a="fotoEditar"><b>Editar foto</b><span class="sm mut">Tirar uma foto ou escolher da galeria</span></button>${u.foto?'<button data-a="fotoRem" class="sair"><b>Remover foto</b></button>':''}</div><button class="ghost full" data-a="closeM">Cancelar</button>`)};
+A.fotoEditar=()=>openModal(`<h3>Editar foto</h3><div class="menu"><label class="mbtn" for="p_foto_cam"><b>Tirar foto</b><span class="sm mut">Usar a câmera</span></label><label class="mbtn" for="p_foto"><b>Escolher da galeria</b><span class="sm mut">Uma foto que já está no celular</span></label></div><button class="ghost full" data-a="closeM">Cancelar</button>`);
+A.fotoRem=()=>{closeModal();const u=user();delete u.foto;save();toast('Foto removida.');render()};
 A.recusar=d=>{const u=user();u.recusados=[...(u.recusados||[]).slice(-200),d.id];if(S.req===d.id)S.req=null;save();toast('Pedido recusado. Ele não aparece mais para você.');render()};
 A.ofRecusar=d=>{clearInterval(OFT);OFERTA=null;closeModal();A.recusar(d)};
 /* instalar o Gofrete na tela de início */
@@ -976,7 +985,8 @@ const TPL=[['moto','frete',['Documentos para cartório','Chaves e documentos','P
  ['van','mudanca',['Mudança de kitnet'],[600,800],2,'kit'],
  ['hr','mudanca',['Mudança de apartamento de 2 quartos'],[1000,1500],2,'q2'],
  ['tres4','frete',['12 paletes de mercadoria','Estoque de loja'],[2000,3800],2],['tres4','mudanca',['Mudança de casa de 3 quartos'],[1800,2500],3,'q3'],
- ['toco','frete',['Máquinas e equipamentos','Carga de material de construção'],[3500,5800],2],['toco','mudanca',['Mudança de casa grande'],[3000,4000],4,'casa']];
+ ['toco','frete',['Máquinas e equipamentos','Carga de material de construção'],[3500,5800],2],['toco','mudanca',['Mudança de casa grande'],[3000,4000],4,'casa'],
+ ['tracado','frete',['Bobinas de aço','Carga de grãos','Blocos e cimento'],[8000,13500],2]];
 function perto(b,a,z){const r=a+Math.random()*(z-a),g=Math.random()*2*Math.PI;return{lat:r6(b[0]+r*Math.cos(g)/111),lng:r6(b[1]+r*Math.sin(g)/(111*Math.cos(b[0]*Math.PI/180)))}}
 function gerarPedido(eu){const base=eu?.pos?[eu.pos.lat,eu.pos.lng]:SPC,vv=eu&&veh(eu);let op=TPL;
  if(vv)op=TPL.filter(t=>t[0]===vv.tipo&&t[3][0]<=vv.kg&&t[4]<=(+eu.ajud||0)&&(t[1]!=='mudanca'||eu.mudanca&&MUD[t[5]].m3<=vv.m3));if(!op.length)op=TPL;
@@ -1023,7 +1033,7 @@ document.addEventListener('submit',e=>{e.preventDefault();sync();FM[e.target.dat
 function onInput(e){const t=e.target,d=S.draft;
  if(t.dataset.d&&d){const k=t.dataset.d;d[k]=t.type==='checkbox'?t.checked:t.value;if(k==='quando'&&e.type==='change')return render();updDraft()}
  if(t.id==='pk_q'&&e.type==='input')pkSearch(t.value);
- if(t.id==='p_foto'&&e.type==='change'){const a=t.files?.[0];if(!a)return;comprimirQ(a,320).then(x=>{sync();const u=user();u.foto=x;save();toast('Foto de perfil atualizada.');render()}).catch(()=>toast('Não foi possível ler a foto.'));return}
+ if((t.id==='p_foto'||t.id==='p_foto_cam')&&e.type==='change'){closeModal();const a=t.files?.[0];if(!a)return;comprimirQ(a,320).then(x=>{sync();const u=user();u.foto=x;save();toast('Foto de perfil atualizada.');render()}).catch(()=>toast('Não foi possível ler a foto.'));return}
  if(t.id==='f_fotos'&&e.type==='change'&&S.draft){const fs=[...t.files].slice(0,3-(S.draft.fotos||[]).length);if(!fs.length)return toast('Máximo de 3 fotos.');
   Promise.all(fs.map(x=>comprimir(x).catch(()=>null))).then(r=>{S.draft.fotos=[...(S.draft.fotos||[]),...r.filter(Boolean)].slice(0,3);t.value='';render()});return}
  if(t.id==='veh_sel'&&e.type==='change'){sync();A.vUsar({id:t.value});render();return}

@@ -208,3 +208,35 @@ body:has(.onbar) #toast{bottom:96px}
 .avbig{position:relative;width:72px;height:72px;font-size:24px;cursor:pointer;overflow:visible}.avbig img{border-radius:50%}
 .avcam{position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:18px;font-weight:800;border:2px solid var(--bg)}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+/* ===== visual enxuto e sólido (estilo app de corrida) ===== */
+:root{--card:light-dark(#f3f3f3,#1b1e24);--line:light-dark(#e5e5e5,#2c3139);--mut:light-dark(#6b6b6b,#a1a7b3)}
+body{font-size:15px;line-height:1.45}
+h1,h2,h3{letter-spacing:-.02em;font-weight:700}.h2{font-size:24px}
+button{border-radius:8px;font-weight:600;padding:10px 14px}
+.pri,.dark{background:var(--ink);color:var(--bg)}.ghost{border:1px solid var(--line)}
+.card{border-radius:10px;padding:12px 14px;margin:8px 0}
+input,select,textarea{border-radius:8px;border:1px solid transparent;background:var(--card)}
+input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:none;background:var(--bg)}
+.pill{border-radius:4px;font-size:12px;padding:2px 8px;font-weight:600}
+.seg{border-radius:10px}.seg button{border-radius:8px}
+.opt{border-radius:10px;background:var(--bg);border:1px solid var(--line)}.opt.on{border:2px solid var(--ink);background:var(--bg)}
+.vi{width:72px;height:36px}.vi svg{width:72px;height:36px}.tag .vi{width:56px;height:28px}.tag .vi svg{width:56px;height:28px}
+.hl{background:light-dark(#fff4d6,#3a3120);color:var(--ink)}
+.req,.pricebox{border-radius:12px}.earn,.carga{border-radius:10px}
+.menu button,.mbtn{border-radius:10px}
+.mbtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px 16px;background:var(--card);cursor:pointer;margin:0}.mbtn b{font-size:17px}
+header#top{min-height:56px;padding:8px 16px}.logo{height:26px}
+nav button{border-radius:8px;padding:8px 12px}nav button.on{background:var(--ink);color:var(--bg)}
+.tico{display:none}
+.avbig{border:0;padding:0;min-height:0;background:var(--blue);color:#fff}
+.avcam{width:26px;height:26px}
+@media(max-width:760px){
+ nav{position:fixed;left:0;right:0;bottom:0;z-index:35;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:4px 4px 6px;gap:0;overflow:hidden;order:0}
+ nav button{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px;min-height:54px;font-size:11px;font-weight:600;color:var(--mut);background:transparent;position:relative}
+ nav button.on{background:transparent;color:var(--ink)}
+ .tico{display:block;width:24px;height:24px}
+ .tlab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+ nav .bdg{position:absolute;top:0;left:56%;margin:0;min-width:18px;height:18px;font-size:11px}
+ body{padding-bottom:72px}#toast{bottom:84px}
+ .mapbox{height:34vh}
+}
