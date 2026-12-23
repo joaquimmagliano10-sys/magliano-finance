@@ -3,6 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html:has(#splash){background:#0663fc}#splash{position:fixed;inset:0;z-index:9999;background:#0663fc;display:grid;place-items:center;overflow:hidden;animation:spOut .4s ease-out 2.2s forwards}
+#splash .spw{position:relative;width:min(262px,76vw);aspect-ratio:900/234}
+#splash img{position:absolute;top:0;height:100%;will-change:transform,opacity,filter}
+#splash .spg{left:0;width:27.78%;--dx:-120px;--dy:-60px;--r:-30deg;animation:spG 1.05s cubic-bezier(.65,0,.35,1) both,spX .6s cubic-bezier(.5,0,.75,0) 1.75s forwards}
+#splash .spl{left:calc(var(--x) / 900 * 100%);width:calc(var(--w) / 900 * 100%);opacity:0;animation:spIn .45s cubic-bezier(.22,1,.36,1) calc(.62s + var(--i) * .04s) both,spX .6s cubic-bezier(.5,0,.75,0) calc(1.8s + var(--i) * .03s) forwards}
+#splash .spl:nth-of-type(2){--dx:-150px;--dy:-130px;--r:-38deg}#splash .spl:nth-of-type(3){--dx:40px;--dy:170px;--r:28deg}#splash .spl:nth-of-type(4){--dx:-60px;--dy:-190px;--r:52deg}
+#splash .spl:nth-of-type(5){--dx:130px;--dy:120px;--r:-24deg}#splash .spl:nth-of-type(6){--dx:-120px;--dy:150px;--r:40deg}#splash .spl:nth-of-type(7){--dx:170px;--dy:-100px;--r:-50deg}#splash .spl:nth-of-type(8){--dx:110px;--dy:-170px;--r:33deg}
+@keyframes spG{0%{opacity:0;transform:translateX(130%) scale(.55)}35%{opacity:1;transform:translateX(130%) scale(1.08)}50%{transform:translateX(130%) scale(1)}100%{opacity:1;transform:none}}
+@keyframes spIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+@keyframes spX{0%{opacity:1;transform:none;filter:blur(0)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(4.5);filter:blur(5px)}}
+@keyframes spOut{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#splash{animation:spOut .3s ease 1s forwards}#splash .spg,#splash .spl{animation:none;opacity:1}}</style>
 <title>Gofrete</title>
 <meta name="claude:search" content="Protótipo de aplicativo de fretes e mudanças sob demanda, no estilo dos apps de transporte por aplicativo. Clientes marcam coleta e entrega num mapa com pino arrastável e busca de endereço, pedem frete escolhendo moto, carro, utilitário, van, caminhão ou mudança, recebem propostas de fretistas e acompanham a viagem num mapa; fretistas cadastram o veículo com capacidade em quilos e metros cúbicos e aceitam pedidos. Um painel de administrador mostra a comissão que a plataforma ganha em cada frete.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -15,14 +27,14 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=56c4002e">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" media="print" onload="this.media=\'all\'">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media=\'all\'">
+<link rel="stylesheet" href="app.css?v=7812dd40">
 <link rel="preload" as="image" href="splash/g.png"><link rel="preload" as="image" href="splash/l0.png"><link rel="preload" as="image" href="splash/l1.png"><link rel="preload" as="image" href="splash/l2.png"><link rel="preload" as="image" href="splash/l3.png"><link rel="preload" as="image" href="splash/l4.png"><link rel="preload" as="image" href="splash/l5.png"><link rel="preload" as="image" href="splash/l6.png">
 </head>
 <body>
-<div id="splash" aria-label="Gofrete" role="img"><div class="sw"><img class="sg" src="splash/g.png" alt=""><img class="sl" src="splash/l0.png" alt="" style="--x:298;--w:128;--i:0"><img class="sl" src="splash/l1.png" alt="" style="--x:430;--w:97;--i:1"><img class="sl" src="splash/l2.png" alt="" style="--x:527;--w:60;--i:2"><img class="sl" src="splash/l3.png" alt="" style="--x:590;--w:55;--i:3"><img class="sl" src="splash/l4.png" alt="" style="--x:645;--w:94;--i:4"><img class="sl" src="splash/l5.png" alt="" style="--x:739;--w:63;--i:5"><img class="sl" src="splash/l6.png" alt="" style="--x:804;--w:96;--i:6"></div></div>
-<script>(function(){var s=document.getElementById("splash");if(!s)return;var t=setTimeout(function(){s.remove()},2800);s.addEventListener("click",function(){clearTimeout(t);s.remove()})})();</script>
+<div id="splash" aria-label="Gofrete" role="img"><div class="spw"><img class="spg" src="splash/g.png" alt=""><img class="spl" src="splash/l0.png" alt="" style="--x:298;--w:128;--i:0"><img class="spl" src="splash/l1.png" alt="" style="--x:430;--w:97;--i:1"><img class="spl" src="splash/l2.png" alt="" style="--x:527;--w:60;--i:2"><img class="spl" src="splash/l3.png" alt="" style="--x:590;--w:55;--i:3"><img class="spl" src="splash/l4.png" alt="" style="--x:645;--w:94;--i:4"><img class="spl" src="splash/l5.png" alt="" style="--x:739;--w:63;--i:5"><img class="spl" src="splash/l6.png" alt="" style="--x:804;--w:96;--i:6"></div></div>
+<script>(function(){var s=document.getElementById("splash");if(!s)return;var t=setTimeout(function(){s.remove();document.documentElement.style.background=""},2800);s.addEventListener("click",function(){clearTimeout(t);s.remove()})})();</script>
 <header id="top"><div class="brand"><b>Gofrete</b></div></header>
 <main id="app"><div class="wrap"><p>Carregando o aplicativo…</p></div></main>
 <div id="modal" hidden></div>
@@ -39,6 +51,6 @@
 <div id="mapov" hidden role="dialog" aria-modal="true" aria-labelledby="ov_t"><div class="ov-top"><b id="ov_t"></b><button data-a="ovFechar" aria-label="Fechar o mapa">✕</button></div><div class="ov-map"><div id="ovmap" class="lmap"></div></div><div class="ov-bot" id="ov_b"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="app.js?v=56c4002e"></script>
+<script src="app.js?v=7812dd40"></script>
 </body>
 </html>

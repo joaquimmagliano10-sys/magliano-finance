@@ -331,16 +331,3 @@ dd{min-width:0;overflow-wrap:anywhere}dd.fit{overflow-wrap:break-word;word-break
 /* os dados do perfil nunca saem do quadro */
 .card dl{max-width:100%;overflow:hidden}.card dd{overflow-wrap:anywhere;word-break:break-word}
 @media(max-width:480px){.card dl{grid-template-columns:minmax(0,6.5em) minmax(0,1fr);column-gap:10px}}
-/* animação de abertura */
-#splash{position:fixed;inset:0;z-index:9999;background:#0663fc;display:grid;place-items:center;overflow:hidden;animation:spOut .4s ease-out 2.2s forwards}
-#splash .sw{position:relative;width:min(262px,76vw);aspect-ratio:900/234}
-#splash img{position:absolute;top:0;height:100%;will-change:transform,opacity,filter}
-#splash .sg{left:0;width:27.78%;--dx:-120px;--dy:-60px;--r:-30deg;animation:spG 1.05s cubic-bezier(.65,0,.35,1) both,spX .6s cubic-bezier(.5,0,.75,0) 1.75s forwards}
-#splash .sl{left:calc(var(--x) / 900 * 100%);width:calc(var(--w) / 900 * 100%);opacity:0;animation:spIn .45s cubic-bezier(.22,1,.36,1) calc(.62s + var(--i) * .04s) both,spX .6s cubic-bezier(.5,0,.75,0) calc(1.8s + var(--i) * .03s) forwards}
-#splash .sl:nth-of-type(2){--dx:-150px;--dy:-130px;--r:-38deg}#splash .sl:nth-of-type(3){--dx:40px;--dy:170px;--r:28deg}#splash .sl:nth-of-type(4){--dx:-60px;--dy:-190px;--r:52deg}
-#splash .sl:nth-of-type(5){--dx:130px;--dy:120px;--r:-24deg}#splash .sl:nth-of-type(6){--dx:-120px;--dy:150px;--r:40deg}#splash .sl:nth-of-type(7){--dx:170px;--dy:-100px;--r:-50deg}#splash .sl:nth-of-type(8){--dx:110px;--dy:-170px;--r:33deg}
-@keyframes spG{0%{opacity:0;transform:translateX(130%) scale(.55)}35%{opacity:1;transform:translateX(130%) scale(1.08)}50%{transform:translateX(130%) scale(1)}100%{opacity:1;transform:none}}
-@keyframes spIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
-@keyframes spX{0%{opacity:1;transform:none;filter:blur(0)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(4.5);filter:blur(5px)}}
-@keyframes spOut{to{opacity:0;visibility:hidden}}
-@media(prefers-reduced-motion:reduce){#splash{animation:spOut .3s ease 1s forwards}#splash .sg,#splash .sl{animation:none;opacity:1}}

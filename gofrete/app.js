@@ -687,7 +687,7 @@ function softRender(){const ae=document.activeElement,f=Date.now()-PICK<90000||[
  if(f){setTop(topbar(user()));vigiar();return}render()}
 function go(v,id){if(v!==S.view)S.aj=null;S.view=v;if(id!==undefined)S.sel=id;S.counter=null;S.req=null;S.vAdd=false;S.vEdit=null;S.todas=false;const ov=$('#mapov');if(ov)ov.hidden=true;ss.set(SK+'view',v);ss.set(SK+'sel',S.sel);render();scrollTo(0,0)}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3800)}
-function openModal(h){const m=$('#modal');m.innerHTML=`<div class="dlg" role="dialog" aria-modal="true">${h}</div>`;m.hidden=false;m.querySelector('input,button')?.focus()}
+function openModal(h){if(document.getElementById('splash')){setTimeout(()=>openModal(h),300);return}const m=$('#modal');m.innerHTML=`<div class="dlg" role="dialog" aria-modal="true">${h}</div>`;m.hidden=false;m.querySelector('input,button')?.focus()}
 function closeModal(){musicaParar();$('#modal').hidden=true;$('#modal').innerHTML=''}
 /* análise automática de cadastro: cada item é conferido e o resultado sai na hora */
 let ANA=null;
