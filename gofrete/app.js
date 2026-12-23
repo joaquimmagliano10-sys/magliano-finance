@@ -310,7 +310,8 @@ function closePicker(){$('#picker').hidden=true}
 
 /* ================= Componentes ================= */
 const COMMAPA=['disp','atual','pedido','rastreio'];
-const shell=(side,map)=>COMMAPA.includes(S.view)?`<div class="shell"><div class="side">${side}</div><div class="mapbox">${map}</div></div>`:`<div class="solo">${side}</div>`;
+const MTIT={disp:'Pedidos',atual:'Viagem atual',pedido:'Meu frete',rastreio:'Acompanhar frete'};
+const shell=(side,map)=>COMMAPA.includes(S.view)?`<h1 class="h2 mtitle">${MTIT[S.view]||''}</h1><div class="shell"><div class="side">${side}</div><div class="mapbox">${map}</div></div>`:`<div class="solo">${side}</div>`;
 const pill=s=>`<span class="pill s-${s}">${ST[s]}</span>`;
 const steps=l=>`<ol class="stp">${l.map(x=>`<li>${x}</li>`).join('')}</ol>`;
 function splitBar(V,cfg){const s=split(V,cfg?.comissao,cfg?.modelo,cfg?.min),tot=s.cli,mod=(cfg?.modelo??db.config.modelo);
@@ -447,7 +448,7 @@ function updDraft(){const d=S.draft;if(!d)return;const p=$('#pbox');if(p)p.inner
 function calcRoute(){const d=S.draft;if(!d?.o||!d?.d)return;d.rkm=0;d.route=null;if(!LOK){d.routing=false;return}const tag=JSON.stringify([ll(d.o),ll(d.d)]);d.rtag=tag;d.routing=true;
  getRoute(d.o,d.d).then(r=>{if(S.draft!==d||d.rtag!==tag)return;d.routing=false;if(r){d.rkm=r.km;d.route=r.coords}updDraft();if(mmKey==='draft'){mmKey='';drawCtx('draft')}})}
 
-V.pedidos=u=>{const l=db.fretes.filter(f=>f.clienteId===u.id);
+V.pedidos=u=>{const l=db.fretes.filter(f=>f.clienteId===u.id&&f.status!=='cancelado');
  return shell(`<h1 class="h2">Meus fretes</h1>${l.map(f=>frRow(f,'pedido')).join('')||`<div class="card">Você ainda não pediu nenhum frete.</div>`}<button class="pri full" data-a="go" data-v="novo">Pedir novo frete</button>`,mapSlot(l[0]?'frete:'+l[0].id:'none'))};
 
 V.pedido=u=>{const f=F(S.sel);if(!f||f.clienteId!==u.id)return shell('<p>Pedido não encontrado.</p>',mapSlot('none'));let b=(f.status==='aberto'?'':`<button type="button" class="ghost back" data-a="go" data-v="pedidos" aria-label="Voltar para Meus fretes">←</button>`)+head(f);
@@ -510,11 +511,11 @@ function reqCard(f,u,busy){const mine=f.propostas.find(p=>p.fid===u.id&&p.st!=='
  :`<div class="row">${busy.fila?'<p class="sm" style="margin:0 0 8px"><b>Este pedido entra como sua próxima viagem</b>, depois da entrega atual.</p>':''}<button class="pri" data-a="aceitarDireto" data-id="${esc(f.id)}">Aceitar e receber ${brl(liq(u,f.oferta))}</button><button class="light" data-a="counter" data-id="${esc(f.id)}">Contraproposta</button><button class="red" data-a="recusar" data-id="${esc(f.id)}">Recusar</button></div>`}</div></div>`}
 V.disp=u=>{if(u.status!=='aprovado')return shell(`<h1 class="h2">Conta bloqueada</h1><p>Sua conta foi bloqueada pela equipe Gofrete e não recebe pedidos no momento. Fale com o suporte para entender o motivo.</p>`,mapSlot('none'));
  const at=ativas(u),ativo=at[0],pp=podePegar(u),abertos=db.fretes.filter(f=>f.status==='aberto'&&f.clienteId!==u.id),cap=abertos.filter(f=>elig(u,f)),reg=availFor(u),ok=availF(u),foraCap=abertos.length-cap.length,foraReg=cap.length-reg.length,foraFlt=reg.length-ok.length,fora=foraCap+foraReg+foraFlt,q=flt(u);if(S.req&&!ok.some(f=>f.id===S.req))S.req=null;
- return shell(`<h1 class="h2" style="margin:0">Pedidos disponíveis</h1>
+ return shell(`<h1 class="h2 dsk" style="margin:0">Pedidos disponíveis</h1>
  <p class="sm mut" style="margin:4px 0 0"><span class="dotst ${u.online?'on':''}"></span>${u.online?'Online':'Offline'} · <a href="#" data-a="abrirAj" style="color:inherit">mudar em Configurações</a></p>
- <div class="card row" style="margin-top:12px"><span class="vi">${vehIcon(veh(u).tipo)}</span><div class="grow"><label for="veh_sel" style="margin:0 0 4px">Veículo em uso</label>
- ${u.veiculos.length>1?`<select id="veh_sel">${u.veiculos.map(v=>`<option value="${esc(v.id)}" ${v.id===veh(u).id?'selected':''}>${esc(v.modelo)} · ${VT[v.tipo].n} · ${esc(v.placa)}</option>`).join('')}</select>`:`<b>${esc(veh(u).modelo)} · ${esc(veh(u).placa)}</b>`}
- <div class="sm mut" style="margin-top:4px">Até ${fmtKg(veh(u).kg)} e ${fmtM3(veh(u).m3)} · ${u.ajud} ajudante(s)${u.mudanca?' · faz mudança':''} · <a href="#" data-a="go" data-v="veiculo">Gerenciar veículos</a></div></div></div>
+ <div class="card" style="margin-top:12px"><div class="row" style="flex-wrap:nowrap"><span class="vi">${vehIcon(veh(u).tipo)}</span><div class="grow"><span class="sm mut">Veículo em uso</span><b style="display:block">${esc(veh(u).modelo)}</b><span class="sm mut">${VT[veh(u).tipo].n} · ${esc(veh(u).placa)} · até ${fmtKg(veh(u).kg)}</span></div>${u.veiculos.length>1?`<button class="ghost" data-a="vehAbrir">${S.vehOpen?'Fechar':'Trocar'}</button>`:''}</div>
+ ${S.vehOpen?`<div class="menu" style="margin-top:10px">${u.veiculos.filter(v=>v.id!==veh(u).id).map(v=>`<button data-a="vehEsc" data-id="${esc(v.id)}"><b>${esc(v.modelo)}</b><span class="sm mut">${VT[v.tipo].n} · ${esc(v.placa)} · até ${fmtKg(v.kg)}</span></button>`).join('')}</div>`:''}
+ <div class="sm mut" style="margin-top:6px">${u.ajud} ajudante(s)${u.mudanca?' · faz mudança':''} · <a href="#" data-a="go" data-v="veiculo">Gerenciar veículos</a></div></div>
  ${GERR||GW==null?gpsCard(u):''}${cnhCard(u)}<p class="sm mut" style="margin:6px 0 0">Você vê pedidos com coleta a até ${COLETA_MAX} km de onde está.</p>
  ${ativo?`<div class="card hl row sb"><div><b>Você está numa viagem: ${ST[ativo.status].toLowerCase()}${ativo.status==='transito'?` · ${Math.round(tp(ativo)*100)}% do caminho`:''}</b>${at[1]?'<div class="sm">E já tem uma próxima viagem na fila.</div>':''}</div><button class="dark" data-a="go" data-v="atual">Ver viagem atual</button></div>`:''}
  ${u.online?`<details class="card" id="flt_box" ${S.fltOpen?'open':''}><summary style="cursor:pointer;font-weight:700">Filtros${q.distD>0||q.min>0||q.tipo!=='todos'?' (aplicados)':''}</summary><form data-f="filtros"><div class="g2">
@@ -526,7 +527,7 @@ V.disp=u=>{if(u.status!=='aprovado')return shell(`<h1 class="h2">Conta bloqueada
  ${S.req&&u.online?`<div class="selbar"><span>Rota do pedido selecionado no mapa</span><button class="light" data-a="allReq">Ver todos</button></div>`:''}
  ${!u.online?`<div class="card">Fique online para ver e aceitar pedidos.</div>`:ok.map(f=>reqCard(f,u,pp)).join('')||`<div class="card">${u.pos?'Nenhum pedido compatível na sua região agora. Novos pedidos aparecem aqui sozinhos.':'Ative a localização para ver os pedidos da sua região.'}</div>`}
 `,mapSlot(u.online?(S.req?'req:'+S.req:'disp'):'none'))};
-V.viagens=u=>{const l=db.fretes.filter(f=>f.fretistaId===u.id&&!ACTIVE.includes(f.status)),at=ativas(u),pend=db.fretes.filter(f=>f.status==='aberto'&&f.propostas.some(p=>p.fid===u.id&&p.st==='pendente'));
+V.viagens=u=>{const l=db.fretes.filter(f=>f.fretistaId===u.id&&!ACTIVE.includes(f.status)&&f.status!=='cancelado'),at=ativas(u),pend=db.fretes.filter(f=>f.status==='aberto'&&f.propostas.some(p=>p.fid===u.id&&p.st==='pendente'));
  return shell(`<h1 class="h2">Minhas viagens</h1>${at.length?`<div class="card hl row sb"><b>${at.length>1?'Você tem uma viagem em andamento e outra na fila.':'Você tem uma viagem em andamento.'}</b><button class="dark" data-a="go" data-v="atual">Ver viagem atual</button></div>`:''}
  ${pend.length?`<h3>Propostas aguardando o cliente</h3>${pend.map(f=>`<div class="card sm"><b>${tipoNome(f)}</b><br>${esc(addr(f.o))} → ${esc(addr(f.d))}<br>Você receberia: ${brl(liq(u,f.propostas.find(p=>p.fid===u.id).valor))}</div>`).join('')}`:''}
  <h3>Histórico</h3><p class="sm mut" style="margin:-4px 0 8px">Toque numa viagem para ver o caminho no mapa.</p>${(S.todas?l:l.slice(0,5)).map(f=>frRow(f,'viagem')).join('')}${l.length>5&&!S.todas?`<button class="dark full" data-a="verTodas">Ver todas as ${l.length} viagens</button>`:''}${l.length?'':`<div class="card">Nenhuma viagem concluída ainda. Veja os <a href="#" data-a="go" data-v="disp">pedidos disponíveis</a>.</div>`}`,mapSlot(l[0]?'frete:'+l[0].id:'none'))};
@@ -626,7 +627,7 @@ V.suporte=()=>{const ts=(db.tickets||[]).slice().sort((a,b)=>(a.st==='aberto'?0:
   ${t.st==='aberto'?`<label for="tr_${t.id}">Resposta para ${esc(a?.nome?.split(' ')[0]||'a pessoa')}</label><textarea id="tr_${t.id}" rows="2"></textarea>
   <div class="row" style="margin-top:8px"><button class="pri" data-a="tkResolver" data-id="${t.id}">Resolver</button><input id="trv_${t.id}" type="number" min="0" step="1" placeholder="Valor do reembolso" style="width:170px"><button class="ghost" data-a="tkResolver" data-id="${t.id}" data-r="1">Resolver com reembolso</button></div>`
   :`${t.resp?`<p class="sm"><b>Resposta:</b> ${esc(t.resp)}</p>`:''}${t.reembolso?`<p class="sm"><b>Reembolso:</b> ${brl(t.reembolso)}</p>`:''}`}</div>`}).join('')||'<div class="card">Nenhum relato até agora.</div>'}`)};
-V.afretes=()=>admWrap(`<h1 class="h2">Todos os fretes</h1>${fretesTable(db.fretes)}`);
+V.afretes=()=>admWrap(`<h1 class="h2">Todos os fretes</h1>${fretesTable(db.fretes.filter(f=>f.status!=='cancelado'))}`);
 V.afretistas=()=>{const l=db.users.filter(x=>x.role==='fretista').sort((a,b)=>(a.status==='pendente'?-1:1)-(b.status==='pendente'?-1:1));
  return admWrap(`<h1 class="h2">Motoristas</h1><table class="stack"><thead><tr><th>Nome</th><th>Veículo</th><th>Capacidade</th><th>Nota</th><th>Status</th><th>Ação</th></tr></thead><tbody>${l.map(d=>`<tr><td>${esc(d.nome)}<br><span class="sm mut">CNH ${esc(d.cat)} · ${esc(d.tel)}</span></td><td>${VT[veh(d).tipo].n}<br><span class="sm mut">${esc(veh(d).modelo)} · ${esc(veh(d).placa)}${d.veiculos.length>1?` · +${d.veiculos.length-1} veículo(s)`:''}</span></td><td>${fmtKg(veh(d).kg)} · ${fmtM3(veh(d).m3)}${d.mudanca?'<br><span class="sm mut">faz mudança</span>':''}</td><td>★ ${d.rating.toFixed(2)}</td><td>${d.status==='aprovado'?(d.auto?'Aprovado automaticamente':'Aprovado'):d.status==='bloqueado'?'<b>Bloqueado</b>':'Em análise'}</td>
  <td>${d.status!=='aprovado'?`<button class="pri" data-a="aprovar" data-id="${esc(d.id)}">Desbloquear</button>`:`<button class="ghost danger" data-a="bloquear" data-id="${esc(d.id)}">Bloquear</button>`}</td></tr>`).join('')}</tbody></table>`)};
@@ -665,7 +666,7 @@ function render(){const keep={};document.querySelectorAll('#app input[id],#app t
  if(S.view==='viagem'){const f=F(S.sel);if(f&&ACTIVE.includes(f.status)&&f.fretistaId===me)S.view='atual'}
  const u=user();if(ADM){if(!u)S.view='alogin'}else if(!u&&!['home','login','cadCli','cadFre','rastreio','completar'].includes(S.view))S.view='home';
  if(u&&S.view!=='rastreio'&&!(navFor(u).some(x=>x[0]===S.view)||SUB[S.view]&&navFor(u).some(x=>x[0]===SUB[S.view])))S.view=u.role==='fretista'&&ativas(u).length?'atual':HOME[u.role];
- document.body.classList.toggle('nohead',S.view==='home'&&!u&&!ADM);const key=S.view+'|'+S.sel,abertos=[...document.querySelectorAll('#app details[id]')].filter(x=>x.open).map(x=>x.id);setTop(topbar(u));$('#app').innerHTML=(V[S.view]||V.home)(u);
+ document.body.classList.toggle('nohead',S.view==='home'&&!u&&!ADM);document.body.classList.toggle('logado',!!u);document.body.classList.toggle('semnav',!u&&['login','cadCli','cadFre','completar'].includes(S.view));const key=S.view+'|'+S.sel,abertos=[...document.querySelectorAll('#app details[id]')].filter(x=>x.open).map(x=>x.id);setTop(topbar(u));$('#app').innerHTML=(V[S.view]||V.home)(u);
  abertos.forEach(i=>{const x=document.getElementById(i);if(x)x.open=true});
  if(key===lastKey){for(const id in keep){const e=document.getElementById(id);if(!e)continue;if(e.type==='checkbox'||e.type==='radio')e.checked=keep[id];else if(e.value!==keep[id])e.value=keep[id]}
   if(aid){const e=document.getElementById(aid);if(e){e.focus();try{if(sel!=null)e.setSelectionRange(sel,sel)}catch(x){}}}}
@@ -678,7 +679,7 @@ function softRender(){const ae=document.activeElement,f=Date.now()-PICK<90000||[
 function go(v,id){if(v!==S.view)S.aj=null;S.view=v;if(id!==undefined)S.sel=id;S.counter=null;S.req=null;S.vAdd=false;S.vEdit=null;S.todas=false;const ov=$('#mapov');if(ov)ov.hidden=true;ss.set(SK+'view',v);ss.set(SK+'sel',S.sel);render();scrollTo(0,0)}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3800)}
 function openModal(h){const m=$('#modal');m.innerHTML=`<div class="dlg" role="dialog" aria-modal="true">${h}</div>`;m.hidden=false;m.querySelector('input,button')?.focus()}
-function closeModal(){$('#modal').hidden=true;$('#modal').innerHTML=''}
+function closeModal(){musicaParar();$('#modal').hidden=true;$('#modal').innerHTML=''}
 /* análise automática de cadastro: cada item é conferido e o resultado sai na hora */
 let ANA=null;
 function analisar(titulo,checks,onPass,okTxt){let i=0;ANA={running:true};const fails=checks.filter(c=>!c.ok);
@@ -741,13 +742,15 @@ A.pedirOk=()=>{$('#mapov').hidden=true;const u=user(),d=S.draft;if(!d?.o||!d?.d)
  db.fretes.unshift(f);save();S.draft=null;toast((cr>0?`Desconto de ${brl(cr)} do seu crédito aplicado. `:'')+'Pedido enviado. Os motoristas compatíveis estão sendo avisados.');go('pedido',f.id)};
 window.__gfExemplo=()=>{A.exemplo()};
 A.vAlt=()=>{S.draft.vok=false;render()};
+A.vehAbrir=()=>{S.vehOpen=!S.vehOpen;render()};
+A.vehEsc=d=>{S.vehOpen=false;A.vUsar({id:d.id})};
 A.subir=d=>{const f=F(d.id);if(f?.status!=='aberto')return;f.oferta=r5(f.oferta*1.1);save();toast(`Oferta aumentada para ${brl(f.oferta)}`);render()};
 A.aceitarProp=d=>{const f=F(d.id);if(f?.status!=='aberto')return toast('Este pedido já foi fechado.');const p=f.propostas.find(x=>x.id===d.p);if(!p||p.st!=='pendente')return;
  const dv=U(p.fid);if(dv&&!dv.bot&&(!podePegar(dv).ok||!naRegiao(dv,f))){p.st='recusada';save();render();return toast(`${dv.nome.split(' ')[0]} acabou de pegar outra viagem. Escolha outra proposta.`)}
  assign(f,p.fid,p.valor);f.propostas.forEach(q=>q.st=q===p?'aceita':'recusada');save();toast(`${U(p.fid).nome} confirmado. Acompanhe pelo mapa.`);render()};
 A.cancelar=d=>{const f=F(d.id);if(!f||!['aberto','aceito','coleta','carregando'].includes(f.status))return;const tx=taxaCancel(f);openModal(`<h3>Cancelar este pedido?</h3><p class="mut">${tx?`O motorista já aceitou o seu frete. Será cobrada a <b>taxa de cancelamento de ${brl(tx.v)}</b> (15% do valor, mínimo R$ 15), que vai para ele.`:'Nenhum motorista aceitou ainda, então não há custo.'}</p><div class="row"><button class="danger ghost" data-a="cancelarOk" data-id="${esc(f.id)}">Sim, cancelar</button><button data-a="closeM">Voltar</button></div>`)};
 A.cancelarOk=d=>{const f=F(d.id);if(f&&['aberto','aceito','coleta','carregando'].includes(f.status)){const tx=taxaCancel(f);if(tx){f.taxaCanc=tx;const dv=U(f.fretistaId);if(dv)dv.saldo=r2((dv.saldo||0)+tx.fre);if(ONLINE)rpcDepois('creditar_taxa',{p_frete:f.id})}
- if(f.cupom){const c=U(f.clienteId);if(c)c.credito=r2((c.credito||0)+f.cupom);f.cupom=0}setSt(f,'cancelado');save();toast(tx?`Pedido cancelado. Taxa de ${brl(tx.v)} cobrada.`:'Pedido cancelado.')}closeModal();if(user()?.role==='cliente'){S.draft=null;go('novo')}else render()};
+ if(f.cupom){const c=U(f.clienteId);if(c)c.credito=r2((c.credito||0)+f.cupom);f.cupom=0}setSt(f,'cancelado');if(!tx){if(ONLINE)rpcDepois('apagar_frete',{p_frete:f.id});else db.fretes=db.fretes.filter(x=>x!==f)}save();toast(tx?`Pedido cancelado. Taxa de ${brl(tx.v)} cobrada.`:'Pedido cancelado.')}closeModal();if(user()?.role==='cliente'){S.draft=null;go('novo')}else render()};
 A.closeM=closeModal;
 A.anaOk=()=>{closeModal();const u=user();if(u&&S.view==='cadFre')go('disp');else render()};
 A.rate=d=>{const f=F(d.id);if(!f||f.nota)return;rateDriver(f,+d.n);save();toast('Obrigado pela avaliação!');render()};
@@ -964,6 +967,14 @@ function vigiar(){const u=user();if(!u||ADM){VIS=null;return}if(GW!=null&&!GERR&
   if(novos.length){const f=F(novos[novos.length-1]);avisar('Novo pedido perto de você',`${tipoNome(f)} · você recebe ${brl(liq(u,f.oferta))}`,'novo');beep();if(podePegar(u).ok&&!OFERTA)oferecer(f.id)}}
  VIS=snap}
 /* janela de pedido novo: 20 segundos para aceitar */
+/* música da Gofrete: motivo curto e alegre que se repete enquanto o pedido espera resposta */
+let MUS=null;
+function musicaIniciar(){try{if(!ACX)return;musicaParar();const g=ACX.createGain();g.gain.value=.16;g.connect(ACX.destination);
+ const mel=[[0,784],[.18,988],[.36,1175],[.62,988],[.8,1319],[1.16,1175]],bx=[[0,196],[.62,247]];let t0=ACX.currentTime+.05;
+ const tocar=()=>{const t=t0;for(const[d,f]of mel){const o=ACX.createOscillator(),e=ACX.createGain();o.type='triangle';o.frequency.value=f;e.gain.setValueAtTime(.0001,t+d);e.gain.exponentialRampToValueAtTime(.9,t+d+.02);e.gain.exponentialRampToValueAtTime(.0001,t+d+.3);o.connect(e).connect(g);o.start(t+d);o.stop(t+d+.32)}
+  for(const[d,f]of bx){const o=ACX.createOscillator(),e=ACX.createGain();o.type='sine';o.frequency.value=f;e.gain.setValueAtTime(.0001,t+d);e.gain.exponentialRampToValueAtTime(.6,t+d+.03);e.gain.exponentialRampToValueAtTime(.0001,t+d+.5);o.connect(e).connect(g);o.start(t+d);o.stop(t+d+.52)}t0+=2};
+ tocar();const iv=setInterval(tocar,2000);MUS={g,iv};try{navigator.vibrate?.([120,80,120])}catch(e){}}catch(e){}}
+function musicaParar(){if(!MUS)return;clearInterval(MUS.iv);try{MUS.g.gain.setTargetAtTime(0,ACX.currentTime,.05);const g=MUS.g;setTimeout(()=>g.disconnect(),400)}catch(e){}MUS=null}
 function oferecer(id){const f=F(id),u=user();if(!f||!u||!$('#modal').hidden||!$('#picker').hidden||['cadFre','cadCli','login'].includes(S.view))return;OFERTA=id;let t=20;const c=U(f.clienteId);
  openModal(`<div id="ofdlg"><div class="row sb"><h3 style="margin:0">Novo pedido</h3><span class="ofc" id="of_t">20</span></div>
   <div class="earn"><div><div class="sm mut">Você recebe</div><div class="v">${brl(liq(u,f.oferta))}</div></div><div class="km">${fmtKm(f.km)}<div class="sm mut" style="font-weight:500">coleta a ${String(r1(distKm(u,f.o))).replace('.',',')} km</div></div></div>
@@ -971,9 +982,9 @@ function oferecer(id){const f=F(id),u=user();if(!f||!u||!$('#modal').hidden||!$(
   <p class="sm" style="margin:0 0 10px">${tipoNome(f)} · ${esc(f.desc)}${f.kg?' · '+fmtKg(f.kg):''} · ${esc(nomeCli(f))}</p>
   <div class="trk" style="margin:0 0 12px"><i id="of_bar" style="width:100%;transition:width 1s linear"></i></div>
   <div class="row"><button class="pri grow big" data-a="ofAceitar" data-id="${esc(f.id)}">Aceitar e receber ${brl(liq(u,f.oferta))}</button><button class="red" data-a="ofRecusar" data-id="${esc(f.id)}">Recusar</button></div><button class="ghost full" data-a="ofFechar" style="margin-top:8px">Aguardar · deixar na lista de pedidos</button></div>`);
- clearInterval(OFT);OFT=setInterval(()=>{t--;const e=$('#of_t'),b=$('#of_bar');if(!e){clearInterval(OFT);OFERTA=null;return}e.textContent=t;if(b)b.style.width=(t/20*100)+'%';if(t<=0){clearInterval(OFT);OFERTA=null;closeModal();toast('Tempo esgotado. O pedido continua na lista enquanto estiver disponível.')}},1000)}
-A.ofAceitar=d=>{clearInterval(OFT);OFERTA=null;closeModal();A.aceitarDireto(d)};
-A.ofFechar=()=>{clearInterval(OFT);OFERTA=null;closeModal();toast('O pedido continua na sua lista.')};
+ musicaIniciar();clearInterval(OFT);OFT=setInterval(()=>{t--;const e=$('#of_t'),b=$('#of_bar');if(!e){clearInterval(OFT);OFERTA=null;musicaParar();return}e.textContent=t;if(b)b.style.width=(t/20*100)+'%';if(t<=0){clearInterval(OFT);OFERTA=null;musicaParar();closeModal();toast('Tempo esgotado. O pedido continua na lista enquanto estiver disponível.')}},1000)}
+A.ofAceitar=d=>{clearInterval(OFT);OFERTA=null;musicaParar();closeModal();A.aceitarDireto(d)};
+A.ofFechar=()=>{clearInterval(OFT);OFERTA=null;musicaParar();closeModal();toast('O pedido continua na sua lista.')};
 /* botão temporário de teste: conclui a viagem sem ir ao destino, sem PIN e sem foto */
 A.simFim=d=>openModal(`<h3>Terminar a viagem agora?</h3><p class="mut">Botão temporário de teste: conclui a entrega sem ir ao destino, sem PIN e sem foto. O valor entra no seu saldo.</p><div class="row"><button class="pri grow" data-a="simFimOk" data-id="${esc(d.id)}">Terminar viagem</button><button data-a="closeM">Voltar</button></div>`);
 A.simFimOk=d=>{const f=F(d.id);closeModal();if(!f||!ACTIVE.includes(f.status))return;for(const st of['coleta','carregando','transito'])if(STEPS.indexOf(f.status)<STEPS.indexOf(st))setSt(f,st);f.simulado=true;concluir(f);save();toast(`Viagem concluída (teste). ${brl(splitF(f).fre)} no seu saldo.`);render();avaliarCliente(f.id)};
@@ -1012,7 +1023,7 @@ A.google=async()=>{if(!ONLINE)return toast('O login com Google funciona no site 
  const r=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(r.error)toast(erroTxt(r.error))};
 A.sairPend=async()=>{await sb?.auth.signOut();S.pendAuth=null;go('home')};
 A.recusar=d=>{const u=user();u.recusados=[...(u.recusados||[]).slice(-200),d.id];if(S.req===d.id)S.req=null;save();toast('Pedido recusado. Ele não aparece mais para você.');render()};
-A.ofRecusar=d=>{clearInterval(OFT);OFERTA=null;closeModal();A.recusar(d)};
+A.ofRecusar=d=>{clearInterval(OFT);OFERTA=null;musicaParar();closeModal();A.recusar(d)};
 /* instalar o Gofrete na tela de início */
 let PROMPT=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();PROMPT=e;render()});
 addEventListener('appinstalled',()=>{PROMPT=null;toast('Gofrete instalado na tela de início.');render()});

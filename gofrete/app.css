@@ -313,5 +313,15 @@ html:has(body.nohead){background:var(--blue)}body.nohead{background:var(--blue)}
 .fimpag{display:flex;justify-content:space-between;align-items:center;padding:28px 20px 40px}
 /* topo de quem está logado: não fica fixo */
 body:not(.nohead) header#top{position:static}
-@media(max-width:760px){body:not(.nohead) header#top{min-height:0;padding:0;border:0}body:not(.nohead) header#top>.who:empty{display:none}}
+@media(max-width:760px){body.logado header#top{min-height:0;padding:0;border:0}body:not(.nohead) header#top>.who:empty{display:none}}
 .vsel{display:flex;align-items:center;gap:12px;flex-direction:row;cursor:default}.vsel .grow{display:flex;flex-direction:column}.vsel .ghost{flex:none}
+/* faixa sólida na área do relógio (sem desfoque) */
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg);z-index:65;pointer-events:none}
+body.nohead::before{background:var(--blue)}
+body:not(.nohead) #app{padding-top:env(safe-area-inset-top)}
+header#top{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+body.semnav header#top .who{display:none}
+.pkcancel{border:1px solid var(--line)!important;color:var(--red)}
+.mtitle{display:none;margin:0;padding:14px 20px 8px}
+@media(max-width:760px){.mtitle{display:block}.dsk{display:none}body:not(.logado){padding-bottom:0}}
+nav:empty{display:none!important}body:not(.logado) header#top{padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:10px;border-bottom:0}
