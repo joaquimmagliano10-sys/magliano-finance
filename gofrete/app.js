@@ -715,7 +715,7 @@ function gpsEnsure(){const u=user(),need=needGps(u);
   const first=!GFIX;GFIX=true;if(first)mmKey='';
   if(first||!o||now()-GSV>4000||hav([o.lat,o.lng],[c.latitude,c.longitude])>0.01){MYPOS={lat:r6(c.latitude),lng:r6(c.longitude),t:now(),acc:Math.round(c.accuracy||0)};GSV=now();ls.set('gf_pos',JSON.stringify(MYPOS));ls.set('gf_locok','1');
    sync();const u=user();if(u&&u.role!=='admin'){u.pos={...MYPOS};save()}if(first||!o||was)render();else softRender()}},
-  er=>{if(er.code===1){ls.set('gf_locok','');gpsStop();GW='x';GERR='negado';GSHOWN=true;render();gpsModal()}else if(er.code===2&&GERR!=='desligado'){GERR='desligado';render()}},{enableHighAccuracy:true,maximumAge:3000})}
+  er=>{if(er.code===1){ls.set('gf_locok','');gpsStop();GW='x';GERR='negado';GSHOWN=true;render();if(!ASKED)gpsModal()}else if(er.code===2&&GERR!=='desligado'){GERR='desligado';render()}},{enableHighAccuracy:true,maximumAge:3000})}
 /* onde o site está aberto: dentro de outro app (não deixa pedir localização), iPhone, Android ou computador */
 const SITE='https://joaquimmagliano10-sys.github.io/magliano-finance/gofrete/';
 function ondeEstou(){const ua=navigator.userAgent;let emb=false;try{emb=window.self!==window.top}catch(e){emb=true}
@@ -742,7 +742,12 @@ function gpsModal(){const u=user();if(!needGps(u)||(GW!=null&&!GERR)||!$('#modal
  openModal(`<div id="gpsdlg"><h3>Ative sua localização</h3><p>O Gofrete usa a localização do seu celular para:</p><ul class="sm" style="padding-left:20px;margin:0 0 12px">${!u?'<li>abrir o mapa onde você está;</li><li>mostrar fretes e fretistas da sua região (até 70 km);</li><li>marcar a coleta e acompanhar a viagem.</li>':u.role==='cliente'?'<li>mostrar no mapa onde você está;</li><li>abrir a escolha da coleta perto de você;</li><li>conferir se a coleta fica na sua região (até 70 km).</li>':'<li>mostrar pedidos da sua região (até 70 km);</li><li>acompanhar o caminho da viagem para o cliente;</li><li>liberar a finalização quando você chegar na entrega.</li>'}</ul><p class="sm mut">Ao tocar no botão, o celular vai perguntar se você permite. Toque em <b>Permitir</b>.</p><div class="row"><button class="pri grow" data-a="gpsAsk">Ativar localização</button><button class="ghost" data-a="closeM">Agora não</button></div></div>`)}
 addEventListener('pointerup',function toque(){if(GFIX||ADM||!navigator.geolocation){removeEventListener('pointerup',toque);return}
  if(PERM!=='denied'){navigator.geolocation.getCurrentPosition(()=>{if(GW==='x'){GW=null;GERR=''}gpsEnsure();render()},()=>{},{enableHighAccuracy:true,timeout:20000})}removeEventListener('pointerup',toque)});
-A.gpsAsk=()=>{ASKED=true;closeModal();gpsStop();GERR='';gpsEnsure();render()};
+/* "Já liberei": fecha a janela na hora e confere. Se o navegador ainda não aplicou a permissão, recarrega a página uma vez */
+A.gpsAsk=()=>{ASKED=true;closeModal();if(!navigator.geolocation)return toast('Este aparelho não informa a localização.');toast('Verificando sua localização…');
+ navigator.geolocation.getCurrentPosition(()=>{ss.set('gf_rl',null);gpsStop();GERR='';gpsEnsure();toast('Localização ativada.');render()},
+  er=>{if(er.code!==1){gpsStop();GERR='';gpsEnsure();return render()}
+   if(!ss.get('gf_rl')){ss.set('gf_rl','1');toast('Aplicando a permissão…');setTimeout(()=>location.reload(),800);return}
+   ss.set('gf_rl',null);gpsStop();GW='x';GERR='negado';render();toast('A localização continua bloqueada. Confira as configurações do celular.')},{enableHighAccuracy:true,timeout:15000,maximumAge:0})};
 A.gpsRetry=A.gpsAsk;
 A.gpsHelp=()=>openModal(`<div id="gpsdlg"><h3>Como ativar a localização</h3>${COMO().replace('<details','<details open')}<div class="row"><button class="pri grow" data-a="gpsAsk">Tentar de novo</button><button class="ghost" data-a="closeM">Fechar</button></div></div>`);
 function watchPerm(){try{navigator.permissions?.query({name:'geolocation'}).then(st=>{PERM=st.state;st.onchange=()=>{PERM=st.state;if(PERM==='granted'){ASKED=true;if(GW==='x')GW=null;GERR='';if($('#gpsdlg'))closeModal();render()}};render()}).catch(()=>{})}catch(e){}}
