@@ -15,15 +15,15 @@ const VT={
  van:{n:'Van',d:'Mudança pequena, lote de mercadorias',kg:1500,m3:9.8,base:90,km:3.6,t:3,dim:[3.2,1.7,1.8],cnh:'B',ex:'Ducato, Master, Sprinter'},
  hr:{n:'Caminhão leve',d:'Mudança de 2 quartos, paletes',kg:2000,m3:13,base:140,km:4.4,t:4,dim:[3.6,2,1.8],cnh:'B',ex:'HR, Bongo, VUC'},
  tres4:{n:'Caminhão 3/4',d:'Mudança de 3 quartos, carga comercial',kg:4000,m3:21.8,base:230,km:5.4,t:5,dim:[4.5,2.2,2.2],cnh:'C',ex:'Accelo, Delivery 9.170'},
- toco:{n:'Caminhão toco',d:'Casa grande, carga pesada',kg:6000,m3:37,base:340,km:6.8,t:6,dim:[6.5,2.4,2.4],cnh:'C',ex:'Atego, Cargo 1119'},
- tracado:{n:'Caminhão traçado',d:'Carga pesada, 12 m² de carroceria',kg:14000,m3:30,base:460,km:8.4,t:7,dim:[5,2.4,2.5],cnh:'C',ex:'Truck 6x4, Constellation, Atego 2430'}
+ toco:{n:'Caminhão toco (caçamba)',d:'Caçamba: entulho, areia, pedra e terra',kg:8000,m3:6,base:340,km:6.8,t:6,dim:[3.5,2.3,0.75],cnh:'C',ex:'Cargo 1119, Atego basculante'},
+ tracado:{n:'Caminhão traçado (caçamba)',d:'Caçamba de 12 m³: obra e terraplenagem',kg:20000,m3:12,base:460,km:8.4,t:7,dim:[5,2.4,1],cnh:'C',ex:'Constellation 6x4, Axor, Tector basculante'}
 };
 const MUD={
  poucos:{n:'Poucos itens',d:'Até 5 móveis',veic:'utilitario',aj:1,m3:2.5},
  kit:{n:'Kitnet / 1 quarto',d:'Cerca de 8 m³',veic:'van',aj:2,m3:8},
  q2:{n:'2 quartos',d:'Cerca de 12 m³',veic:'hr',aj:2,m3:12},
  q3:{n:'3 quartos',d:'Cerca de 20 m³',veic:'tres4',aj:3,m3:20},
- casa:{n:'Casa grande ou escritório',d:'Acima de 25 m³',veic:'toco',aj:4,m3:32}
+ casa:{n:'Casa grande ou escritório',d:'Acima de 20 m³',veic:'tres4',aj:4,m3:21}
 };
 const ST={aberto:'Aguardando propostas',aceito:'Motorista confirmado',coleta:'A caminho da coleta',carregando:'Carregando',transito:'Em trânsito',entregue:'Entregue',cancelado:'Cancelado'};
 const STEPS=['aceito','coleta','carregando','transito','entregue'];
@@ -197,16 +197,19 @@ function vehIcon(k){const L='#2a2a2a',B='#f4f4f4',W='#33475b',A='#0663fc';
  const rd=x=>`<circle cx="${x}" cy="39" r="6.5" fill="#1d1d1d"/><circle cx="${x}" cy="39" r="2.6" fill="#c8c8c8"/>`,sh=`<ellipse cx="48" cy="45.5" rx="42" ry="2.3" fill="#000" opacity=".13"/>`,st=`stroke="${L}" stroke-width="1.4" stroke-linejoin="round"`;
  const cab=(x)=>`<path d="M${x} 37V17h13l9 8 5 1q3 1 3 5v6z" fill="${B}" ${st}/><path d="M${x+3} 19.5h9l6 5.5h-15z" fill="${W}"/>`;
  const bau=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="${B}" ${st}/><rect x="${x}" y="${y+h-4}" width="${w}" height="2.2" fill="${A}"/>`;
- const v={moto:`${sh}<rect x="12" y="11" width="22" height="16" rx="2" fill="${A}" ${st}/><path d="M22 39L33 28h18l9 7" fill="none" stroke="${L}" stroke-width="3.2" stroke-linecap="round"/><rect x="34" y="23" width="17" height="4.5" rx="2.2" fill="${L}"/><path d="M60 36l6-19m-4 0h8" fill="none" stroke="${L}" stroke-width="3" stroke-linecap="round"/>${rd(22)}${rd(70)}`,
+ const cac=(x,y,w,h)=>`<rect x="${x}" y="${y+h}" width="${w+3}" height="3" fill="${L}"/><path d="M${x} ${y}h${w}l-3 ${h}H${x+3}z" fill="#dcdcdc" ${st}/>${[...Array(Math.floor(w/9))].map((_,i)=>`<path d="M${x+7+i*9} ${y+1}v${h-2}" stroke="${L}" stroke-width=".9" opacity=".45"/>`).join('')}<rect x="${x}" y="${y}" width="${w}" height="2.4" fill="${A}"/>`;
+ const v={moto:`<ellipse cx="46" cy="45.5" rx="34" ry="2.3" fill="#000" opacity=".13"/><rect x="9" y="13" width="20" height="15" rx="2.5" fill="${A}" ${st}/><path d="M9 29h24" stroke="${L}" stroke-width="2.6"/>
+   <path d="M20 39l14-7" stroke="${L}" stroke-width="3.2" stroke-linecap="round"/><path d="M27 36h15" stroke="#9a9a9a" stroke-width="2.6" stroke-linecap="round"/><rect x="36" y="30" width="12" height="7" rx="2" fill="#6b6b6b"/>
+   <path d="M29 28h19l5-5h9l-2 6-8 4H33z" fill="${L}"/><path d="M71 39l-7-21" stroke="${L}" stroke-width="3.2" stroke-linecap="round"/><path d="M60 17h8" stroke="${L}" stroke-width="3" stroke-linecap="round"/><circle cx="67" cy="24" r="2.6" fill="#ffd34d" stroke="${L}" stroke-width="1"/>${rd(20)}${rd(71)}`,
   carro:`${sh}<path d="M7 37v-8q1-5 8-6l12-1 11-9h22l13 9 12 2q4 1 4 6v7z" fill="${B}" ${st}/><path d="M40 15h11v7H31zM54 15h6l10 7H54z" fill="${W}"/><path d="M52 23v12" stroke="${L}" stroke-width="1" opacity=".4"/>${rd(24)}${rd(74)}`,
   utilitario:`${sh}<path d="M5 37V24h44v-1l7-10h15l10 10 7 1q3 1 3 6v7z" fill="${B}" ${st}/><path d="M58 15h12l7 8H58z" fill="${W}"/><path d="M5 24h44" stroke="${L}" stroke-width="1.4"/><rect x="7" y="21" width="40" height="3" fill="${A}"/>${rd(22)}${rd(77)}`,
   van:`${sh}<path d="M5 37V11q0-4 4-4h58l14 13 8 3q3 1 3 6v8z" fill="${B}" ${st}/><path d="M69 10l11 10H69zM12 11h14v8H12zM30 11h14v8H30zM48 11h14v8H48z" fill="${W}"/><rect x="5" y="27" width="62" height="2.2" fill="${A}"/>${rd(21)}${rd(77)}`,
   hr:`${sh}${bau(4,9,58,26)}${cab(64)}${rd(20)}${rd(78)}`,
   tres4:`${sh}${bau(3,6,60,29)}${cab(64)}${rd(18)}${rd(31)}${rd(78)}`,
-  toco:`${sh}${bau(2,3,61,32)}${cab(64)}${rd(16)}${rd(30)}${rd(79)}`,
-  tracado:`${sh}${bau(1,3,62,32)}${cab(64)}${rd(11)}${rd(25)}${rd(39)}${rd(79)}`}[k]||'';
+  toco:`${sh}${cac(6,16,56,16)}${cab(64)}${rd(22)}${rd(79)}`,
+  tracado:`${sh}${cac(2,13,60,19)}${cab(64)}${rd(14)}${rd(28)}${rd(79)}`}[k]||'';
  return `<svg viewBox="0 0 96 48" aria-hidden="true">${v}</svg>`}
-const TRUCK=`<svg width="40" height="30" viewBox="0 0 40 30" aria-hidden="true"><rect x="1" y="4" width="25" height="17" rx="3" fill="#ffb400" stroke="#0b0b10" stroke-width="2"/><path d="M26 9h7l5 6v6H26z" fill="#fff" stroke="#0b0b10" stroke-width="2"/><circle cx="9" cy="23" r="4" fill="#0b0b10"/><circle cx="31" cy="23" r="4" fill="#0b0b10"/></svg>`;
+const TRUCK=`<svg width="46" height="26" viewBox="0 0 96 48" aria-hidden="true"><rect x="4" y="9" width="58" height="26" rx="2" fill="#f4f4f4" stroke="#2a2a2a" stroke-width="2.4"/><rect x="4" y="31" width="58" height="3" fill="#0663fc"/><path d="M64 37V17h13l9 8 5 1q3 1 3 5v6z" fill="#f4f4f4" stroke="#2a2a2a" stroke-width="2.4" stroke-linejoin="round"/><path d="M67 19.5h9l6 5.5H67z" fill="#33475b"/><circle cx="20" cy="39" r="7" fill="#1d1d1d"/><circle cx="78" cy="39" r="7" fill="#1d1d1d"/></svg>`;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SPC=[-23.5505,-46.6333];
 /* localização deste aparelho (para qualquer visitante, com ou sem conta). A última conhecida fica guardada para o mapa já abrir na região */
@@ -250,7 +253,7 @@ function demoPerto(){if(!MYPOS)return;const k=MYPOS.lat.toFixed(2)+','+MYPOS.lng
 function drawCtx(ctx){if(!MM)return;if(ctx==='demo')demoPerto();const refit=ctx!==mmKey;mmKey=ctx;mmLayer.clearLayers();truckM=null;truckF=null;let pts=[];const[kind,id]=ctx.split(':');
  const line=c=>{L.polyline(c,{color:'#ffffff',opacity:.9,weight:10}).addTo(mmLayer);L.polyline(c,{color:'#0b0b10',weight:5}).addTo(mmLayer)};
  if(kind==='frete'||kind==='demo'){const f=kind==='demo'?DEMOF:F(id);if(f){const c=routeOf(f);line(c);L.marker(ll(f.o),{icon:pinIcon('A',1)}).addTo(mmLayer);L.marker(ll(f.d),{icon:pinIcon('B')}).addTo(mmLayer);
-  if(kind==='demo'||ACTIVE.includes(f.status)||f.status==='entregue'){truckF=f;truckM=L.marker(alongR(c,kind==='demo'?.4:prog(f)),{icon:L.divIcon({className:'mtruck',html:TRUCK,iconSize:[40,30],iconAnchor:[20,22]}),zIndexOffset:500,interactive:false}).addTo(mmLayer)}
+  if(kind==='demo'||ACTIVE.includes(f.status)||f.status==='entregue'){truckF=f;truckM=L.marker(alongR(c,kind==='demo'?.4:prog(f)),{icon:L.divIcon({className:'mtruck',html:TRUCK,iconSize:[46,26],iconAnchor:[23,20]}),zIndexOffset:500,interactive:false}).addTo(mmLayer)}
   pts=c.slice();if(kind==='frete'&&['aceito','coleta'].includes(f.status)){const p=dpos(f)||(user()?.id===f.fretistaId?MYPOS:null);if(p)desenhaIda(f,p,pts)}ensureRoute(f)}}
  if(kind==='draft'){const d=S.draft;if(d?.o){L.marker(ll(d.o),{icon:pinIcon('A',1)}).addTo(mmLayer);pts.push(ll(d.o))}if(d?.d){L.marker(ll(d.d),{icon:pinIcon('B')}).addTo(mmLayer);pts.push(ll(d.d))}
   if(d?.o&&d?.d){const c=d.route||[ll(d.o),ll(d.d)];line(c);pts=c}}
@@ -335,21 +338,22 @@ function frRow(f,view){const s=splitF(f);return `<button class="card" style="dis
 /* ================= Telas ================= */
 const S={view:'home',sel:null,draft:null,counter:null};
 const V={};
+const GLOGO='<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+const gBtn=t=>`<button type="button" class="gbtn" data-a="google">${GLOGO}<span>${t}</span></button><div class="ou"><span>ou</span></div>`;
 V.home=()=>`
 <section class="hero"><div class="wrap">
- <div><h1>Fretes e mudanças sob demanda, com preço combinado na hora</h1>
- <p class="lead">Quem precisa transportar algo pede pelo app, escolhe o veículo e recebe propostas de fretistas por perto. Quem tem veículo se cadastra, informa quanto carrega e começa a receber pedidos.</p>
- <div class="row"><button class="dark big" data-a="go" data-v="cadCli">Quero contratar um frete</button><button class="light big" data-a="go" data-v="cadFre">Quero ser um motorista</button></div>
- <p class="sm" style="margin-top:14px">Já tem conta? <a href="#" data-a="go" data-v="login">Entrar</a></p></div>
+ <div><h1>Seu frete, na hora.</h1>
+ <p class="lead">Peça um veículo do tamanho da sua carga e acompanhe tudo pelo mapa. Ou use o seu veículo para ganhar dinheiro.</p>
+ <div class="ctas"><button class="cta" data-a="go" data-v="cadCli"><span class="vi">${vehIcon('utilitario')}</span><b>Pedir um frete</b><span class="sm">Moto, carro, van, caminhão ou mudança</span><span class="arr">→</span></button>
+ <button class="cta" data-a="go" data-v="cadFre"><span class="vi">${vehIcon('hr')}</span><b>Ser motorista Gofrete</b><span class="sm">Escolha os pedidos e receba por Pix</span><span class="arr">→</span></button></div>
+ <p class="sm" style="margin-top:16px">Já tem conta? <a href="#" data-a="go" data-v="login"><b>Entrar</b></a></p></div>
  <div class="heromap">${mapSlot('demo')}</div></div></section>
-<section class="wrap"><h2>Sete veículos e mudança completa</h2><p class="mut">As modalidades mais pedidas nos apps de frete do Brasil, da entrega de moto à mudança de casa inteira.</p>
- <div class="vgrid">${Object.entries(VT).map(([k,v])=>`<div class="card"><span class="vi">${vehIcon(k)}</span><b>${v.n}</b><span class="sm mut">${v.ex}</span><span class="sm">Até ${fmtKg(v.kg)} · ${fmtM3(v.m3)}</span><span class="sm mut">${v.d}</span></div>`).join('')}
- <div class="card hl"><span class="vi">${vehIcon('tres4')}</span><b>Mudança</b><span class="sm">Residencial ou comercial, com ajudantes, montagem de móveis e embalagem</span></div></div></section>
-<section class="wrap two" style="padding-top:0"><div><h2>Para quem contrata</h2>${steps(['Cadastre-se com nome, telefone e CPF','Informe coleta, entrega, o que vai levar e o veículo','Receba propostas e escolha por preço, nota e veículo','Acompanhe no mapa e libere o pagamento com o PIN de entrega'])}</div>
- <div><h2>Para quem faz frete</h2>${steps(['Cadastre CNH, veículo, capacidade em kg e m³','Fique online e veja só os pedidos que cabem no seu veículo','Aceite pelo valor oferecido ou mande sua contraproposta','Conclua a entrega e receba na sua carteira, com saque por Pix'])}</div></section>
-${ONLINE?'':`<section class="wrap"><h2>Contas de demonstração</h2><p class="mut">Senha: 1234. Abra duas abas, uma como cliente e outra como fretista, para ver os dois lados conversando em tempo real.</p>
- <div class="row">${[['cliente@demo','Entrar como cliente'],['fretista@demo','Entrar como fretista'],].map(([e,l])=>`<button class="ghost" data-a="demo" data-e="${e}">${l}</button>`).join('')}</div></section>`}
-<footer class="band dark"><div class="wrap sm" style="padding:24px 20px">Gofrete · protótipo · os dados ficam salvos só neste navegador</div></footer>`;
+<section class="wrap"><h2>Um veículo para cada carga</h2>
+ <div class="vrow">${Object.entries(VT).map(([k,v])=>`<div class="vcell"><span class="vi">${vehIcon(k)}</span><b>${v.n.replace(/ \(caçamba\)/,'')}</b><span class="sm mut">${k==='toco'||k==='tracado'?'caçamba · ':''}até ${fmtKg(v.kg)}</span></div>`).join('')}</div></section>
+<section class="wrap two" style="padding-top:0"><div class="card"><h3 style="margin-top:0">Para quem contrata</h3>${steps(['Marque coleta e entrega no mapa','Escolha o veículo e diga o que vai levar','Receba propostas e escolha a melhor','Acompanhe a viagem e libere o pagamento com o PIN'])}</div>
+ <div class="card"><h3 style="margin-top:0">Para quem dirige</h3>${steps(['Cadastre CNH e veículo, com aprovação na hora','Veja só os pedidos que cabem no seu veículo','Aceite ou mande sua contraproposta','Entregue e receba na sua carteira'])}</div></section>
+${ONLINE?'':`<section class="wrap"><h3>Contas de demonstração</h3><div class="row">${[['cliente@demo','Entrar como cliente'],['fretista@demo','Entrar como motorista']].map(([e,l])=>`<button class="ghost" data-a="demo" data-e="${e}">${l}</button>`).join('')}</div></section>`}
+<footer class="foot"><div class="wrap sm"><img src="logo-full.png" alt="Gofrete" style="height:20px"><span>© ${new Date().getFullYear()} Gofrete</span></div></footer>`;
 
 V.alogin=()=>`<div class="narrow"><h1 class="h2">Painel administrativo</h1><p class="mut">Acesso restrito à equipe Gofrete.</p><form data-f="alogin">
  <label for="a_email">E-mail</label><input id="a_email" type="email" required autocomplete="username">
@@ -357,30 +361,34 @@ V.alogin=()=>`<div class="narrow"><h1 class="h2">Painel administrativo</h1><p cl
  <button class="pri full big">Entrar no painel</button></form></div>`;
 V.rastreio=()=>{const f=F(S.sel);if(!f)return `<div class="narrow"><h1 class="h2">Acompanhar frete</h1><div class="card">Não encontramos este frete neste aparelho. O acompanhamento por link entre celulares diferentes passa a funcionar quando o Gofrete estiver ligado ao servidor.</div></div>`;
  const d=U(f.fretistaId);return shell(`<p class="sm mut" style="margin:0 0 6px">Acompanhamento compartilhado</p>${head(f).replace(/Pedido [^<]*/,'Pedido '+esc(f.id))}${d?personCard(d,`${esc(veh(d).modelo)} · placa ${esc(veh(d).placa)}`):''}${etaTxt(f)?`<div class="card hl"><b>${etaTxt(f)}</b></div>`:''}${f.status==='entregue'?'<div class="card"><b>Carga entregue.</b></div>':''}`,mapSlot('frete:'+f.id))};
-V.login=()=>`<div class="narrow"><button type="button" class="ghost back" data-a="go" data-v="home" aria-label="Voltar ao início">←</button><h1 class="h2">Entrar</h1><form data-f="login">
+V.completar=()=>`<div class="narrow auth"><h1 class="h2">Complete seu cadastro</h1><p class="mut">Você entrou como <b>${esc(S.pendAuth?.email||'')}</b>. Para pedir ou fazer fretes, falta completar seus dados.</p>
+ <div class="ctas solo2"><button class="cta" data-a="go" data-v="cadCli"><span class="vi">${vehIcon('utilitario')}</span><b>Quero pedir fretes</b><span class="sm">Conta de cliente</span><span class="arr">→</span></button>
+ <button class="cta" data-a="go" data-v="cadFre"><span class="vi">${vehIcon('hr')}</span><b>Quero ser motorista</b><span class="sm">Conta de motorista</span><span class="arr">→</span></button></div>
+ <button class="ghost full" data-a="sairPend" style="margin-top:16px">Usar outra conta</button></div>`;
+V.login=()=>`<div class="narrow auth"><button type="button" class="ghost back" data-a="go" data-v="home" aria-label="Voltar ao início">←</button><h1 class="h2">Entrar na Gofrete</h1><p class="mut">Use sua conta Google ou seu e-mail.</p>
+ ${gBtn('Continuar com Google')}<form data-f="login">
  <label for="l_email">E-mail</label><input id="l_email" type="email" required autocomplete="username">
  <label for="l_pass">Senha</label><input id="l_pass" type="password" required autocomplete="current-password">
  <button class="pri full big">Entrar</button></form>
- <p class="sm mut" style="margin-top:14px">Sem conta? <a href="#" data-a="go" data-v="cadCli">Cadastro de cliente</a> · <a href="#" data-a="go" data-v="cadFre">Cadastro de fretista</a></p>
- <p class="sm mut">Demonstração: cliente@demo, fretista@demo ou admin@demo, senha 1234.</p></div>`;
+ <div class="alt"><span class="sm mut">Ainda não tem conta?</span><div class="row"><button class="ghost grow" data-a="go" data-v="cadCli">Criar conta de cliente</button><button class="ghost grow" data-a="go" data-v="cadFre">Criar conta de motorista</button></div></div></div>`;
 
-V.cadCli=()=>`<div class="narrow"><button type="button" class="ghost back" data-a="go" data-v="home" aria-label="Voltar ao início">←</button><h1 class="h2">Cadastro de cliente</h1><p class="mut">Para pedir fretes e mudanças.</p><form data-f="cadCli">
- <label for="k_nome">Nome completo</label><input id="k_nome" required autocomplete="name">
+V.cadCli=()=>`<div class="narrow auth"><button type="button" class="ghost back" data-a="go" data-v="home" aria-label="Voltar ao início">←</button><h1 class="h2">Criar conta de cliente</h1><p class="mut">Para pedir fretes e mudanças.</p>${S.pendAuth?'':gBtn('Cadastrar com Google')}<form data-f="cadCli">
+ <label for="k_nome">Nome completo</label><input id="k_nome" required autocomplete="name" value="${esc(S.pendAuth?.nome||'')}">
  <div class="g2"><div><label for="k_tel">Celular</label><input id="k_tel" type="tel" required placeholder="(11) 90000-0000" autocomplete="tel"></div><div><label for="k_cpf">CPF</label><input id="k_cpf" required inputmode="numeric" placeholder="000.000.000-00"></div></div>
- <label for="k_email">E-mail</label><input id="k_email" type="email" required autocomplete="email">
- <label for="k_senha">Senha</label><input id="k_senha" type="password" required minlength="6" autocomplete="new-password">
+ ${S.pendAuth?`<div class="card sm">Conta conectada: <b>${esc(S.pendAuth.email)}</b>. Complete os dados abaixo para começar.</div>`:`<label for="k_email">E-mail</label><input id="k_email" type="email" required autocomplete="email">
+ <label for="k_senha">Senha</label><input id="k_senha" type="password" required minlength="6" autocomplete="new-password">`}
  <label for="k_indic">Código de indicação (opcional)</label><input id="k_indic" placeholder="Ex.: GO1A2B" style="text-transform:uppercase" autocomplete="off">
  <label class="chk"><input type="checkbox" id="k_termos" required> Li e aceito os termos de uso e a política de privacidade</label>
  <button class="pri full big">Criar conta</button></form></div>`;
 
-V.cadFre=()=>{const t='van',v=VT[t];return `<div class="narrow"><button type="button" class="ghost back" data-a="go" data-v="home" aria-label="Voltar ao início">←</button><h1 class="h2">Cadastro de motorista</h1><p class="mut">Seus dados, sua CNH e o veículo que você usa. O app confere tudo na hora e, se estiver certo, você já sai aprovado para receber pedidos.</p><form data-f="cadFre">
+V.cadFre=()=>{const t='van',v=VT[t];return `<div class="narrow auth"><button type="button" class="ghost back" data-a="go" data-v="home" aria-label="Voltar ao início">←</button><h1 class="h2">Criar conta de motorista</h1><p class="mut">Seus dados, sua CNH e o veículo que você usa. O app confere tudo na hora e, se estiver certo, você já sai aprovado para receber pedidos.</p>${S.pendAuth?'':gBtn('Cadastrar com Google')}<form data-f="cadFre">
  <fieldset><legend>Dados pessoais</legend>
- <label for="c_nome">Nome completo</label><input id="c_nome" required autocomplete="name">
+ <label for="c_nome">Nome completo</label><input id="c_nome" required autocomplete="name" value="${esc(S.pendAuth?.nome||'')}">
  <div class="g2"><div><label for="c_tel">Celular (WhatsApp)</label><input id="c_tel" type="tel" required autocomplete="tel"></div><div><label for="c_cpf">CPF</label><input id="c_cpf" required inputmode="numeric"></div></div>
  <label for="c_nasc">Data de nascimento</label><input id="c_nasc" type="date" required>
  <label for="c_cidade">Região onde atende</label><input id="c_cidade" placeholder="Ex.: Zona Sul de São Paulo e ABC">
- <label for="c_email">E-mail</label><input id="c_email" type="email" required autocomplete="email">
- <label for="c_senha">Senha</label><input id="c_senha" type="password" required minlength="6" autocomplete="new-password"></fieldset>
+ ${S.pendAuth?`<div class="card sm">Conta conectada: <b>${esc(S.pendAuth.email)}</b></div>`:`<label for="c_email">E-mail</label><input id="c_email" type="email" required autocomplete="email">
+ <label for="c_senha">Senha</label><input id="c_senha" type="password" required minlength="6" autocomplete="new-password">`}</fieldset>
  <fieldset><legend>Habilitação</legend><div class="g2"><div><label for="c_cnh">Número da CNH</label><input id="c_cnh" required inputmode="numeric" placeholder="11 dígitos"></div>
  <div><label for="c_cat">Categoria</label><select id="c_cat">${['A','B','AB','C','AC','D','AD','E','AE'].map(c=>`<option ${c==='B'?'selected':''}>${c}</option>`).join('')}</select></div></div>
  <label for="c_val">Validade da CNH</label><input id="c_val" type="date" required></fieldset>
@@ -435,7 +443,7 @@ function calcRoute(){const d=S.draft;if(!d?.o||!d?.d)return;d.rkm=0;d.route=null
 V.pedidos=u=>{const l=db.fretes.filter(f=>f.clienteId===u.id);
  return shell(`<h1 class="h2">Meus fretes</h1>${l.map(f=>frRow(f,'pedido')).join('')||`<div class="card">Você ainda não pediu nenhum frete.</div>`}<button class="pri full" data-a="go" data-v="novo">Pedir novo frete</button>`,mapSlot(l[0]?'frete:'+l[0].id:'none'))};
 
-V.pedido=u=>{const f=F(S.sel);if(!f||f.clienteId!==u.id)return shell('<p>Pedido não encontrado.</p>',mapSlot('none'));let b=head(f);
+V.pedido=u=>{const f=F(S.sel);if(!f||f.clienteId!==u.id)return shell('<p>Pedido não encontrado.</p>',mapSlot('none'));let b=`<button type="button" class="ghost back" data-a="go" data-v="pedidos" aria-label="Voltar para Meus fretes">←</button>`+head(f);
  if(f.status==='aberto'){const ps=f.propostas.filter(p=>p.st==='pendente').sort((a,b)=>(ehPro(U(b.fid))-ehPro(U(a.fid)))||a.valor-b.valor);
   b+=`<div class="card"><div class="row"><span class="dot"></span><b>Procurando fretistas</b></div><p class="sm mut" style="margin:6px 0 0">Sua oferta: ${brl(f.oferta)}. As propostas aparecem aqui em tempo real, da mais barata para a mais cara.</p>
   <div class="row" style="margin-top:8px"><button class="ghost sm" data-a="subir" data-id="${esc(f.id)}">Aumentar oferta em 10%</button></div></div>
@@ -510,7 +518,7 @@ V.disp=u=>{if(u.status!=='aprovado')return shell(`<h1 class="h2">Conta bloqueada
  ${u.online?`<div class="row sb" style="margin:10px 0 0"><span class="sm mut">Novos pedidos de teste aparecem sozinhos perto de você.</span><button class="ghost" data-a="gerar">Gerar pedidos de teste</button></div>`:''}
  ${S.req&&u.online?`<div class="selbar"><span>Rota do pedido selecionado no mapa</span><button class="light" data-a="allReq">Ver todos</button></div>`:''}
  ${!u.online?`<div class="card">Fique online para ver e aceitar pedidos.</div>`:ok.map(f=>reqCard(f,u,pp)).join('')||`<div class="card">${u.pos?'Nenhum pedido compatível na sua região agora. Novos pedidos aparecem aqui sozinhos.':'Ative a localização para ver os pedidos da sua região.'}</div>`}
- ${u.online&&fora?`<p class="sm mut">Não aparecem: ${[foraReg&&`${foraReg} fora da sua região (mais de ${RAIO} km)`,foraCap&&`${foraCap} de outra categoria ou acima da capacidade do seu veículo`,foraFlt&&`${foraFlt} pelos seus filtros`].filter(Boolean).join(', ')}.</p>`:''}`,mapSlot(u.online?(S.req?'req:'+S.req:'disp'):'none'))};
+`,mapSlot(u.online?(S.req?'req:'+S.req:'disp'):'none'))};
 V.viagens=u=>{const l=db.fretes.filter(f=>f.fretistaId===u.id&&!ACTIVE.includes(f.status)),at=ativas(u),pend=db.fretes.filter(f=>f.status==='aberto'&&f.propostas.some(p=>p.fid===u.id&&p.st==='pendente'));
  return shell(`<h1 class="h2">Minhas viagens</h1>${at.length?`<div class="card hl row sb"><b>${at.length>1?'Você tem uma viagem em andamento e outra na fila.':'Você tem uma viagem em andamento.'}</b><button class="dark" data-a="go" data-v="atual">Ver viagem atual</button></div>`:''}
  ${pend.length?`<h3>Propostas aguardando o cliente</h3>${pend.map(f=>`<div class="card sm"><b>${tipoNome(f)}</b><br>${esc(addr(f.o))} → ${esc(addr(f.d))}<br>Você receberia: ${brl(liq(u,f.propostas.find(p=>p.fid===u.id).valor))}</div>`).join('')}`:''}
@@ -645,13 +653,13 @@ function render(){const keep={};document.querySelectorAll('#app input[id],#app t
  const a=document.activeElement,aid=a&&a.id,sel=a&&(()=>{try{return a.selectionStart}catch(e){return null}})();
  if(me&&(user()?.role==='admin')!==ADM)setMe(null);
  if(S.view==='viagem'){const f=F(S.sel);if(f&&ACTIVE.includes(f.status)&&f.fretistaId===me)S.view='atual'}
- const u=user();if(ADM){if(!u)S.view='alogin'}else if(!u&&!['home','login','cadCli','cadFre','rastreio'].includes(S.view))S.view='home';
+ const u=user();if(ADM){if(!u)S.view='alogin'}else if(!u&&!['home','login','cadCli','cadFre','rastreio','completar'].includes(S.view))S.view='home';
  if(u&&S.view!=='rastreio'&&!(navFor(u).some(x=>x[0]===S.view)||SUB[S.view]&&navFor(u).some(x=>x[0]===SUB[S.view])))S.view=u.role==='fretista'&&ativas(u).length?'atual':HOME[u.role];
  const key=S.view+'|'+S.sel,abertos=[...document.querySelectorAll('#app details[id]')].filter(x=>x.open).map(x=>x.id);setTop(topbar(u));$('#app').innerHTML=(V[S.view]||V.home)(u);
  abertos.forEach(i=>{const x=document.getElementById(i);if(x)x.open=true});
  if(key===lastKey){for(const id in keep){const e=document.getElementById(id);if(!e)continue;if(e.type==='checkbox'||e.type==='radio')e.checked=keep[id];else if(e.value!==keep[id])e.value=keep[id]}
   if(aid){const e=document.getElementById(aid);if(e){e.focus();try{if(sel!=null)e.setSelectionRange(sel,sel)}catch(x){}}}}
- lastKey=key;placeMap();gpsEnsure();vigiar()}
+ if(key!==lastKey&&!RM){const a=$('#app');a.classList.remove('fade');void a.offsetWidth;a.classList.add('fade')}lastKey=key;placeMap();gpsEnsure();vigiar()}
 /* atualização automática (robôs, outra aba): não redesenha telas de formulário, para não perder o que a pessoa digitou ou as fotos escolhidas */
 let TOPH='';function setTop(h){if(h===TOPH)return;const n=$('#top nav'),sl=n?n.scrollLeft:0;$('#top').innerHTML=h;TOPH=h;const m=$('#top nav');if(m&&!matchMedia('(max-width:760px)').matches)m.scrollLeft=sl}
 function softRender(){const ae=document.activeElement,f=['login','alogin','cadCli','cadFre','ajustes'].includes(S.view)||ae&&$('#app').contains(ae)&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)||S.view==='veiculo'&&(S.vAdd||S.vEdit)||!$('#modal').hidden&&$('#modal input');
@@ -821,12 +829,12 @@ const val=id=>($('#'+id)?.value||'').trim();
 FM.login=()=>{if(ONLINE)return entrar(val('l_email').toLowerCase(),$('#l_pass').value,false);const e=val('l_email').toLowerCase(),p=$('#l_pass').value,u=db.users.find(x=>x.email.toLowerCase()===e&&x.senha===p);if(!u||u.role==='admin')return toast('E-mail ou senha incorretos.');setMe(u.id);toast(`Olá, ${u.nome.split(' ')[0]}!`);go(HOME[u.role])};
 FM.alogin=()=>{if(ONLINE)return entrar(val('a_email').toLowerCase(),$('#a_pass').value,true);const e=val('a_email').toLowerCase(),p=$('#a_pass').value,u=db.users.find(x=>x.email.toLowerCase()===e&&x.senha===p&&x.role==='admin');if(!u)return toast('Acesso negado. Confira e-mail e senha.');setMe(u.id);toast('Painel liberado.');go('painel')};
 const emailUsado=e=>db.users.some(x=>(x.email||'').toLowerCase()===e.toLowerCase());
-FM.cadCli=()=>{const e=val('k_email');if(emailUsado(e))return toast('Já existe uma conta com este e-mail.');if(!cpfOk(val('k_cpf')))return toast('CPF inválido.');
+FM.cadCli=()=>{const e=S.pendAuth?S.pendAuth.email:val('k_email');if(emailUsado(e))return toast('Já existe uma conta com este e-mail.');if(!cpfOk(val('k_cpf')))return toast('CPF inválido.');
  const ic=val('k_indic').toUpperCase(),ref=ic?db.users.find(x=>x.role!=='admin'&&codigoDe(x)===ic):null;if(ic&&!ref)return toast('Código de indicação não encontrado. Confira ou deixe em branco.');
- const u={id:'u'+uid(),role:'cliente',nome:val('k_nome'),tel:val('k_tel'),cpf:val('k_cpf'),email:e,senha:$('#k_senha').value,criado:now(),rating:5,nr:0,saldo:0,credito:ref?BONUS:0,indicadoPor:ref?.id||null};
+ const u={id:'u'+uid(),role:'cliente',nome:val('k_nome'),tel:val('k_tel'),cpf:val('k_cpf'),email:e,senha:$('#k_senha')?.value||'',criado:now(),rating:5,nr:0,saldo:0,credito:ref?BONUS:0,indicadoPor:ref?.id||null};
  if(ONLINE)return cadastrar(u,()=>{toast(ref?`Conta criada! Você ganhou ${brl(BONUS)} de desconto no primeiro frete.`:'Conta criada! Peça seu primeiro frete.');go('novo')});
  db.users.push(u);save();setMe(u.id);toast(ref?`Conta criada! Você ganhou ${brl(BONUS)} de desconto no primeiro frete.`:'Conta criada! Peça seu primeiro frete.');go('novo')};
-FM.cadFre=()=>{const ic=val('c_indic').toUpperCase(),ref=ic?db.users.find(x=>x.role!=='admin'&&codigoDe(x)===ic):null;if(ic&&!ref)return toast('Código de indicação não encontrado. Confira ou deixe em branco.');const e=val('c_email'),tipo=$('#c_tipo').value,cat=$('#c_cat').value,pl=val('c_placa').toUpperCase().replace(/[-\s]/g,''),kg=+val('c_kg'),dim=[+val('c_c'),+val('c_l'),+val('c_a')],ano=+val('c_ano');
+FM.cadFre=()=>{const ic=val('c_indic').toUpperCase(),ref=ic?db.users.find(x=>x.role!=='admin'&&codigoDe(x)===ic):null;if(ic&&!ref)return toast('Código de indicação não encontrado. Confira ou deixe em branco.');const e=S.pendAuth?S.pendAuth.email:val('c_email'),tipo=$('#c_tipo').value,cat=$('#c_cat').value,pl=val('c_placa').toUpperCase().replace(/[-\s]/g,''),kg=+val('c_kg'),dim=[+val('c_c'),+val('c_l'),+val('c_a')],ano=+val('c_ano');
  if(emailUsado(e))return toast('Já existe uma conta com este e-mail.');if(!val('c_modelo'))return toast('Informe marca e modelo do veículo.');
  if(!(kg>0))return toast('Informe a carga máxima.');if(kg>VT[tipo].kg*1.5)return toast(`Capacidade alta demais para ${VT[tipo].n.toLowerCase()}. Confira o valor ou escolha outro tipo.`);
  if(dim.some(x=>!(x>0)))return toast('Informe as medidas do espaço de carga.');
@@ -844,7 +852,7 @@ FM.cadFre=()=>{const ic=val('c_indic').toUpperCase(),ref=ic?db.users.find(x=>x.r
   {t:'Rosto da selfie confere com a CNH (simulado no protótipo)',ok:true},
   {t:'Consulta de antecedentes criminais (simulada no protótipo)',ok:true}];
  analisar('Verificando seu cadastro',checks,()=>{sync();const vid='v'+uid();
-  const u={id:'u'+uid(),role:'fretista',nome:val('c_nome'),tel:val('c_tel'),cpf,nasc:val('c_nasc'),regiao:val('c_cidade'),email:e,senha:$('#c_senha').value,cnh,cnhVal:vd,cat,rntrc:val('c_rntrc'),
+  const u={id:'u'+uid(),role:'fretista',nome:val('c_nome'),tel:val('c_tel'),cpf,nasc:val('c_nasc'),regiao:val('c_cidade'),email:e,senha:$('#c_senha')?.value||'',cnh,cnhVal:vd,cat,rntrc:val('c_rntrc'),
    veiculos:[{id:vid,tipo,modelo:val('c_modelo'),placa:pl,ano,kg,dim,m3:r2(dim[0]*dim[1]*dim[2])}],vAtivo:vid,ajud:+$('#c_aj').value,mudanca:$('#c_mud').checked,
    docs:Object.keys(fl).map(i=>$('#'+i).files?.[0]?.name).filter(Boolean),status:'aprovado',auto:true,aprovadoEm:now(),online:true,criado:now(),rating:5,nr:0,saldo:0,indicadoPor:ref?.id||null};
   if(ONLINE)return cadastrar(u,()=>render());db.users.push(u);save();setMe(u.id);render()},'Você já pode ficar online e aceitar pedidos.')};
@@ -965,6 +973,10 @@ A.verCarga=d=>{const f=F(d.id);if(!f)return;const ex=[f.servico==='mudanca'&&(f.
 A.fotoMenu=()=>{const u=user();openModal(`<h3>Foto de perfil</h3><div class="menu"><button data-a="fotoEditar"><b>Editar foto</b><span class="sm mut">Tirar uma foto ou escolher da galeria</span></button>${u.foto?'<button data-a="fotoRem" class="sair"><b>Remover foto</b></button>':''}</div><button class="ghost full" data-a="closeM">Cancelar</button>`)};
 A.fotoEditar=()=>openModal(`<h3>Editar foto</h3><div class="menu"><label class="mbtn" for="p_foto_cam"><b>Tirar foto</b><span class="sm mut">Usar a câmera</span></label><label class="mbtn" for="p_foto"><b>Escolher da galeria</b><span class="sm mut">Uma foto que já está no celular</span></label></div><button class="ghost full" data-a="closeM">Cancelar</button>`);
 A.fotoRem=()=>{closeModal();const u=user();delete u.foto;save();toast('Foto removida.');render()};
+A.google=async()=>{if(!ONLINE)return toast('O login com Google funciona no site publicado.');
+ try{const r=await fetch(SB_URL+'/auth/v1/settings',{headers:{apikey:SB_KEY}}).then(x=>x.json());if(!r?.external?.google)return toast('O login com Google ainda não foi ativado. Use seu e-mail por enquanto.')}catch(e){}
+ const r=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(r.error)toast(erroTxt(r.error))};
+A.sairPend=async()=>{await sb?.auth.signOut();S.pendAuth=null;go('home')};
 A.recusar=d=>{const u=user();u.recusados=[...(u.recusados||[]).slice(-200),d.id];if(S.req===d.id)S.req=null;save();toast('Pedido recusado. Ele não aparece mais para você.');render()};
 A.ofRecusar=d=>{clearInterval(OFT);OFERTA=null;closeModal();A.recusar(d)};
 /* instalar o Gofrete na tela de início */
@@ -985,8 +997,8 @@ const TPL=[['moto','frete',['Documentos para cartório','Chaves e documentos','P
  ['van','mudanca',['Mudança de kitnet'],[600,800],2,'kit'],
  ['hr','mudanca',['Mudança de apartamento de 2 quartos'],[1000,1500],2,'q2'],
  ['tres4','frete',['12 paletes de mercadoria','Estoque de loja'],[2000,3800],2],['tres4','mudanca',['Mudança de casa de 3 quartos'],[1800,2500],3,'q3'],
- ['toco','frete',['Máquinas e equipamentos','Carga de material de construção'],[3500,5800],2],['toco','mudanca',['Mudança de casa grande'],[3000,4000],4,'casa'],
- ['tracado','frete',['Bobinas de aço','Carga de grãos','Blocos e cimento'],[8000,13500],2]];
+ ['toco','frete',['Entulho de obra','Areia média','Pedra brita'],[3000,7500],0],['tres4','mudanca',['Mudança de casa grande'],[2500,3800],4,'casa'],
+ ['tracado','frete',['Terra para aterro','Pedra brita','Entulho de demolição'],[9000,19000],0]];
 function perto(b,a,z){const r=a+Math.random()*(z-a),g=Math.random()*2*Math.PI;return{lat:r6(b[0]+r*Math.cos(g)/111),lng:r6(b[1]+r*Math.sin(g)/(111*Math.cos(b[0]*Math.PI/180)))}}
 function gerarPedido(eu){const base=eu?.pos?[eu.pos.lat,eu.pos.lng]:SPC,vv=eu&&veh(eu);let op=TPL;
  if(vv)op=TPL.filter(t=>t[0]===vv.tipo&&t[3][0]<=vv.kg&&t[4]<=(+eu.ajud||0)&&(t[1]!=='mudanca'||eu.mudanca&&MUD[t[5]].m3<=vv.m3));if(!op.length)op=TPL;
@@ -1083,10 +1095,11 @@ async function criarPerfil(u){const pt=partes(u);await chk(sb.from('perfis').ins
 async function entrar(email,senha,admin){toast('Entrando…');const r=await sb.auth.signInWithPassword({email,password:senha});if(r.error)return toast(erroTxt(r.error));
  try{await abrirSessao(r.data.user,admin)}catch(e){toast(erroTxt(e))}}
 async function abrirSessao(au,admin){me=au.id;await carregar();let u=U(au.id);
- if(!u){const g=au.user_metadata?.gf;if(!g){await sb.auth.signOut();me=null;return toast('Esta conta não tem perfil no Gofrete.')}u={...g,id:au.id};delete u.senha;db.users.push(u);await criarPerfil(u)}
+ if(!u){const g=au.user_metadata?.gf;if(!g){if(admin){await sb.auth.signOut();me=null;return toast('Esta conta não tem perfil no Gofrete.')}me=null;S.pendAuth={id:au.id,email:au.email,nome:au.user_metadata?.full_name||au.user_metadata?.name||''};return go('completar')}u={...g,id:au.id};delete u.senha;db.users.push(u);await criarPerfil(u)}
  if((u.role==='admin')!==!!admin){await sb.auth.signOut();me=null;db.users=[];db.fretes=[];LAST={};return toast(admin?'Acesso negado. Use uma conta de administrador.':'E-mail ou senha incorretos.')}
  setMe(u.id);normAll();tempoReal();toast(`Olá, ${u.nome.split(' ')[0]}!`);go(HOME[u.role])}
-async function cadastrar(u,depois){const{senha,...g}=u;delete g.id;toast('Criando sua conta…');
+async function completarPerfil(u,depois){const{senha,...g}=u;me=S.pendAuth.id;try{await carregar();const nu={...g,id:me,email:S.pendAuth.email};db.users.push(nu);await criarPerfil(nu);S.pendAuth=null;setMe(me);normAll();tempoReal();closeModal();depois()}catch(e){toast(erroTxt(e))}}
+async function cadastrar(u,depois){if(S.pendAuth)return completarPerfil(u,depois);const{senha,...g}=u;delete g.id;toast('Criando sua conta…');
  const r=await sb.auth.signUp({email:u.email,password:senha,options:{data:{gf:g},emailRedirectTo:location.href.split('#')[0]}});
  if(r.error)return toast(erroTxt(r.error));if(r.data.user&&r.data.user.identities?.length===0)return toast('Já existe uma conta com este e-mail.');
  if(!r.data.session){closeModal();return openModal(`<h3>Confirme seu e-mail</h3><p>Enviamos um link para <b>${esc(u.email)}</b>. Toque nele e depois entre no Gofrete com seu e-mail e senha.</p><button class="pri full" data-a="closeM">Entendi</button>`)}
@@ -1120,7 +1133,7 @@ function lerHash(){const m=/^#rastreio-([A-Za-z0-9]+)$/.exec(location.hash);if(m
 addEventListener('hashchange',()=>{if(lerHash())render()});
 async function start(h){h=h||{};
  if(ONLINE){$('#app').innerHTML='<div class="wrap"><p>Carregando o Gofrete…</p></div>';me=null;
-  try{const {data}=await sb.auth.getSession();if(data.session){me=data.session.user.id;await carregar();if(!U(me)||(U(me).role==='admin')!==ADM){me=null}else tempoReal()}}catch(e){me=null;toast('Sem conexão com o servidor. Confira a internet.')}
+  try{const {data}=await sb.auth.getSession();if(data.session){const au=data.session.user;me=au.id;await carregar();if(!U(me)&&!ADM){me=null;if(au.user_metadata?.gf){await abrirSessao(au,false).catch(()=>{})}else{S.pendAuth={id:au.id,email:au.email,nome:au.user_metadata?.full_name||au.user_metadata?.name||''};S.view=['cadCli','cadFre'].includes(ss.get(SK+'view'))?ss.get(SK+'view'):'completar'}}else if(!U(me)||(U(me).role==='admin')!==ADM){me=null}else tempoReal()}}catch(e){me=null;toast('Sem conexão com o servidor. Confira a internet.')}
   if(me)ss.set(SK+'me',me);else ss.set(SK+'me',null);
   setInterval(()=>{if(me&&!document.hidden){const ae=document.activeElement;if(!(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)))carregar().then(()=>{rotinaOnline();softRender()}).catch(()=>{})}},45000);
   setInterval(()=>{if(me)atualizarPriv().then(()=>softRender())},20000)}
