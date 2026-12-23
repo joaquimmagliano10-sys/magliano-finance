@@ -114,7 +114,7 @@ function pagarIndicacao(r){if(!r)return;const ok=indicados(r).filter(x=>x.bonusP
 const BONUS=10;
 const codigoDe=u=>'GO'+(hash(u.id)%1679616).toString(36).toUpperCase().padStart(4,'0');
 /* taxa quando o cliente cancela com o fretista já a caminho: 15% do valor, mínimo R$ 15; 80% vai para o fretista */
-function taxaCancel(f){if(!['coleta','carregando'].includes(f.status))return null;const v=r2(Math.min(f.valor*.5,Math.max(15,f.valor*.15)));return{v,fre:r2(v*.8),pla:r2(v*.2)}}
+function taxaCancel(f){if(!['aceito','coleta','carregando'].includes(f.status))return null;const v=r2(Math.min(f.valor*.5,Math.max(15,f.valor*.15)));return{v,fre:r2(v*.8),pla:r2(v*.2)}}
 /* tempo estimado (cidade, ~25 km/h) */
 function eta(f){const p=dpos(f);if(['aceito','coleta'].includes(f.status)){if(!p)return U(f.fretistaId)?.bot?{t:'coleta',min:Math.max(1,Math.ceil((8000-(now()-stT(f)))/60000))}:null;return{t:'coleta',min:Math.max(1,Math.round(hav([p.lat,p.lng],ll(f.o))*1.3/25*60))}}
  if(f.status==='transito'){const km=p?faltaKm(f):(1-tp(f))*(+f.km||0);return{t:'entrega',min:Math.max(1,Math.round(km*1.3/25*60))}}return null}
@@ -350,14 +350,14 @@ V.alogin=()=>`<div class="narrow"><h1 class="h2">Painel administrativo</h1><p cl
  <button class="pri full big">Entrar no painel</button></form></div>`;
 V.rastreio=()=>{const f=F(S.sel);if(!f)return `<div class="narrow"><h1 class="h2">Acompanhar frete</h1><div class="card">Não encontramos este frete neste aparelho. O acompanhamento por link entre celulares diferentes passa a funcionar quando o Gofrete estiver ligado ao servidor.</div></div>`;
  const d=U(f.fretistaId);return shell(`<p class="sm mut" style="margin:0 0 6px">Acompanhamento compartilhado</p>${head(f).replace(/Pedido [^<]*/,'Pedido '+esc(f.id))}${d?personCard(d,`${esc(veh(d).modelo)} · placa ${esc(veh(d).placa)}`):''}${etaTxt(f)?`<div class="card hl"><b>${etaTxt(f)}</b></div>`:''}${f.status==='entregue'?'<div class="card"><b>Carga entregue.</b></div>':''}`,mapSlot('frete:'+f.id))};
-V.login=()=>`<div class="narrow"><h1 class="h2">Entrar</h1><form data-f="login">
+V.login=()=>`<div class="narrow"><button type="button" class="ghost back" data-a="go" data-v="home" aria-label="Voltar ao início">←</button><h1 class="h2">Entrar</h1><form data-f="login">
  <label for="l_email">E-mail</label><input id="l_email" type="email" required autocomplete="username">
  <label for="l_pass">Senha</label><input id="l_pass" type="password" required autocomplete="current-password">
  <button class="pri full big">Entrar</button></form>
  <p class="sm mut" style="margin-top:14px">Sem conta? <a href="#" data-a="go" data-v="cadCli">Cadastro de cliente</a> · <a href="#" data-a="go" data-v="cadFre">Cadastro de fretista</a></p>
  <p class="sm mut">Demonstração: cliente@demo, fretista@demo ou admin@demo, senha 1234.</p></div>`;
 
-V.cadCli=()=>`<div class="narrow"><h1 class="h2">Cadastro de cliente</h1><p class="mut">Para pedir fretes e mudanças.</p><form data-f="cadCli">
+V.cadCli=()=>`<div class="narrow"><button type="button" class="ghost back" data-a="go" data-v="home" aria-label="Voltar ao início">←</button><h1 class="h2">Cadastro de cliente</h1><p class="mut">Para pedir fretes e mudanças.</p><form data-f="cadCli">
  <label for="k_nome">Nome completo</label><input id="k_nome" required autocomplete="name">
  <div class="g2"><div><label for="k_tel">Celular</label><input id="k_tel" type="tel" required placeholder="(11) 90000-0000" autocomplete="tel"></div><div><label for="k_cpf">CPF</label><input id="k_cpf" required inputmode="numeric" placeholder="000.000.000-00"></div></div>
  <label for="k_email">E-mail</label><input id="k_email" type="email" required autocomplete="email">
@@ -366,7 +366,7 @@ V.cadCli=()=>`<div class="narrow"><h1 class="h2">Cadastro de cliente</h1><p clas
  <label class="chk"><input type="checkbox" id="k_termos" required> Li e aceito os termos de uso e a política de privacidade</label>
  <button class="pri full big">Criar conta</button></form></div>`;
 
-V.cadFre=()=>{const t='van',v=VT[t];return `<div class="narrow"><h1 class="h2">Cadastro de motorista</h1><p class="mut">Seus dados, sua CNH e o veículo que você usa. O app confere tudo na hora e, se estiver certo, você já sai aprovado para receber pedidos.</p><form data-f="cadFre">
+V.cadFre=()=>{const t='van',v=VT[t];return `<div class="narrow"><button type="button" class="ghost back" data-a="go" data-v="home" aria-label="Voltar ao início">←</button><h1 class="h2">Cadastro de motorista</h1><p class="mut">Seus dados, sua CNH e o veículo que você usa. O app confere tudo na hora e, se estiver certo, você já sai aprovado para receber pedidos.</p><form data-f="cadFre">
  <fieldset><legend>Dados pessoais</legend>
  <label for="c_nome">Nome completo</label><input id="c_nome" required autocomplete="name">
  <div class="g2"><div><label for="c_tel">Celular (WhatsApp)</label><input id="c_tel" type="tel" required autocomplete="tel"></div><div><label for="c_cpf">CPF</label><input id="c_cpf" required inputmode="numeric"></div></div>
@@ -435,13 +435,13 @@ V.pedido=u=>{const f=F(S.sel);if(!f||f.clienteId!==u.id)return shell('<p>Pedido 
   ${ps.map(p=>{const d=U(p.fid);return `<div class="card prop"><div class="av">${ini(d.nome)}</div><div class="grow"><b>${esc(d.nome)}</b>${ehPro(d)?' <span class="pill pro">Pro</span>':''} <span class="sm">★ ${d.rating.toFixed(1)} (${d.nr})</span><div class="sm mut">${vehLine(d)}</div>${p.msg?`<div class="sm">“${esc(p.msg)}”</div>`:''}</div>
   <div class="rt"><div class="price">${brl(split(p.valor).cli)}</div><button class="pri" data-a="aceitarProp" data-id="${esc(f.id)}" data-p="${p.id}">Aceitar</button></div></div>`}).join('')}
   <button class="ghost danger full" data-a="cancelar" data-id="${esc(f.id)}">Cancelar pedido</button>`}
- else if(f.status==='cancelado')b+=ticketsCard(f,u)+`<div class="card">Pedido cancelado. ${f.taxaCanc?`Foi cobrada a taxa de cancelamento de ${brl(f.taxaCanc.v)}, porque o fretista já estava a caminho.`:'Nenhum valor foi cobrado.'}</div>`+(f.fretistaId?payCard(f,'cli'):'');
+ else if(f.status==='cancelado')b+=ticketsCard(f,u)+`<div class="card">Pedido cancelado. ${f.taxaCanc?`Foi cobrada a taxa de cancelamento de ${brl(f.taxaCanc.v)}, porque o motorista já tinha aceitado o frete.`:'Nenhum valor foi cobrado.'}</div>`+(f.fretistaId?payCard(f,'cli'):'');
  else{const d=U(f.fretistaId);b+=personCard(d,`${vehLine(d)}<br>Telefone: ${esc(d.tel)}`);if(etaTxt(f))b+=`<div class="card hl"><b>${etaTxt(f)}</b></div>`;
   if(ACTIVE.includes(f.status))b+=`<button class="ghost full" data-a="compartilhar" data-id="${esc(f.id)}">Compartilhar acompanhamento</button>`;
   if(f.status!=='entregue')b+=`<div class="card pinbox"><div class="sm">PIN de entrega</div><div class="pin">${esc(f.pin)}</div><div class="sm mut">Passe ao fretista só quando a carga chegar inteira. É o PIN que libera o pagamento.</div></div>`;
   b+=payCard(f,'cli');
   if(f.status==='entregue')b+=f.nota?`<div class="card">Você avaliou com <span style="color:var(--amber)">${'★'.repeat(f.nota)}</span></div>`:`<div class="card"><b>Como foi o frete?</b><div class="stars row">${[1,2,3,4,5].map(n=>`<button data-a="rate" data-id="${esc(f.id)}" data-n="${n}" aria-label="${n} estrela(s)">★</button>`).join('')}</div></div>`;
-  b+=chat(f,u);if(f.status!=='aberto')b+=ticketsCard(f,u);if(f.status==='aceito')b+=`<button class="ghost danger full" data-a="cancelar" data-id="${esc(f.id)}">Cancelar sem custo</button>`;if(taxaCancel(f))b+=`<button class="ghost danger full" data-a="cancelar" data-id="${esc(f.id)}">Cancelar (taxa de ${brl(taxaCancel(f).v)})</button>`}
+  b+=chat(f,u);if(f.status!=='aberto')b+=ticketsCard(f,u);if(taxaCancel(f))b+=`<button class="ghost danger full" data-a="cancelar" data-id="${esc(f.id)}">Cancelar (taxa de ${brl(taxaCancel(f).v)})</button>`}
  return shell(b+details(f),mapSlot('frete:'+f.id))};
 
 function indicCard(u){const n=indicados(u),ok=n.filter(x=>x.bonusPago).length,fx=ok%META_IND,pago=(u.bonusN||0)*BONUS;
@@ -625,7 +625,7 @@ V.config=()=>{const c=db.config;return admWrap(`<div style="max-width:640px"><h1
 let lastKey='';
 const navFor=u=>u.role!=='fretista'?NAV[u.role]:ativas(u).length?NAV.fretista.filter(x=>x[0]==='disp'||x[0]==='atual'):NAV.fretista.filter(x=>x[0]!=='atual');
 function topbar(u){const nav=u?navFor(u).map(([v,l])=>`<button class="${S.view===v||SUB[S.view]===v?'on':''}" data-a="go" data-v="${v}">${l}${badge(v,u)}</button>`).join(''):'';
- return `<div class="brand" data-a="go" data-v="${u?HOME[u.role]:ADM?'alogin':'home'}" role="link" tabindex="0">${LOGO}<b>Gofrete${ADM?' <span class="mut" style="font-weight:600">· Administração</span>':''}</b></div><nav aria-label="Menu">${nav}</nav>
+ return `<div class="brand" data-a="go" data-v="${u?HOME[u.role]:ADM?'alogin':'home'}" role="link" tabindex="0"><img src="${ADM?'../':''}logo-full.png" alt="Gofrete" class="logo">${ADM?' <span class="mut" style="font-weight:600">Administração</span>':''}</div><nav aria-label="Menu">${nav}</nav>
  <div class="who">${podeInstalar()?'<button class="ghost" data-a="instalar">Instalar app</button>':''}${u?(u.role==='admin'?`<span class="sm mut">Administrador</span><button class="ghost" data-a="sair">Sair</button>`:''):ADM?'':`<button class="ghost" data-a="go" data-v="login">Entrar</button>`}</div>`}
 function badge(v,u){let n=0;if(v==='pedidos')n=db.fretes.filter(f=>f.clienteId===u.id&&f.status==='aberto'&&f.propostas.some(p=>p.st==='pendente')).length;
  if(v==='disp'&&u.online)n=db.fretes.filter(f=>f.status==='aberto'&&f.clienteId!==u.id&&elig(u,f)).length;
@@ -694,7 +694,7 @@ A.subir=d=>{const f=F(d.id);if(f?.status!=='aberto')return;f.oferta=r5(f.oferta*
 A.aceitarProp=d=>{const f=F(d.id);if(f?.status!=='aberto')return toast('Este pedido já foi fechado.');const p=f.propostas.find(x=>x.id===d.p);if(!p||p.st!=='pendente')return;
  const dv=U(p.fid);if(dv&&!dv.bot&&(!podePegar(dv).ok||!naRegiao(dv,f))){p.st='recusada';save();render();return toast(`${dv.nome.split(' ')[0]} acabou de pegar outra viagem. Escolha outra proposta.`)}
  assign(f,p.fid,p.valor);f.propostas.forEach(q=>q.st=q===p?'aceita':'recusada');save();toast(`${U(p.fid).nome} confirmado. Acompanhe pelo mapa.`);render()};
-A.cancelar=d=>{const f=F(d.id);if(!f||!['aberto','aceito','coleta','carregando'].includes(f.status))return;const tx=taxaCancel(f);openModal(`<h3>Cancelar este pedido?</h3><p class="mut">${tx?`O fretista já está a caminho. Será cobrada a <b>taxa de cancelamento de ${brl(tx.v)}</b> (15% do valor, mínimo R$ 15), que cobre o deslocamento dele.`:f.status==='aceito'?'O fretista ainda não saiu para a coleta, então não há custo.':'Nenhum valor foi cobrado.'}</p><div class="row"><button class="danger ghost" data-a="cancelarOk" data-id="${esc(f.id)}">Sim, cancelar</button><button data-a="closeM">Voltar</button></div>`)};
+A.cancelar=d=>{const f=F(d.id);if(!f||!['aberto','aceito','coleta','carregando'].includes(f.status))return;const tx=taxaCancel(f);openModal(`<h3>Cancelar este pedido?</h3><p class="mut">${tx?`O motorista já aceitou o seu frete. Será cobrada a <b>taxa de cancelamento de ${brl(tx.v)}</b> (15% do valor, mínimo R$ 15), que vai para ele.`:'Nenhum motorista aceitou ainda, então não há custo.'}</p><div class="row"><button class="danger ghost" data-a="cancelarOk" data-id="${esc(f.id)}">Sim, cancelar</button><button data-a="closeM">Voltar</button></div>`)};
 A.cancelarOk=d=>{const f=F(d.id);if(f&&['aberto','aceito','coleta','carregando'].includes(f.status)){const tx=taxaCancel(f);if(tx){f.taxaCanc=tx;const dv=U(f.fretistaId);if(dv)dv.saldo=r2((dv.saldo||0)+tx.fre);if(ONLINE)rpcDepois('creditar_taxa',{p_frete:f.id})}
  if(f.cupom){const c=U(f.clienteId);if(c)c.credito=r2((c.credito||0)+f.cupom);f.cupom=0}setSt(f,'cancelado');save();toast(tx?`Pedido cancelado. Taxa de ${brl(tx.v)} cobrada.`:'Pedido cancelado.')}closeModal();render()};
 A.closeM=closeModal;
