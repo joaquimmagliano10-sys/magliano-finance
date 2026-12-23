@@ -208,7 +208,7 @@ function drawCtx(ctx){if(!MM)return;if(ctx==='demo')demoPerto();const refit=ctx!
   if(acc>30)L.circle(yp,{radius:acc,color:'#0a5cff',weight:0,fillOpacity:.12,interactive:false}).addTo(mmLayer);
   L.circleMarker(yp,{radius:9,color:'#fff',weight:3,fillColor:'#0a5cff',fillOpacity:1}).bindTooltip('Você',{direction:'top',offset:[0,-8]}).addTo(mmLayer);
   if(kind==='disp'||kind==='none'||kind==='demo'||kind==='draft'&&!pts.length)pts.push(yp)}}
- if(kind==='disp'){const u=user();if(u)for(const f of availFor(u)){L.marker(ll(f.o),{icon:pinIcon('',1),title:f.o.label}).bindTooltip(`${tipoNome(f)} · ${brl(split(f.oferta).fre)}`).on('click',()=>A.selReq({id:f.id})).addTo(mmLayer);pts.push(ll(f.o))}}
+ if(kind==='disp'){const u=user();if(u)for(const f of availF(u)){L.marker(ll(f.o),{icon:pinIcon('',1),title:f.o.label}).bindTooltip(`${tipoNome(f)} · ${brl(split(f.oferta).fre)}`).on('click',()=>A.selReq({id:f.id})).addTo(mmLayer);pts.push(ll(f.o))}}
  if(kind==='req'){const f=F(id);if(f){const c=routeOf(f);line(c);const tip=t=>[t,{permanent:true,direction:'top',offset:[0,-16],className:'rlab'}];
   L.marker(ll(f.o),{icon:pinIcon('A',1)}).bindTooltip(...tip('Coleta')).addTo(mmLayer);L.marker(ll(f.d),{icon:pinIcon('B')}).bindTooltip(...tip(`Entrega · ${String(f.km).replace('.',',')} km`)).addTo(mmLayer);pts=c;ensureRoute(f)}}
  if(refit){MM.stop();if(pts.length>1)MM.fitBounds(L.latLngBounds(pts),{padding:[60,60],maxZoom:16,animate:false});else if(pts.length===1)MM.setView(pts[0],14,{animate:false});else MM.setView(here(),MYPOS?13:12,{animate:false})}}
@@ -221,6 +221,10 @@ const distKm=(u,p)=>u?.pos&&p?hav([u.pos.lat,u.pos.lng],ll(p)):Infinity;
 const naRegiao=(u,f)=>distKm(u,f.o)<=RAIO;
 const kmTxt=k=>String(Math.round(k)).replace('.',',')+' km';
 const availFor=u=>db.fretes.filter(f=>f.status==='aberto'&&f.clienteId!==u.id&&elig(u,f)&&naRegiao(u,f));
+/* filtros escolhidos pelo motorista: distância até a coleta, valor mínimo que ele recebe e tipo de serviço */
+const FLT0={dist:RAIO,min:0,tipo:'todos'};
+const flt=u=>({...FLT0,...(u.filtros||{})});
+const availF=u=>{const q=flt(u);return availFor(u).filter(f=>distKm(u,f.o)<=q.dist&&split(f.oferta).fre>=q.min&&(q.tipo==='todos'||q.tipo===f.servico))};
 
 /* ---------- Seletor de local (estilo app de corrida) ---------- */
 let PM=null,PK={w:'o',label:'',sub:'',res:[],skip:false},pkT=null,pkS=null;
@@ -342,7 +346,7 @@ function pnoteHTML(d){const sug=price({...d,km:kmOf(d)}),of=+d.oferta||sug,s=spl
 const locBtn=(w,p)=>`<button class="loc" data-a="pick" data-w="${w}"><span class="${w==='o'?'pa':'pb'}"></span><span class="grow"><span class="sm mut">${w==='o'?'Coleta':'Entrega'}</span><b>${p?esc(addr(p)):w==='o'?'De onde sai a carga?':'Para onde vai?'}</b>${p?.sub?`<span class="sm mut">${esc(p.sub)}</span>`:''}</span><span class="mut" aria-hidden="true">›</span></button>`;
 V.novo=u=>{let d=S.draft;if(!d||!('o' in d))d=S.draft=newDraft();const veh=vehOf(d),v=VT[veh],sug=price({...d,km:kmOf(d)});
  return shell(`<div class="row sb"><h1 class="h2" style="margin:0">Pedir frete</h1><button class="ghost sm" data-a="exemplo">Preencher exemplo</button></div>
- ${GERR||GW==null?gpsCard(u):''}
+ ${GERR||GW==null?gpsCard(u):''}${notifCard()}
  <div class="locs">${locBtn('o',d.o)}${locBtn('d',d.d)}</div>${d.o&&u.pos&&distKm(u,d.o)>RAIO?`<div class="card" style="background:var(--red);color:#fff;margin:0 0 8px"><b>Coleta fora da sua região.</b> Ela está a ${kmTxt(distKm(u,d.o))} de você; o limite é ${RAIO} km.</div>`:''}<p class="sm mut" id="rinfo" style="margin:0 0 6px">${rinfo(d)}</p>
  <div class="seg">${[['frete','Frete'],['mudanca','Mudança']].map(([k,l])=>`<button class="${d.servico===k?'on':''}" data-a="dset" data-k="servico" data-val="${k}">${l}</button>`).join('')}</div>
  ${d.servico==='frete'?`<div class="opts">${Object.entries(VT).map(([k,x])=>`<button class="opt ${d.veic===k?'on':''}" data-a="dset" data-k="veic" data-val="${k}"><span class="vi">${vehIcon(k)}</span><b>${x.n}</b><span class="sm mut">até ${fmtKg(x.kg)}</span></button>`).join('')}</div><p class="sm mut">${v.ex} · ${v.d} · ${fmtM3(v.m3)}</p>`
@@ -405,17 +409,21 @@ function reqCard(f,u,busy){const mine=f.propostas.find(p=>p.fid===u.id&&p.st!=='
   <p class="sm mut" id="ct_net" style="margin:6px 0">Você recebe ${brl(split(r5(f.oferta*1.1)).fre)}</p><div class="row"><button class="pri">Enviar proposta</button><button type="button" class="ghost" data-a="counter" data-id="">Voltar</button></div></form>`
  :`<div class="row">${busy.fila?'<p class="sm" style="margin:0 0 8px"><b>Este pedido entra como sua próxima viagem</b>, depois da entrega atual.</p>':''}<button class="pri" data-a="aceitarDireto" data-id="${esc(f.id)}">Aceitar por ${brl(f.oferta)}</button><button class="ghost" data-a="counter" data-id="${esc(f.id)}">Contraproposta</button></div>`}</div></div>`}
 V.disp=u=>{if(u.status!=='aprovado')return shell(`<h1 class="h2">Conta bloqueada</h1><p>Sua conta foi bloqueada pela equipe Gofrete e não recebe pedidos no momento. Fale com o suporte para entender o motivo.</p>`,mapSlot('none'));
- const at=ativas(u),ativo=at[0],pp=podePegar(u),abertos=db.fretes.filter(f=>f.status==='aberto'&&f.clienteId!==u.id),cap=abertos.filter(f=>elig(u,f)),ok=availFor(u),foraCap=abertos.length-cap.length,foraReg=cap.length-ok.length,fora=foraCap+foraReg;if(S.req&&!ok.some(f=>f.id===S.req))S.req=null;
+ const at=ativas(u),ativo=at[0],pp=podePegar(u),abertos=db.fretes.filter(f=>f.status==='aberto'&&f.clienteId!==u.id),cap=abertos.filter(f=>elig(u,f)),reg=availFor(u),ok=availF(u),foraCap=abertos.length-cap.length,foraReg=cap.length-reg.length,foraFlt=reg.length-ok.length,fora=foraCap+foraReg+foraFlt,q=flt(u);if(S.req&&!ok.some(f=>f.id===S.req))S.req=null;
  return shell(`<div class="row sb"><h1 class="h2" style="margin:0">Pedidos disponíveis</h1><button class="${u.online?'pri':'ghost'}" data-a="online">${u.online?'● Online':'Offline'}</button></div>
  <div class="card row" style="margin-top:12px"><span class="vi">${vehIcon(veh(u).tipo)}</span><div class="grow"><label for="veh_sel" style="margin:0 0 4px">Veículo em uso</label>
  ${u.veiculos.length>1?`<select id="veh_sel">${u.veiculos.map(v=>`<option value="${esc(v.id)}" ${v.id===veh(u).id?'selected':''}>${esc(v.modelo)} · ${VT[v.tipo].n} · ${esc(v.placa)}</option>`).join('')}</select>`:`<b>${esc(veh(u).modelo)} · ${esc(veh(u).placa)}</b>`}
  <div class="sm mut" style="margin-top:4px">Até ${fmtKg(veh(u).kg)} e ${fmtM3(veh(u).m3)} · ${u.ajud} ajudante(s)${u.mudanca?' · faz mudança':''} · <a href="#" data-a="go" data-v="veiculo">Gerenciar veículos</a></div></div></div>
- ${GERR||GW==null?gpsCard(u):''}
+ ${GERR||GW==null?gpsCard(u):''}${notifCard()}
  ${ativo?`<div class="card hl row sb"><div><b>Você está numa viagem: ${ST[ativo.status].toLowerCase()}${ativo.status==='transito'?` · ${Math.round(tp(ativo)*100)}% do caminho`:''}</b>${at[1]?'<div class="sm">E já tem uma próxima viagem na fila.</div>':''}</div><button class="dark" data-a="go" data-v="atual">Ver viagem atual</button></div>`:''}
+ ${u.online?`<details class="card" id="flt_box" ${S.fltOpen?'open':''}><summary style="cursor:pointer;font-weight:700">Filtros${q.dist<RAIO||q.min>0||q.tipo!=='todos'?' (ativos)':''}</summary><div class="g2">
+  <div><label for="flt_dist">Distância até a coleta</label><select id="flt_dist">${[5,10,20,30,50,70].map(k=>`<option value="${k}" ${+q.dist===k?'selected':''}>até ${k} km</option>`).join('')}</select></div>
+  <div><label for="flt_min">Você recebe no mínimo (R$)</label><input id="flt_min" type="number" min="0" step="10" value="${q.min||''}" placeholder="Qualquer valor"></div></div>
+  <label for="flt_tipo">Tipo de serviço</label><select id="flt_tipo">${[['todos','Fretes e mudanças'],['frete','Só fretes'],['mudanca','Só mudanças']].map(([k,l])=>`<option value="${k}" ${q.tipo===k?'selected':''}>${l}</option>`).join('')}</select></details>`:''}
  ${u.online?`<div class="row sb" style="margin:10px 0 0"><span class="sm mut">Novos pedidos de teste aparecem sozinhos perto de você.</span><button class="ghost" data-a="gerar">Gerar pedidos de teste</button></div>`:''}
  ${S.req&&u.online?`<div class="selbar"><span>Rota do pedido selecionado no mapa</span><button class="light" data-a="allReq">Ver todos</button></div>`:''}
  ${!u.online?`<div class="card">Fique online para ver e aceitar pedidos.</div>`:ok.map(f=>reqCard(f,u,pp)).join('')||`<div class="card">${u.pos?'Nenhum pedido compatível na sua região agora. Novos pedidos aparecem aqui sozinhos.':'Ative a localização para ver os pedidos da sua região.'}</div>`}
- ${u.online&&fora?`<p class="sm mut">Não aparecem: ${[foraReg&&`${foraReg} fora da sua região (mais de ${RAIO} km)`,foraCap&&`${foraCap} fora da capacidade do veículo`].filter(Boolean).join(' e ')}.</p>`:''}`,mapSlot(u.online?(S.req?'req:'+S.req:'disp'):'none'))};
+ ${u.online&&fora?`<p class="sm mut">Não aparecem: ${[foraReg&&`${foraReg} fora da sua região (mais de ${RAIO} km)`,foraCap&&`${foraCap} fora da capacidade do veículo`,foraFlt&&`${foraFlt} pelos seus filtros`].filter(Boolean).join(', ')}.</p>`:''}`,mapSlot(u.online?(S.req?'req:'+S.req:'disp'):'none'))};
 V.viagens=u=>{const l=db.fretes.filter(f=>f.fretistaId===u.id&&!ACTIVE.includes(f.status)),at=ativas(u),pend=db.fretes.filter(f=>f.status==='aberto'&&f.propostas.some(p=>p.fid===u.id&&p.st==='pendente'));
  return shell(`<h1 class="h2">Minhas viagens</h1>${at.length?`<div class="card hl row sb"><b>${at.length>1?'Você tem uma viagem em andamento e outra na fila.':'Você tem uma viagem em andamento.'}</b><button class="dark" data-a="go" data-v="atual">Ver viagem atual</button></div>`:''}
  ${pend.length?`<h3>Propostas aguardando o cliente</h3>${pend.map(f=>`<div class="card sm"><b>${tipoNome(f)}</b><br>${esc(addr(f.o))} → ${esc(addr(f.d))}<br>Sua proposta: ${brl(f.propostas.find(p=>p.fid===u.id).valor)}</div>`).join('')}`:''}
@@ -437,7 +445,8 @@ V.atual=u=>{const a=ativas(u);if(!a.length)return shell(`<h1 class="h2">Viagem a
  if(f.status==='transito')b+=chegou(f)?`<button class="pri full big" data-a="avancar" data-id="${esc(f.id)}">Cheguei, finalizar entrega</button>`
   :`<button class="pri full big" disabled>Finalizar entrega</button><p class="sm mut" style="margin-top:6px">O botão libera quando o GPS mostrar você a até 300 m do endereço de entrega.</p>`;
  else if(N)b+=`<button class="pri full big" data-a="avancar" data-id="${esc(f.id)}">${N[1]}</button>`;
- b+=gpsCard(u);
+ {const alvo=['aceito','coleta'].includes(f.status)?f.o:f.d,ll_=`${alvo.lat},${alvo.lng}`;b+=`<div class="row nav2"><a class="btnlink" href="https://waze.com/ul?ll=${ll_}&navigate=yes" target="_blank" rel="noopener">Abrir no Waze</a><a class="btnlink" href="https://www.google.com/maps/dir/?api=1&destination=${ll_}&travelmode=driving" target="_blank" rel="noopener">Abrir no Google Maps</a></div><p class="sm mut" style="margin:4px 0 0">Navegação até ${['aceito','coleta'].includes(f.status)?'a coleta':'a entrega'}: ${esc(addr(alvo))}</p>`}
+ b+=gpsCard(u)+notifCard();
  b+=payCard(f,'fre')+chat(f,u);if(f.status==='aceito')b+=`<button class="ghost danger full" data-a="desistir" data-id="${esc(f.id)}">Desistir desta viagem</button>`;
  if(nx)b+=`<h3 style="margin-top:22px">Próxima viagem</h3><div class="card"><b>${tipoNome(nx)}</b><div class="route" style="margin:6px 0"><div><span class="pa"></span>${esc(place(nx.o))}</div><div><span class="pb"></span>${esc(place(nx.d))}</div></div>
   <div class="sm">${fmtKm(nx.km)} · você recebe <b class="g">${brl(splitF(nx).fre)}</b> · cliente ${esc(U(nx.clienteId)?.nome)}</div><p class="sm mut" style="margin:6px 0">Começa quando você finalizar a entrega atual.</p><button class="ghost danger" data-a="desistir" data-id="${esc(nx.id)}">Desistir da próxima viagem</button></div>`;
@@ -495,7 +504,7 @@ let lastKey='';
 const navFor=u=>u.role==='fretista'&&ativas(u).length?NAV.fretista.filter(x=>x[0]==='disp'||x[0]==='atual'):NAV[u.role];
 function topbar(u){const nav=u?navFor(u).map(([v,l])=>`<button class="${S.view===v||SUB[S.view]===v?'on':''}" data-a="go" data-v="${v}">${l}${badge(v,u)}</button>`).join(''):'';
  return `<div class="brand" data-a="go" data-v="${u?HOME[u.role]:ADM?'alogin':'home'}" role="link" tabindex="0">${LOGO}<b>Gofrete${ADM?' <span class="mut" style="font-weight:600">· Administração</span>':''}</b></div><nav aria-label="Menu">${nav}</nav>
- <div class="who">${u?`<span class="sm mut">${u.role==='admin'?'Administrador':esc(u.nome.split(' ')[0])+' · '+ROLE[u.role]}</span><button class="ghost" data-a="sair">Sair</button>`:ADM?'':`<button class="ghost" data-a="go" data-v="login">Entrar</button>`}</div>`}
+ <div class="who">${podeInstalar()?'<button class="ghost" data-a="instalar">Instalar app</button>':''}${u?`<span class="sm mut">${u.role==='admin'?'Administrador':esc(u.nome.split(' ')[0])+' · '+ROLE[u.role]}</span><button class="ghost" data-a="sair">Sair</button>`:ADM?'':`<button class="ghost" data-a="go" data-v="login">Entrar</button>`}</div>`}
 function badge(v,u){let n=0;if(v==='pedidos')n=db.fretes.filter(f=>f.clienteId===u.id&&f.status==='aberto'&&f.propostas.some(p=>p.st==='pendente')).length;
  if(v==='disp'&&u.online)n=db.fretes.filter(f=>f.status==='aberto'&&f.clienteId!==u.id&&elig(u,f)).length;
  if(v==='atual')n=ativas(u).length;if(v==='afretistas')n=db.users.filter(x=>x.role==='fretista'&&x.status==='pendente').length;return n?`<span class="bdg">${n}</span>`:''}
@@ -508,10 +517,10 @@ function render(){const keep={};document.querySelectorAll('#app input[id],#app t
  const key=S.view+'|'+S.sel;$('#top').innerHTML=topbar(u);$('#app').innerHTML=(V[S.view]||V.home)(u);
  if(key===lastKey){for(const id in keep){const e=document.getElementById(id);if(!e)continue;if(e.type==='checkbox'||e.type==='radio')e.checked=keep[id];else if(e.value!==keep[id])e.value=keep[id]}
   if(aid){const e=document.getElementById(aid);if(e){e.focus();try{if(sel!=null)e.setSelectionRange(sel,sel)}catch(x){}}}}
- lastKey=key;placeMap();gpsEnsure()}
+ lastKey=key;placeMap();gpsEnsure();vigiar()}
 /* atualização automática (robôs, outra aba): não redesenha telas de formulário, para não perder o que a pessoa digitou ou as fotos escolhidas */
 function softRender(){const f=['login','alogin','cadCli','cadFre','perfil'].includes(S.view)||S.view==='veiculo'&&(S.vAdd||S.vEdit)||!$('#modal').hidden&&$('#modal input');
- if(f){$('#top').innerHTML=topbar(user());return}render()}
+ if(f){$('#top').innerHTML=topbar(user());vigiar();return}render()}
 function go(v,id){S.view=v;if(id!==undefined)S.sel=id;S.counter=null;S.req=null;S.vAdd=false;S.vEdit=null;ss.set(SK+'view',v);ss.set(SK+'sel',S.sel);render();scrollTo(0,0)}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3800)}
 function openModal(h){const m=$('#modal');m.innerHTML=`<div class="dlg" role="dialog" aria-modal="true">${h}</div>`;m.hidden=false;m.querySelector('input,button')?.focus()}
@@ -697,6 +706,52 @@ FM.chat=fm=>{const f=F(fm.dataset.id),i=$('#chat_in'),t=i.value.trim();if(!t||!f
 FM.config=()=>{const c=readCfg();Object.assign(db.config,c);save();toast('Comissão atualizada.');render()};
 function readCfg(){return{comissao:Math.min(40,Math.max(0,+$('#cfg_pctn').value||0)),modelo:$('#cfg_m2').checked?'acrescimo':'desconto',min:Math.max(0,+$('#cfg_min').value||0)}}
 
+/* ================= Avisos: notificação do celular, som e pedido novo com tempo para aceitar ================= */
+let ACX=null;addEventListener('pointerdown',()=>{try{ACX=ACX||new (window.AudioContext||window.webkitAudioContext)();ACX.resume()}catch(e){}},{passive:true});
+function beep(){try{if(!ACX)return;const t=ACX.currentTime;[0,.25].forEach(d=>{const o=ACX.createOscillator(),g=ACX.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.3,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.2);o.connect(g).connect(ACX.destination);o.start(t+d);o.stop(t+d+.22)})}catch(e){}try{navigator.vibrate?.([200,100,200])}catch(e){}}
+const notifOk=()=>'Notification' in window&&Notification.permission==='granted';
+async function avisar(titulo,texto,tag){toast(texto?titulo+': '+texto:titulo);if(!notifOk()||!document.hidden)return;
+ try{const r=await navigator.serviceWorker?.getRegistration?.();if(r)return r.showNotification(titulo,{body:texto||'',tag:tag||titulo,icon:'icon-192.png',badge:'icon-192.png'});new Notification(titulo,{body:texto||'',tag,icon:'icon-192.png'})}catch(e){}}
+const ehIOS=/iPhone|iPad|iPod/.test(navigator.userAgent),instalado=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function notifCard(){if(ADM||!('Notification' in window)&&!ehIOS)return '';if(notifOk())return '';
+ if(!('Notification' in window)||ehIOS&&!instalado())return ehIOS?`<div class="card sm"><b>Quer receber avisos no iPhone?</b> Instale o Gofrete na tela de início (Compartilhar → Adicionar à Tela de Início) e ative as notificações por lá.</div>`:'';
+ if(Notification.permission==='denied')return '';return `<div class="card row sb"><span class="sm"><b>Receba avisos</b> de propostas, pedidos novos e da viagem, mesmo com o Gofrete em segundo plano.</span><button class="dark" data-a="notifAtivar">Ativar notificações</button></div>`}
+A.notifAtivar=async()=>{try{const r=await Notification.requestPermission();toast(r==='granted'?'Notificações ativadas.':'As notificações não foram permitidas.');render()}catch(e){toast('Este navegador não permite notificações.')}};
+/* compara o que mudou desde a última olhada e avisa a pessoa logada */
+let VIS=null,VISU=null,OFERTA=null,OFT=null;const OFERECIDOS=new Set();
+function vigiar(){const u=user();if(!u||ADM){VIS=null;return}const snap={st:{},pr:{},ch:{},av:new Set(),mp:db.fretes.filter(f=>f.status==='aberto'&&f.propostas.some(p=>p.fid===u.id&&p.st==='pendente')).map(f=>f.id)};
+ for(const f of db.fretes){if(f.clienteId===u.id||f.fretistaId===u.id){snap.st[f.id]=f.status;snap.ch[f.id]=f.chat.length}
+  if(f.clienteId===u.id)snap.pr[f.id]=f.propostas.filter(p=>p.st==='pendente').map(p=>p.id)}
+ if(u.role==='fretista'&&u.online&&u.status==='aprovado')availF(u).forEach(f=>snap.av.add(f.id));
+ if(!VIS||VISU!==u.id){VIS=snap;VISU=u.id;snap.av.forEach(i=>OFERECIDOS.add(i));return}
+ for(const id in snap.pr)for(const pid of snap.pr[id])if(!(VIS.pr[id]||[]).includes(pid)){const f=F(id),p=f.propostas.find(x=>x.id===pid),d=U(p.fid);avisar('Nova proposta para seu frete',`${d.nome.split(' ')[0]}: ${brl(split(p.valor).cli)}`,'prop'+id);beep()}
+ for(const id in snap.st)if(VIS.st[id]&&VIS.st[id]!==snap.st[id]){const f=F(id),s=snap.st[id];
+  if(u.role==='cliente'){const n=U(f.fretistaId)?.nome?.split(' ')[0]||'O fretista';const m={aceito:`${n} confirmou seu frete`,coleta:`${n} está a caminho da coleta`,carregando:`${n} chegou na coleta`,transito:'Sua carga está a caminho da entrega',entregue:'Frete entregue'}[s];if(m){avisar(m,'',`st${id}`);beep()}}
+}
+ if(u.role==='fretista')for(const id of VIS.mp||[])if(F(id)?.fretistaId===u.id&&!(id in VIS.st)){avisar('O cliente aceitou sua proposta','Veja em Viagem atual','ac'+id);beep()}
+ for(const id in snap.ch)if(VIS.ch[id]!=null&&snap.ch[id]>VIS.ch[id]){const f=F(id),m=f.chat[f.chat.length-1];if(m.de!==u.id){avisar('Nova mensagem',m.txt,'chat'+id)}}
+ if(u.role==='fretista'){const novos=[...snap.av].filter(i=>!OFERECIDOS.has(i));novos.forEach(i=>OFERECIDOS.add(i));
+  if(novos.length){const f=F(novos[novos.length-1]);avisar('Novo pedido perto de você',`${tipoNome(f)} · você recebe ${brl(split(f.oferta).fre)}`,'novo');beep();if(podePegar(u).ok&&!OFERTA)oferecer(f.id)}}
+ VIS=snap}
+/* janela de pedido novo: 20 segundos para aceitar */
+function oferecer(id){const f=F(id),u=user();if(!f||!u||!$('#modal').hidden||!$('#picker').hidden||['cadFre','cadCli','login'].includes(S.view))return;OFERTA=id;let t=20;const c=U(f.clienteId);
+ openModal(`<div id="ofdlg"><div class="row sb"><h3 style="margin:0">Novo pedido</h3><span class="ofc" id="of_t">20</span></div>
+  <div class="earn"><div><div class="sm mut">Você recebe</div><div class="v">${brl(split(f.oferta).fre)}</div></div><div class="km">${fmtKm(f.km)}<div class="sm mut" style="font-weight:500">coleta a ${String(r1(distKm(u,f.o))).replace('.',',')} km</div></div></div>
+  <div class="rt2"><div class="st"><span class="sm mut">Coleta</span><b>${esc(addr(f.o))}</b></div><div class="st b"><span class="sm mut">Entrega</span><b>${esc(addr(f.d))}</b></div></div>
+  <p class="sm" style="margin:0 0 10px">${tipoNome(f)} · ${esc(f.desc)}${f.kg?' · '+fmtKg(f.kg):''} · cliente ${esc(c?.nome)}</p>
+  <div class="trk" style="margin:0 0 12px"><i id="of_bar" style="width:100%;transition:width 1s linear"></i></div>
+  <div class="row"><button class="pri grow big" data-a="ofAceitar" data-id="${esc(f.id)}">Aceitar por ${brl(f.oferta)}</button><button class="ghost" data-a="ofFechar">Agora não</button></div></div>`);
+ clearInterval(OFT);OFT=setInterval(()=>{t--;const e=$('#of_t'),b=$('#of_bar');if(!e){clearInterval(OFT);OFERTA=null;return}e.textContent=t;if(b)b.style.width=(t/20*100)+'%';if(t<=0){clearInterval(OFT);OFERTA=null;closeModal();toast('Tempo esgotado. O pedido continua na lista enquanto estiver disponível.')}},1000)}
+A.ofAceitar=d=>{clearInterval(OFT);OFERTA=null;closeModal();A.aceitarDireto(d)};
+A.ofFechar=()=>{clearInterval(OFT);OFERTA=null;closeModal()};
+/* instalar o Gofrete na tela de início */
+let PROMPT=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();PROMPT=e;render()});
+addEventListener('appinstalled',()=>{PROMPT=null;toast('Gofrete instalado na tela de início.');render()});
+const podeInstalar=()=>!ADM&&!instalado()&&(PROMPT||ehIOS);
+A.instalar=async()=>{if(PROMPT){PROMPT.prompt();await PROMPT.userChoice.catch(()=>{});PROMPT=null;render();return}
+ openModal(`<h3>Instalar o Gofrete no iPhone</h3><ol style="padding-left:20px"><li>Abra este site no <b>Safari</b>.</li><li>Toque em <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Escolha <b>Adicionar à Tela de Início</b> e toque em <b>Adicionar</b>.</li></ol><p class="sm mut">O Gofrete aparece com ícone próprio e abre em tela cheia, como um app.</p><button class="pri full" data-a="closeM">Entendi</button>`)};
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!ADM){try{if(window.self===window.top)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+
 /* ================= Pedidos de teste perto do fretista ================= */
 const TPL=[['moto','frete',['Documentos para cartório','Chaves e documentos','Peças de celular'],[1,10],0],
  ['carro','frete',['Caixas de supermercado','Notebook e monitor','Encomendas de loja'],[15,150],0],
@@ -723,16 +778,16 @@ A.gerar=()=>{const u=user();if(!u.pos){gpsModal();return toast('Ative sua locali
 /* ================= Simulação dos outros usuários ================= */
 function tick(){sync();const lk=+ls.get('mf_tick')||0;if(now()-lk<2000)return;ls.set('mf_tick',String(now()));let ch=false;
  const bots=db.users.filter(x=>x.bot&&x.role==='fretista'&&x.status==='aprovado'&&x.online);
- const eu=user();if(!ADM&&eu?.role==='fretista'&&eu.status==='aprovado'&&eu.online&&eu.pos&&availFor(eu).length<3&&now()-(db.lastGen||0)>20000){gerarPedido(eu);db.lastGen=now();ch=true}
+ const eu=user();if(!ADM&&eu?.role==='fretista'&&eu.status==='aprovado'&&eu.online&&eu.pos&&availF(eu).length<3&&db.fretes.filter(f=>f.teste&&f.status==='aberto').length<12&&now()-(db.lastGen||0)>20000){gerarPedido(eu);db.lastGen=now();ch=true}
  for(const f of db.fretes)if(f.teste&&f.status==='aberto'&&now()-f.criado>40*60e3){setSt(f,'cancelado');ch=true}
  for(const f of db.fretes){
   if(f.status==='aberto'){
    if(now()-f.criado>2500&&f.propostas.filter(p=>p.st==='pendente').length<4&&Math.random()<(f.propostas.length?.35:.7)){const c=bots.filter(b=>elig(b,f)&&!f.propostas.some(p=>p.fid===b.id));
     if(c.length){const b=pick(c),V=r5(f.oferta*pick([1,1,1.05,1.1,1.15,.95]));f.propostas.push({id:uid(),fid:b.id,valor:V,msg:pick(['Posso ir agora.','Tenho cobertor e cinta para proteger a carga.','Chego em uns 15 minutos.','','Faço com cuidado, tenho experiência.']),st:'pendente',t:now()});ch=true;
-     if(f.clienteId===me)toast(`Nova proposta de ${b.nome.split(' ')[0]}: ${brl(split(V).cli)}`)}}
+     }}
    if(U(f.clienteId)?.bot)for(const p of f.propostas){const d=U(p.fid);if(p.st==='pendente'&&d&&!d.bot&&now()-p.t>4000){
-    if(p.valor<=f.oferta*1.25&&podePegar(d).ok){assign(f,p.fid,p.valor);f.propostas.forEach(q=>q.st=q===p?'aceita':'recusada');if(p.fid===me)toast('O cliente aceitou sua proposta! Veja em Viagem atual.')}
-    else{p.st='recusada';if(p.fid===me)toast('O cliente recusou sua contraproposta.')}ch=true;break}}
+    if(p.valor<=f.oferta*1.25&&podePegar(d).ok){assign(f,p.fid,p.valor);f.propostas.forEach(q=>q.st=q===p?'aceita':'recusada');}
+    else{p.st='recusada';if(p.fid===me)avisar('O cliente recusou sua contraproposta','','rec'+f.id)}ch=true;break}}
   }
   const d=f.fretistaId&&U(f.fretistaId);
   if(d?.bot&&ACTIVE.includes(f.status)){const DUR={aceito:6000,coleta:8000,carregando:6000,transito:TRANSIT};
@@ -751,11 +806,13 @@ document.addEventListener('submit',e=>{e.preventDefault();sync();FM[e.target.dat
 function onInput(e){const t=e.target,d=S.draft;
  if(t.dataset.d&&d){const k=t.dataset.d;d[k]=t.type==='checkbox'?t.checked:t.value;if(k==='quando'&&e.type==='change')return render();updDraft()}
  if(t.id==='pk_q'&&e.type==='input')pkSearch(t.value);
+ if(['flt_dist','flt_tipo','flt_min'].includes(t.id)&&e.type==='change'){sync();const u=user();u.filtros={...flt(u),dist:+$('#flt_dist').value,tipo:$('#flt_tipo').value,min:Math.max(0,+$('#flt_min').value||0)};save();render();return}
  if(t.id==='veh_sel'&&e.type==='change'){sync();A.vUsar({id:t.value});render();return}
  if(['c_c','c_l','c_a'].includes(t.id))updM3();
  if(t.id==='ct_v'){const n=$('#ct_net');if(n)n.textContent=`Você recebe ${brl(split(+t.value||0).fre)}`}
  if(t.id==='cfg_pct')$('#cfg_pctn').value=t.value;if(t.id==='cfg_pctn')$('#cfg_pct').value=t.value;
  if(t.id&&t.id.startsWith('cfg_')){const p=$('#cfg_prev');if(p)p.innerHTML='<b>Simulação com um frete de R$ 300</b>'+splitBar(300,readCfg())}}
+document.addEventListener('toggle',e=>{if(e.target.id==='flt_box')S.fltOpen=e.target.open},true);
 document.addEventListener('input',onInput);document.addEventListener('change',onInput);
 addEventListener('storage',e=>{if(e.key===KEY){sync();softRender()}});
 
