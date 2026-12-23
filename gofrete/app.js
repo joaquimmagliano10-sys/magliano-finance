@@ -24,7 +24,7 @@ const MUD={
  q3:{n:'3 quartos',d:'Cerca de 20 m³',veic:'tres4',aj:3,m3:20},
  casa:{n:'Casa grande ou escritório',d:'Acima de 25 m³',veic:'toco',aj:4,m3:32}
 };
-const ST={aberto:'Aguardando propostas',aceito:'Fretista confirmado',coleta:'A caminho da coleta',carregando:'Carregando',transito:'Em trânsito',entregue:'Entregue',cancelado:'Cancelado'};
+const ST={aberto:'Aguardando propostas',aceito:'Motorista confirmado',coleta:'A caminho da coleta',carregando:'Carregando',transito:'Em trânsito',entregue:'Entregue',cancelado:'Cancelado'};
 const STEPS=['aceito','coleta','carregando','transito','entregue'];
 const ACTIVE=['aceito','coleta','carregando','transito'];
 const NEXT={aceito:['coleta','Saí para a coleta'],coleta:['carregando','Cheguei na coleta, carregando'],carregando:['transito','Carga embarcada, iniciar viagem'],transito:['pin','Cheguei, finalizar entrega']};
@@ -122,6 +122,7 @@ function etaTxt(f,quem){const e=eta(f);if(!e)return '';const m=e.min<60?`${e.min
  return e.t==='coleta'?(quem==='fre'?`Você chega na coleta em cerca de ${m}`:`O fretista chega na coleta em cerca de ${m}`):`Previsão de entrega em cerca de ${m}`}
 /* fotos: reduz para caber no aparelho (cerca de 30 KB cada) */
 function comprimir(file,max=560,q=.6){return new Promise((ok,er)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);ok(c.toDataURL('image/jpeg',q))};img.onerror=()=>{URL.revokeObjectURL(url);er()};img.src=url})}
+function comprimirQ(file,n=320){return new Promise((ok,er)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const m=Math.min(img.width,img.height),c=document.createElement('canvas');c.width=c.height=n;c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,n,n);URL.revokeObjectURL(url);ok(c.toDataURL('image/jpeg',.75))};img.onerror=()=>{URL.revokeObjectURL(url);er()};img.src=url})}
 const thumbs=(fotos,fid,k)=>fotos?.length?`<div class="thumbs">${fotos.map((x,i)=>`<button type="button" class="thumb" data-a="verFoto" data-id="${esc(fid)}" data-k="${k}" data-i="${i}" aria-label="Ver foto ${i+1}"><img src="${x}" alt=""></button>`).join('')}</div>`:'';
 function rateDriver(f,n){f.nota=n;if(ONLINE&&f.fretistaId)rpcDepois('avaliar',{alvo:f.fretistaId,nota:n});const d=U(f.fretistaId);if(d){d.rating=(d.rating*d.nr+n)/(d.nr+1);d.nr++}}
 /* andamento da ida até a entrega (0 a 1): sempre pelo GPS do celular do fretista. Os fretistas de demonstração (robôs) andam pelo tempo */
@@ -303,8 +304,8 @@ function splitBar(V,cfg){const s=split(V,cfg?.comissao,cfg?.modelo,cfg?.min),tot
  return `<div class="split"><div class="sf" style="width:${s.fre/tot*100}%"></div><div class="sp" style="width:${s.pla/tot*100}%"></div></div>
  <div class="leg"><span><i style="background:currentColor"></i>Fretista recebe ${brl(s.fre)}</span><span><i style="background:#0a5cff"></i>Plataforma fica com ${brl(s.pla)}</span><span>Cliente paga ${brl(s.cli)}</span></div>
  <p class="sm" style="margin-top:8px">${mod==='acrescimo'?'Modelo atual: a taxa é somada ao valor do fretista e paga pelo cliente.':'Modelo atual: a comissão sai do valor combinado, como nos apps de corrida.'}</p>`}
-function head(f){const i=STEPS.indexOf(f.status);
- return `<div class="row sb"><h1 class="h2" style="margin:0">${tipoNome(f)}</h1>${pill(f.status)}</div><div class="sm mut">Pedido ${esc(f.id)} · ${dt(f.criado)}</div>
+function head(f,quem){const i=STEPS.indexOf(f.status);
+ return `<div class="row sb"><h1 class="h2" style="margin:0">${tipoNome(f)}</h1>${quem==='fre'&&f.status==='aceito'?'<span class="pill s-aceito">Viagem aceita</span>':pill(f.status)}</div><div class="sm mut">Pedido ${esc(f.id)} · ${dt(f.criado)}</div>
  ${f.status==='cancelado'?'':`<div class="steps">${STEPS.map((s,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div>`}
  <div class="route card"><div><span class="pa"></span>${esc(place(f.o))}</div><div><span class="pb"></span>${esc(place(f.d))}</div></div>`}
 function details(f){return `<div class="card"><b>Detalhes do pedido</b>${f.fotos?.length?`<div class="sm mut" style="margin-top:6px">Fotos da carga</div>${thumbs(f.fotos,f.id,'fotos')}`:''}${f.fotoEntrega?`<div class="sm mut" style="margin-top:6px">Foto da entrega</div>${thumbs([f.fotoEntrega],f.id,'entrega')}`:''}<dl style="margin-top:8px">
@@ -317,7 +318,8 @@ function payCard(f,side){const s=splitF(f),pct=f.pct??db.config.comissao;
  return `<div class="card"><b>Pagamento</b><dl style="margin-top:8px"><dt>Valor do frete</dt><dd>${brl(s.cli)}</dd>${f.cupom?`<dt>Desconto (indicação)</dt><dd>− ${brl(f.cupom)}</dd>`:''}<dt>Total</dt><dd><b>${brl(f.status==='cancelado'?(f.taxaCanc?.v||0):s.cli-(f.cupom||0))}</b></dd><dt>Forma</dt><dd>${f.pag==='pix'?'Pix':'Cartão de crédito'}</dd><dt>Situação</dt><dd>${f.status==='entregue'?'Pago ao fretista':f.status==='cancelado'?(f.taxaCanc?`Cancelado: cobrada só a taxa de ${brl(f.taxaCanc.v)}`:'Estornado'):'Retido com segurança até a entrega'}</dd></dl></div>`}
 function chat(f,u){if(!ACTIVE.includes(f.status))return '';return `<div class="card"><b>Conversa</b><div class="chat">${f.chat.map(m=>`<div class="msg ${m.de===u.id?'me':''}">${esc(m.txt)}</div>`).join('')||'<div class="sm mut">Nenhuma mensagem ainda.</div>'}</div>
  <form data-f="chat" data-id="${esc(f.id)}" class="row"><input id="chat_in" class="grow" placeholder="Escreva uma mensagem" autocomplete="off" style="width:auto"><button class="pri">Enviar</button></form></div>`}
-function personCard(p,extra){return `<div class="card prop"><div class="av">${ini(p.nome)}</div><div class="grow"><b>${esc(p.nome)}</b> <span class="sm">★ ${(+p.rating||5).toFixed(1)}${p.nr?` (${p.nr})`:''}</span><div class="sm mut">${extra}</div></div></div>`}
+const avatar=(p,txt)=>p?.foto?`<img src="${p.foto}" alt="">`:esc(txt||ini(p?.nome));
+function personCard(p,extra){return `<div class="card prop"><div class="av">${avatar(p)}</div><div class="grow"><b>${esc(p.nome)}</b> <span class="sm">★ ${(+p.rating||5).toFixed(1)}${p.nr?` (${p.nr})`:''}</span><div class="sm mut">${extra}</div></div></div>`}
 const vehLine=d=>{const v=veh(d);return `${esc(v.modelo)} · ${VT[v.tipo].n} · placa ${esc(v.placa)} · até ${fmtKg(v.kg)}${d.ajud?` · ${d.ajud} ajudante(s)`:''}`};
 function frRow(f,view){const s=splitF(f);return `<button class="card" style="display:block;width:100%;text-align:left;font-weight:500" ${view==='viagem'?`data-a="trilha" data-id="${esc(f.id)}"`:`data-a="go" data-v="${view}" data-id="${esc(f.id)}"`}>
  <span class="row sb"><b>${tipoNome(f)}</b>${pill(f.status)}</span>
@@ -432,7 +434,7 @@ V.pedido=u=>{const f=F(S.sel);if(!f||f.clienteId!==u.id)return shell('<p>Pedido 
  if(f.status==='aberto'){const ps=f.propostas.filter(p=>p.st==='pendente').sort((a,b)=>(ehPro(U(b.fid))-ehPro(U(a.fid)))||a.valor-b.valor);
   b+=`<div class="card"><div class="row"><span class="dot"></span><b>Procurando fretistas</b></div><p class="sm mut" style="margin:6px 0 0">Sua oferta: ${brl(f.oferta)}. As propostas aparecem aqui em tempo real, da mais barata para a mais cara.</p>
   <div class="row" style="margin-top:8px"><button class="ghost sm" data-a="subir" data-id="${esc(f.id)}">Aumentar oferta em 10%</button></div></div>
-  ${ps.map(p=>{const d=U(p.fid);return `<div class="card prop"><div class="av">${ini(d.nome)}</div><div class="grow"><b>${esc(d.nome)}</b>${ehPro(d)?' <span class="pill pro">Pro</span>':''} <span class="sm">★ ${d.rating.toFixed(1)} (${d.nr})</span><div class="sm mut">${vehLine(d)}</div>${p.msg?`<div class="sm">“${esc(p.msg)}”</div>`:''}</div>
+  ${ps.map(p=>{const d=U(p.fid);return `<div class="card prop"><div class="av">${avatar(d)}</div><div class="grow"><b>${esc(d.nome)}</b>${ehPro(d)?' <span class="pill pro">Pro</span>':''} <span class="sm">★ ${d.rating.toFixed(1)} (${d.nr})</span><div class="sm mut">${vehLine(d)}</div>${p.msg?`<div class="sm">“${esc(p.msg)}”</div>`:''}</div>
   <div class="rt"><div class="price">${brl(split(p.valor).cli)}</div><button class="pri" data-a="aceitarProp" data-id="${esc(f.id)}" data-p="${p.id}">Aceitar</button></div></div>`}).join('')}
   <button class="ghost danger full" data-a="cancelar" data-id="${esc(f.id)}">Cancelar pedido</button>`}
  else if(f.status==='cancelado')b+=ticketsCard(f,u)+`<div class="card">Pedido cancelado. ${f.taxaCanc?`Foi cobrada a taxa de cancelamento de ${brl(f.taxaCanc.v)}, porque o motorista já tinha aceitado o frete.`:'Nenhum valor foi cobrado.'}</div>`+(f.fretistaId?payCard(f,'cli'):'');
@@ -452,7 +454,7 @@ function indicCard(u){const n=indicados(u),ok=n.filter(x=>x.bonusPago).length,fx
 const GEAR='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.3 2.9a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1L11 21h4l.3-2.9a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z"/></svg>';
 V.perfil=u=>{const fr=u.role==='fretista';
  return shell(`<div class="row sb"><h1 class="h2" style="margin:0">Perfil</h1><button class="ghost gear" data-a="go" data-v="ajustes" aria-label="Configurações">${GEAR}</button></div>
- <div class="card prop" style="margin-top:14px"><div class="av" style="width:64px;height:64px;font-size:22px">${ini(u.nome)}</div><div class="grow"><b style="font-size:20px">${esc(u.nome)}</b><div class="sm">★ ${(u.rating||5).toFixed(2)}${u.nr?` · ${u.nr} avaliações`:''}${fr&&ehPro(u)?' · <span class="pill pro">Pro</span>':''}</div></div></div>
+ <div class="card prop" style="margin-top:14px"><label class="av avbig" for="p_foto" title="Trocar foto">${avatar(u)}<span class="avcam" aria-hidden="true">+</span></label><input id="p_foto" type="file" accept="image/*" class="vh" aria-label="Escolher foto de perfil"><div class="grow"><b style="font-size:20px">${esc(u.nome)}</b><div class="sm">★ ${(u.rating||5).toFixed(2)}${u.nr?` · ${u.nr} avaliações`:''}</div><div class="sm"><label for="p_foto" style="color:var(--blue);font-weight:700;cursor:pointer">${u.foto?'Trocar foto':'Adicionar foto'}</label>${u.foto?` · <a href="#" data-a="fotoRem">Remover</a>`:''}${fr&&ehPro(u)?' · <span class="pill pro">Pro</span>':''}</div></div></div>
  <div class="card"><dl><dt>E-mail</dt><dd>${esc(u.email)}</dd><dt>Celular</dt><dd>${esc(u.tel||'—')}</dd><dt>CPF</dt><dd>${esc(u.cpf||'—')}</dd>
   ${fr?`<dt>Nascimento</dt><dd>${dataBR(u.nasc)||'—'}</dd><dt>CNH</dt><dd>${esc(u.cnh||'—')} · categoria ${esc(u.cat||'—')}</dd><dt>Validade da CNH</dt><dd>${dataBR(u.cnhVal)||'—'}</dd><dt>Região</dt><dd>${esc(u.regiao||'—')}</dd>
   <dt>Cadastro</dt><dd>${u.auto?'Aprovado automaticamente':'Aprovado'}${u.aprovadoEm?' em '+new Date(u.aprovadoEm).toLocaleDateString('pt-BR'):''}</dd>`:''}
@@ -479,7 +481,7 @@ function reqCard(f,u,busy){const mine=f.propostas.find(p=>p.fid===u.id&&p.st!=='
  <div class="top"><span class="tag"><span class="vi">${vehIcon(f.veic)}</span>${f.servico==='mudanca'?'Mudança · '+MUD[f.mud].n:'Frete'}</span><span class="sm mut">${u.pos?`coleta a ${distKm(u,f.o)<1?'menos de 1 km':String(r1(distKm(u,f.o))).replace('.',',')+' km'} · `:''}${ago(f.criado)}</span></div>
  <div class="earn"><div><div class="sm mut">Você recebe</div><div class="v">${brl(liq(u,f.oferta))}</div></div><div class="km">${fmtKm(f.km)}<div class="sm mut" style="font-weight:500">${quandoTxt(f)}</div></div></div>
  <div class="rt2"><div class="st"><span class="sm mut">Coleta</span><b>${esc(addr(f.o))}</b><span class="sm mut">${esc(f.o.sub||'')}</span></div><div class="st b"><span class="sm mut">Entrega</span><b>${esc(addr(f.d))}</b><span class="sm mut">${esc(f.d.sub||'')}</span></div></div>
- <div class="carga"><span class="sm mut">Carga</span><b>${esc(f.desc)}</b><div class="chips">${chips.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>${thumbs(f.fotos,f.id,'fotos')}</div>
+ <div class="carga" data-a="verCarga" data-id="${esc(f.id)}" role="button" tabindex="0" aria-label="Ver detalhes da carga"><span class="sm mut">Carga · toque para ver detalhes${f.fotos?.length?' e fotos':''}</span><b>${esc(f.desc)}</b><div class="chips">${chips.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>${thumbs(f.fotos,f.id,'fotos')}</div>
  <div class="sm mut">${esc(nomeCli(f))}${f.teste&&f.clienteId===me?'':` ★ ${(c?.rating||5).toFixed(1)}`} · ${np?`${np} proposta(s) de outros fretistas`:'nenhuma outra proposta ainda'}</div>
  <div class="hint">${sel?'Rota aberta no mapa':'Toque para ver a rota no mapa'}</div>
  <div style="margin-top:10px">${mine?`<div class="sm"><b>Proposta enviada: você recebe ${brl(liq(u,mine.valor))}.</b> Aguardando o cliente.</div>`:!busy.ok?`<div class="card hl sm" style="margin:0">${esc(busy.why)}</div>`:
@@ -509,7 +511,7 @@ V.viagens=u=>{const l=db.fretes.filter(f=>f.fretistaId===u.id&&!ACTIVE.includes(
  ${pend.length?`<h3>Propostas aguardando o cliente</h3>${pend.map(f=>`<div class="card sm"><b>${tipoNome(f)}</b><br>${esc(addr(f.o))} → ${esc(addr(f.d))}<br>Você receberia: ${brl(liq(u,f.propostas.find(p=>p.fid===u.id).valor))}</div>`).join('')}`:''}
  <h3>Histórico</h3><p class="sm mut" style="margin:-4px 0 8px">Toque numa viagem para ver o caminho no mapa.</p>${(S.todas?l:l.slice(0,5)).map(f=>frRow(f,'viagem')).join('')}${l.length>5&&!S.todas?`<button class="dark full" data-a="verTodas">Ver todas as ${l.length} viagens</button>`:''}${l.length?'':`<div class="card">Nenhuma viagem concluída ainda. Veja os <a href="#" data-a="go" data-v="disp">pedidos disponíveis</a>.</div>`}`,mapSlot(l[0]?'frete:'+l[0].id:'none'))};
 const nomeCli=f=>f.teste&&f.clienteId===me?'Cliente de teste':(U(f.clienteId)?.nome||'Cliente');
-function cliCard(f){const c=U(f.clienteId)||{},teste=f.teste&&f.clienteId===me;return `<div class="card prop"><div class="av">${teste?'CT':ini(c.nome)}</div><div class="grow"><span class="sm mut">Cliente</span><b style="display:block">${esc(nomeCli(f))}</b>${teste?'':`<span class="sm">★ ${(+c.rating||5).toFixed(1)}${c.tel?' · '+esc(c.tel):''}</span>`}</div></div>`}
+function cliCard(f){const c=U(f.clienteId)||{},teste=f.teste&&f.clienteId===me;return `<div class="card prop"><div class="av">${teste?'CT':avatar(c)}</div><div class="grow"><span class="sm mut">Cliente</span><b style="display:block">${esc(nomeCli(f))}</b>${teste?'':`<span class="sm">★ ${(+c.rating||5).toFixed(1)}${c.tel?' · '+esc(c.tel):''}</span>`}</div></div>`}
 V.viagem=u=>{const f=F(S.sel);if(!f||f.fretistaId!==u.id)return shell('<p>Viagem não encontrada.</p>',mapSlot('none'));const c=U(f.clienteId);
  let b=`<button type="button" class="ghost back" data-a="go" data-v="viagens" aria-label="Voltar para Minhas viagens">←</button>`+head(f)+cliCard(f);
  if(f.status==='entregue')b+=`<div class="card"><b>Entrega concluída.</b> ${f.nota?`O cliente te avaliou com <span style="color:var(--amber)">${'★'.repeat(f.nota)}</span>`:'Aguardando a avaliação do cliente.'}<div style="margin-top:8px">${f.notaCli?`Você avaliou o cliente com <span style="color:var(--amber)">${'★'.repeat(f.notaCli)}</span>`:`<b>Avalie o cliente:</b><div class="stars row">${[1,2,3,4,5].map(n=>`<button data-a="rateCli" data-id="${esc(f.id)}" data-n="${n}" aria-label="${n} estrela(s)">★</button>`).join('')}</div>`}</div></div>`;
@@ -520,7 +522,7 @@ function gpsCard(u){if(GERR==='negado'||GERR==='indisponivel')return `<div class
  return '';`<div class="card sm"><b>GPS ${u.pos?'ativo':'ligando…'}</b> · ${u.pos?`posição atualizada ${ago(u.pos.t)}${u.pos.acc?`, precisão de ${u.pos.acc} m`:''}`:'buscando sua localização'}</div>`}
 V.atual=u=>{const a=ativas(u);if(!a.length)return shell(`<h1 class="h2">Viagem atual</h1><div class="card">Você não está em nenhuma viagem agora. Veja os <a href="#" data-a="go" data-v="disp">pedidos disponíveis</a>.</div>`,mapSlot('none'));
  const f=a[0],nx=a[1],c=U(f.clienteId),t=tp(f),fk=faltaKm(f),N=NEXT[f.status];
- let b=head(f)+cliCard(f);if(['aceito','coleta'].includes(f.status)&&etaTxt(f,'fre'))b+=`<div class="card sm"><b>${etaTxt(f,'fre')}</b></div>`;
+ let b=head(f,'fre')+cliCard(f)+`<button class="ghost full" data-a="verCarga" data-id="${esc(f.id)}" style="margin-bottom:10px">Ver carga${f.fotos?.length?' e fotos':''}</button>`;if(['aceito','coleta'].includes(f.status)&&etaTxt(f,'fre'))b+=`<div class="card sm"><b>${etaTxt(f,'fre')}</b></div>`;
  if(f.status==='transito')b+=`<div class="card"><div class="row sb"><b>A caminho da entrega</b><b>${Math.round(t*100)}%</b></div><div class="trk" style="margin:8px 0"><i style="width:${t*100}%"></i></div>
   <div class="sm">${!dpos(f)?'Aguardando o GPS para medir o caminho.':chegou(f)?'<b>Você chegou ao endereço de entrega.</b>':`Faltam ${fk<1?Math.max(50,Math.round(fk*1000/50)*50)+' m':String(r1(fk)).replace('.',',')+' km'} até a entrega`}</div>
   <div class="sm ${t>=.5?'g':'mut'}" style="font-weight:600">${t>=.5?'Você já passou da metade: pode aceitar o próximo pedido.':'Ao passar da metade do caminho você já pode aceitar o próximo pedido.'}</div></div>`;
@@ -529,7 +531,7 @@ V.atual=u=>{const a=ativas(u);if(!a.length)return shell(`<h1 class="h2">Viagem a
  else if(N)b+=`<button class="pri full big" data-a="avancar" data-id="${esc(f.id)}">${N[1]}</button>`;
  {const ida=['aceito','coleta'].includes(f.status),O=`${f.o.lat},${f.o.lng}`,D=`${f.d.lat},${f.d.lng}`,me_=user()?.pos,org=me_?`&origin=${me_.lat},${me_.lng}`:'',
   gm=`https://www.google.com/maps/dir/?api=1${org}&destination=${D}${ida?`&waypoints=${O}`:''}&travelmode=driving`,wz=`https://waze.com/ul?ll=${ida?O:D}&navigate=yes`;
-  b+=`<div class="row nav2"><a class="btnlink" href="${gm}" target="_blank" rel="noopener">Ver rota no Google Maps</a><a class="btnlink" href="${wz}" target="_blank" rel="noopener">Ver rota no Waze</a></div>${ida?'<p class="sm mut" style="margin:4px 0 0">O Waze não aceita duas paradas: ele leva até a coleta e, depois dela, até a entrega.</p>':''}`}
+  b+=`<div class="row nav2"><a class="btnlink" href="${gm}" target="_blank" rel="noopener">Ver rota no Google Maps</a><a class="btnlink" href="${wz}" target="_blank" rel="noopener">Ver rota no Waze</a></div>`}
  b+=`<button class="ghost full" data-a="simFim" data-id="${esc(f.id)}" style="border-style:dashed">Teste: terminar esta viagem agora</button>`;
  b+=gpsCard(u);
  b+=payCard(f,'fre')+chat(f,u);if(f.status==='aceito')b+=`<button class="ghost danger full" data-a="desistir" data-id="${esc(f.id)}">Desistir desta viagem</button>`;
@@ -947,6 +949,13 @@ A.verTodas=()=>{S.todas=true;render()};
 A.excluir=()=>{const u=user();if(u.role==='fretista'&&ativas(u).length||db.fretes.some(f=>f.clienteId===u.id&&ACTIVE.includes(f.status)))return toast('Termine as viagens em andamento antes de excluir a conta.');
  openModal(`<h3>Excluir sua conta?</h3><p class="mut">Sua conta e seus dados serão apagados deste aparelho. Não dá para desfazer.</p><div class="row"><button class="red grow" data-a="excluirOk">Excluir conta</button><button data-a="closeM">Voltar</button></div>`)};
 A.excluirOk=async()=>{const u=user();closeModal();if(ONLINE){const r=await sb.rpc('excluir_conta');if(r.error)return toast('Não foi possível excluir: '+r.error.message);await sb.auth.signOut();db.users=[];db.fretes=[];LAST={};setMe(null);S.aj=null;toast('Sua conta foi excluída.');return go('home')}for(const f of db.fretes)if(f.clienteId===u.id&&f.status==='aberto')setSt(f,'cancelado');db.users=db.users.filter(x=>x.id!==u.id);save();setMe(null);S.aj=null;toast('Sua conta foi excluída.');go('home')};
+A.verCarga=d=>{const f=F(d.id);if(!f)return;const ex=[f.servico==='mudanca'&&(f.andO||f.andD)?`${f.andO} andar(es) de escada na coleta e ${f.andD} na entrega`:'',f.mont?'Desmontagem e montagem de móveis':'',f.emb?'Embalagem dos itens':''].filter(Boolean);
+ openModal(`<div class="row sb"><h3 style="margin:0">Detalhes da carga</h3><button class="ghost" data-a="closeM" aria-label="Fechar" style="width:44px;padding:0">✕</button></div>
+ <p style="font-size:19px;font-weight:800;margin:10px 0 6px">${esc(f.desc)}</p>
+ <dl><dt>Serviço</dt><dd>${tipoNome(f)}</dd><dt>Veículo</dt><dd>${VT[f.veic].n}</dd>${f.kg?`<dt>Peso</dt><dd>${fmtKg(f.kg)}</dd>`:''}${f.m3?`<dt>Volume</dt><dd>${fmtM3(f.m3)}</dd>`:''}<dt>Ajudantes</dt><dd>${f.ajud||'Nenhum'}</dd><dt>Quando</dt><dd>${quandoTxt(f)}</dd><dt>Distância</dt><dd>${fmtKm(f.km)}</dd>${ex.length?`<dt>Extras</dt><dd>${ex.join('<br>')}</dd>`:''}</dl>
+ ${f.fotos?.length?`<p class="sm mut" style="margin:12px 0 6px">Fotos da carga</p>${f.fotos.map((x,i)=>`<img src="${x}" alt="Foto ${i+1} da carga" class="fotog">`).join('')}`:'<p class="sm mut" style="margin-top:12px">O cliente não enviou fotos da carga.</p>'}
+ <button class="pri full" data-a="closeM">Fechar</button>`)};
+A.fotoRem=()=>{const u=user();delete u.foto;save();toast('Foto removida.');render()};
 A.recusar=d=>{const u=user();u.recusados=[...(u.recusados||[]).slice(-200),d.id];if(S.req===d.id)S.req=null;save();toast('Pedido recusado. Ele não aparece mais para você.');render()};
 A.ofRecusar=d=>{clearInterval(OFT);OFERTA=null;closeModal();A.recusar(d)};
 /* instalar o Gofrete na tela de início */
@@ -1008,12 +1017,13 @@ function tick(){sync();const lk=+ls.get('mf_tick')||0;if(now()-lk<2000)return;ls
 
 /* ================= Eventos ================= */
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;if(t.dataset.a==='selReq'&&e.target.closest('form,input,textarea,select,a,label'))return;e.preventDefault();sync();A[t.dataset.a]?.(t.dataset,t)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#mapov').hidden)$('#mapov').hidden=true;else if(!$('#modal').hidden)closeModal();else if(!$('#picker').hidden)closePicker()}if(e.key==='Enter'&&e.target.id==='pk_q'){e.preventDefault();const b=$('#pk_res button');if(b)b.click();else pkSearch(e.target.value)}if(e.key==='Enter'&&e.target.matches('.brand'))e.target.click();if((e.key==='Enter'||e.key===' ')&&e.target.matches('.req')){e.preventDefault();e.target.click()}if(e.key==='Enter'&&e.target.id==='pin_in')$('[data-a=pinOk]')?.click()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#mapov').hidden)$('#mapov').hidden=true;else if(!$('#modal').hidden)closeModal();else if(!$('#picker').hidden)closePicker()}if(e.key==='Enter'&&e.target.id==='pk_q'){e.preventDefault();const b=$('#pk_res button');if(b)b.click();else pkSearch(e.target.value)}if(e.key==='Enter'&&e.target.matches('.brand'))e.target.click();if((e.key==='Enter'||e.key===' ')&&e.target.matches('.carga')){e.preventDefault();e.target.click();return}if((e.key==='Enter'||e.key===' ')&&e.target.matches('.req')){e.preventDefault();e.target.click()}if(e.key==='Enter'&&e.target.id==='pin_in')$('[data-a=pinOk]')?.click()});
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!ANA)closeModal()});
 document.addEventListener('submit',e=>{e.preventDefault();sync();FM[e.target.dataset.f]?.(e.target)});
 function onInput(e){const t=e.target,d=S.draft;
  if(t.dataset.d&&d){const k=t.dataset.d;d[k]=t.type==='checkbox'?t.checked:t.value;if(k==='quando'&&e.type==='change')return render();updDraft()}
  if(t.id==='pk_q'&&e.type==='input')pkSearch(t.value);
+ if(t.id==='p_foto'&&e.type==='change'){const a=t.files?.[0];if(!a)return;comprimirQ(a,320).then(x=>{sync();const u=user();u.foto=x;save();toast('Foto de perfil atualizada.');render()}).catch(()=>toast('Não foi possível ler a foto.'));return}
  if(t.id==='f_fotos'&&e.type==='change'&&S.draft){const fs=[...t.files].slice(0,3-(S.draft.fotos||[]).length);if(!fs.length)return toast('Máximo de 3 fotos.');
   Promise.all(fs.map(x=>comprimir(x).catch(()=>null))).then(r=>{S.draft.fotos=[...(S.draft.fotos||[]),...r.filter(Boolean)].slice(0,3);t.value='';render()});return}
  if(t.id==='veh_sel'&&e.type==='change'){sync();A.vUsar({id:t.value});render();return}
@@ -1026,7 +1036,7 @@ addEventListener('storage',e=>{if(e.key===KEY){sync();softRender()}});
 
 /* ================= Servidor (Supabase) ================= */
 let LAST={},ENV=null,ENVP=Promise.resolve(),QUALIF=false;
-const PUBK=['rating','nr','tel','veiculos','vAtivo','ajud','mudanca','pro','status','online','indicadoPor','bonusPago','auto','aprovadoEm','criado'];
+const PUBK=['foto','rating','nr','tel','veiculos','vAtivo','ajud','mudanca','pro','status','online','indicadoPor','bonusPago','auto','aprovadoEm','criado'];
 const FORAK=['id','role','nome','pos','senha','bot'];
 function partes(u){const pub={},priv={};for(const k in u){if(FORAK.includes(k)||u[k]===undefined)continue;(PUBK.includes(k)?pub:priv)[k]=u[k]}return{pub,priv}}
 const chk=async q=>{const r=await q;if(r.error)throw r.error;return r.data};
