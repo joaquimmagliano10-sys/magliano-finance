@@ -33,7 +33,7 @@ Fretistas e clientes "robôs" simulam o restante do mercado.
 - 7 veículos (moto, carro, utilitário, van, caminhão leve HR/Bongo/VUC, 3/4, toco) + mudança em 5 tamanhos
   (ajudantes, andares de escada, montagem, embalagem)
 - Preço sugerido automático (base + km + ajudantes + extras); o cliente faz a oferta
-- Fretista só vê pedidos que cabem no veículo dele (peso, volume, ajudantes, mudança)
+- Fretista só vê pedidos da mesma categoria do veículo em uso e que cabem nele (peso, volume, ajudantes, mudança)
 - Aprovação automática do fretista (sem o administrador): o app confere CPF (dígitos e duplicidade), idade mínima de 18 anos,
   CNH (dígitos, validade, duplicidade e categoria para o veículo), placa (formato e duplicidade), ano do veículo (sem limite de idade)
   e se selfie, CNH, CRLV e foto do veículo foram enviados. Comparação de rosto e antecedentes são simulados no protótipo:

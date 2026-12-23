@@ -28,7 +28,7 @@ const TRANSIT=60000; /* só para os fretistas de demonstração (robôs): tempo 
 const ROLE={cliente:'Cliente',fretista:'Fretista',admin:'Administrador'};
 const HOME={cliente:'novo',fretista:'disp',admin:'painel'};
 const NAV={cliente:[['novo','Pedir frete'],['pedidos','Meus fretes'],['perfil','Perfil']],fretista:[['disp','Pedidos'],['atual','Viagem atual'],['viagens','Minhas viagens'],['ganhos','Ganhos'],['veiculo','Veículos'],['perfil','Perfil']],admin:[['painel','Painel'],['suporte','Suporte'],['afretes','Fretes'],['afretistas','Fretistas'],['config','Preços e comissão']]};
-const SUB={pedido:'pedidos',viagem:'viagens'};
+const SUB={pedido:'pedidos',viagem:'viagens',ajustes:'perfil'};
 
 /* ================= Utilidades ================= */
 const $=s=>document.querySelector(s);
@@ -92,7 +92,7 @@ function normAll(){let ch=false;for(const u of db.users){if(u.role!=='fretista')
 const placaUsada=(pl,uid0)=>db.users.some(u=>u.id!==uid0&&u.veiculos?.some(v=>v.placa===pl));
 const emViagem=u=>db.fretes.some(f=>f.fretistaId===u.id&&ACTIVE.includes(f.status));
 function elig(u,f){if(u.role!=='fretista'||u.status!=='aprovado')return false;const vv=veh(u),v=VT[vv.tipo];if(!vv.kg)return false;
- if(v.t<VT[f.veic].t)return false;if((+f.kg||0)>vv.kg)return false;if((+f.m3||0)>vv.m3+0.05)return false;
+ if(vv.tipo!==f.veic)return false; /* só pedidos da mesma categoria do veículo em uso */if((+f.kg||0)>vv.kg)return false;if((+f.m3||0)>vv.m3+0.05)return false;
  if(f.servico==='mudanca'&&!u.mudanca)return false;if((+f.ajud||0)>(+u.ajud||0))return false;return true}
 const stT=f=>f.log[f.log.length-1].t;
 function setSt(f,s){f.status=s;f.log.push({s,t:now()})}
@@ -444,17 +444,24 @@ function indicCard(u){const n=indicados(u),ok=n.filter(x=>x.bonusPago).length,fx
  <div class="row sb"><span>Seu código: <b style="font-size:22px;letter-spacing:2px">${codigoDe(u)}</b></span><button class="dark" data-a="indicar">Compartilhar</button></div>
  <div class="row sb" style="margin-top:10px"><span class="sm"><b>${fx} de ${META_IND}</b> amigos para o próximo prêmio</span><span class="sm">${n.length} indicado(s) · ${ok} já ${u.role==='fretista'?'ativos':'concluíram'}</span></div>
  <div class="trk" style="margin:6px 0 0;background:rgba(0,0,0,.12)"><i style="width:${fx/META_IND*100}%;background:#0b0b10"></i></div>${pago?`<p class="sm" style="margin:8px 0 0">Você já ganhou ${brl(pago)} com indicações.</p>`:''}</div>`}
-V.perfil=u=>{const fr=u.role==='fretista',l=db.fretes.filter(f=>(fr?f.fretistaId:f.clienteId)===u.id&&f.status==='entregue'),v=fr&&veh(u);
- return shell(`<h1 class="h2">Perfil</h1>${personCard(u,`${esc(u.email)} · ${esc(u.tel)}`)}
- <div class="card"><dl><dt>${fr?'Entregas concluídas':'Fretes concluídos'}</dt><dd>${l.length}</dd>${fr?`<dt>Total recebido</dt><dd>${brl(sum(l.map(f=>splitF(f).fre)))}</dd><dt>Saldo</dt><dd>${brl(u.saldo||0)}</dd>`:`<dt>Total gasto</dt><dd>${brl(sum(l.map(f=>splitF(f).cli)))}</dd><dt>Crédito</dt><dd>${brl(u.credito||0)}</dd>`}
-  <dt>Sua nota</dt><dd>★ ${(u.rating||5).toFixed(2)}${u.nr?` (${u.nr} avaliações)`:''}</dd><dt>CPF</dt><dd>${esc(u.cpf||'—')}</dd>
-  ${fr?`<dt>Nascimento</dt><dd>${dataBR(u.nasc)||'—'}</dd><dt>CNH</dt><dd>${esc(u.cnh||'—')} · categoria ${esc(u.cat||'—')}</dd><dt>Validade da CNH</dt><dd>${dataBR(u.cnhVal)||'—'}</dd>
-  <dt>Veículo em uso</dt><dd>${esc(v.modelo)} · ${VT[v.tipo].n} · ${esc(v.placa)}${u.veiculos.length>1?` <span class="sm mut">(+${u.veiculos.length-1})</span>`:''}</dd><dt>Serviços</dt><dd>${u.ajud} ajudante(s)${u.mudanca?' · faz mudança':''}</dd>
-  <dt>Região</dt><dd>${esc(u.regiao||'—')}</dd><dt>Plano</dt><dd>${ehPro(u)?'Gofrete Pro até '+new Date(u.pro.ate).toLocaleDateString('pt-BR'):'Padrão'}</dd><dt>Cadastro</dt><dd>${u.auto?'Aprovado automaticamente':'Aprovado'}${u.aprovadoEm?' em '+new Date(u.aprovadoEm).toLocaleDateString('pt-BR'):''}</dd>`:''}
-  <dt>Conta criada</dt><dd>${u.criado?new Date(u.criado).toLocaleDateString('pt-BR'):'—'}</dd></dl></div>
- ${indicCard(u)}
- <form data-f="perfil" class="card"><b>Editar dados</b><label for="p_nome">Nome</label><input id="p_nome" value="${esc(u.nome)}" required><label for="p_tel">Celular</label><input id="p_tel" value="${esc(u.tel)}" required>${fr?`<label for="p_reg">Região onde atende</label><input id="p_reg" value="${esc(u.regiao||'')}">`:''}<button class="pri full">Salvar</button></form>
- ${fr?`<button class="ghost full" data-a="go" data-v="veiculo">Veículos e CNH</button>`:''}`,mapSlot('none'))};
+const GEAR='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.3 2.9a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1L11 21h4l.3-2.9a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z"/></svg>';
+V.perfil=u=>{const fr=u.role==='fretista';
+ return shell(`<div class="row sb"><h1 class="h2" style="margin:0">Perfil</h1><button class="ghost gear" data-a="go" data-v="ajustes" aria-label="Configurações">${GEAR}</button></div>
+ <div class="card prop" style="margin-top:14px"><div class="av" style="width:64px;height:64px;font-size:22px">${ini(u.nome)}</div><div class="grow"><b style="font-size:20px">${esc(u.nome)}</b><div class="sm">★ ${(u.rating||5).toFixed(2)}${u.nr?` · ${u.nr} avaliações`:''}${fr&&ehPro(u)?' · <span class="pill pro">Pro</span>':''}</div></div></div>
+ <div class="card"><dl><dt>E-mail</dt><dd>${esc(u.email)}</dd><dt>Celular</dt><dd>${esc(u.tel||'—')}</dd><dt>CPF</dt><dd>${esc(u.cpf||'—')}</dd>
+  ${fr?`<dt>Nascimento</dt><dd>${dataBR(u.nasc)||'—'}</dd><dt>CNH</dt><dd>${esc(u.cnh||'—')} · categoria ${esc(u.cat||'—')}</dd><dt>Validade da CNH</dt><dd>${dataBR(u.cnhVal)||'—'}</dd><dt>Região</dt><dd>${esc(u.regiao||'—')}</dd>
+  <dt>Cadastro</dt><dd>${u.auto?'Aprovado automaticamente':'Aprovado'}${u.aprovadoEm?' em '+new Date(u.aprovadoEm).toLocaleDateString('pt-BR'):''}</dd>`:''}
+  <dt>Conta criada</dt><dd>${u.criado?new Date(u.criado).toLocaleDateString('pt-BR'):'—'}</dd></dl></div>`,mapSlot('none'))};
+/* engrenagem: editar perfil (e excluir conta), indicar, resgatar código e sair */
+V.ajustes=u=>{const a=S.aj,volta=`<button class="ghost" data-a="aj" data-k="">← Voltar</button>`;let b;
+ if(a==='editar')b=`${volta}<h1 class="h2" style="margin-top:12px">Editar perfil</h1><form data-f="perfil"><label for="p_nome">Nome</label><input id="p_nome" value="${esc(u.nome)}" required><label for="p_tel">Celular</label><input id="p_tel" value="${esc(u.tel)}" required>${u.role==='fretista'?`<label for="p_reg">Região onde atende</label><input id="p_reg" value="${esc(u.regiao||'')}">`:''}<button class="pri full">Salvar</button></form>
+  <div class="card" style="margin-top:28px;border:1.5px solid var(--red)"><b style="color:var(--red)">Excluir conta</b><p class="sm mut" style="margin:6px 0 10px">Apaga sua conta e seus dados deste aparelho. Não dá para desfazer.</p><button class="red" data-a="excluir">Excluir minha conta</button></div>`;
+ else if(a==='indicar')b=`${volta}<h1 class="h2" style="margin-top:12px">Indicar amigos</h1>${indicCard(u)}`;
+ else if(a==='resgatar')b=`${volta}<h1 class="h2" style="margin-top:12px">Resgatar código</h1>${u.indicadoPor?`<div class="card">Você já usou o código de ${esc(U(u.indicadoPor)?.nome||'um amigo')} (${esc(codigoDe(U(u.indicadoPor)||{id:''}))}).</div>`
+  :`<p class="mut">Recebeu o código de um amigo? Digite aqui.${u.role==='cliente'?` Você ganha ${brl(BONUS)} de desconto no primeiro frete.`:''}</p><form data-f="resgatar"><label for="rg_cod">Código de indicação</label><input id="rg_cod" placeholder="Ex.: GO1A2B" style="text-transform:uppercase" autocomplete="off" required><button class="pri full">Resgatar</button></form>`}`;
+ else b=`<h1 class="h2">Configurações</h1><div class="menu">${[['editar','Editar perfil','Nome, celular e excluir conta'],['indicar','Indicar amigos','Seu código e o progresso das indicações'],['resgatar','Resgatar código','Use o código de um amigo']].map(([k,t,d])=>`<button data-a="aj" data-k="${k}"><b>${t}</b><span class="sm mut">${d}</span></button>`).join('')}
+  <button data-a="sair" class="sair"><b>Sair da conta</b></button></div>`;
+ return shell(b,mapSlot('none'))};
 /* fretista */
 const fmtKm=k=>String(k).replace('.',',')+' km';
 function reqCard(f,u,busy){const mine=f.propostas.find(p=>p.fid===u.id&&p.st!=='recusada'),s=split(f.oferta),c=U(f.clienteId),sel=S.req===f.id,np=f.propostas.filter(p=>p.st==='pendente'&&p.fid!==u.id).length;
@@ -463,14 +470,13 @@ function reqCard(f,u,busy){const mine=f.propostas.find(p=>p.fid===u.id&&p.st!=='
  <div class="top"><span class="tag"><span class="vi">${vehIcon(f.veic)}</span>${f.servico==='mudanca'?'Mudança · '+MUD[f.mud].n:'Frete'}</span><span class="sm mut">${u.pos?`coleta a ${distKm(u,f.o)<1?'menos de 1 km':String(r1(distKm(u,f.o))).replace('.',',')+' km'} · `:''}${ago(f.criado)}</span></div>
  <div class="earn"><div><div class="sm mut">Você recebe</div><div class="v">${brl(liq(u,f.oferta))}</div></div><div class="km">${fmtKm(f.km)}<div class="sm mut" style="font-weight:500">${quandoTxt(f)}</div></div></div>
  <div class="rt2"><div class="st"><span class="sm mut">Coleta</span><b>${esc(addr(f.o))}</b><span class="sm mut">${esc(f.o.sub||'')}</span></div><div class="st b"><span class="sm mut">Entrega</span><b>${esc(addr(f.d))}</b><span class="sm mut">${esc(f.d.sub||'')}</span></div></div>
- <div class="chips">${chips.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>
- <p style="margin:0 0 6px"><span class="sm mut">Carga:</span> ${esc(f.desc)}</p>${thumbs(f.fotos,f.id,'fotos')}
+ <div class="carga"><span class="sm mut">Carga</span><b>${esc(f.desc)}</b><div class="chips">${chips.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>${thumbs(f.fotos,f.id,'fotos')}</div>
  <div class="sm mut">Cliente ${esc(c?.nome)} ★ ${(c?.rating||5).toFixed(1)} · ${np?`${np} proposta(s) de outros fretistas`:'nenhuma outra proposta ainda'}</div>
  <div class="hint">${sel?'Rota aberta no mapa':'Toque para ver a rota no mapa'}</div>
  <div style="margin-top:10px">${mine?`<div class="sm"><b>Proposta enviada: você recebe ${brl(liq(u,mine.valor))}.</b> Aguardando o cliente.</div>`:!busy.ok?`<div class="card hl sm" style="margin:0">${esc(busy.why)}</div>`:
  S.counter===f.id?`<form data-f="counter" data-id="${esc(f.id)}"><div class="g2"><div><label for="ct_v">Quanto você quer receber (R$)</label><input id="ct_v" type="number" min="5" step="5" required value="${r5(liq(u,f.oferta)*1.1)}"></div><div><label for="ct_m">Mensagem</label><input id="ct_m" placeholder="Opcional"></div></div>
   <div class="row" style="margin-top:10px"><button class="pri">Enviar proposta</button><button type="button" class="ghost" data-a="counter" data-id="">Voltar</button></div></form>`
- :`<div class="row">${busy.fila?'<p class="sm" style="margin:0 0 8px"><b>Este pedido entra como sua próxima viagem</b>, depois da entrega atual.</p>':''}<button class="pri" data-a="aceitarDireto" data-id="${esc(f.id)}">Aceitar e receber ${brl(liq(u,f.oferta))}</button><button class="ghost" data-a="counter" data-id="${esc(f.id)}">Contraproposta</button><button class="ghost danger" data-a="recusar" data-id="${esc(f.id)}">Recusar</button></div>`}</div></div>`}
+ :`<div class="row">${busy.fila?'<p class="sm" style="margin:0 0 8px"><b>Este pedido entra como sua próxima viagem</b>, depois da entrega atual.</p>':''}<button class="pri" data-a="aceitarDireto" data-id="${esc(f.id)}">Aceitar e receber ${brl(liq(u,f.oferta))}</button><button class="light" data-a="counter" data-id="${esc(f.id)}">Contraproposta</button><button class="red" data-a="recusar" data-id="${esc(f.id)}">Recusar</button></div>`}</div></div>`}
 V.disp=u=>{if(u.status!=='aprovado')return shell(`<h1 class="h2">Conta bloqueada</h1><p>Sua conta foi bloqueada pela equipe Gofrete e não recebe pedidos no momento. Fale com o suporte para entender o motivo.</p>`,mapSlot('none'));
  const at=ativas(u),ativo=at[0],pp=podePegar(u),abertos=db.fretes.filter(f=>f.status==='aberto'&&f.clienteId!==u.id),cap=abertos.filter(f=>elig(u,f)),reg=availFor(u),ok=availF(u),foraCap=abertos.length-cap.length,foraReg=cap.length-reg.length,foraFlt=reg.length-ok.length,fora=foraCap+foraReg+foraFlt,q=flt(u);if(S.req&&!ok.some(f=>f.id===S.req))S.req=null;
  return shell(`<div class="row sb"><h1 class="h2" style="margin:0">Pedidos disponíveis</h1><button class="${u.online?'pri':'ghost'}" data-a="online">${u.online?'● Online':'Offline'}</button></div>
@@ -479,18 +485,19 @@ V.disp=u=>{if(u.status!=='aprovado')return shell(`<h1 class="h2">Conta bloqueada
  <div class="sm mut" style="margin-top:4px">Até ${fmtKg(veh(u).kg)} e ${fmtM3(veh(u).m3)} · ${u.ajud} ajudante(s)${u.mudanca?' · faz mudança':''} · <a href="#" data-a="go" data-v="veiculo">Gerenciar veículos</a></div></div></div>
  ${GERR||GW==null?gpsCard(u):''}${notifCard()}${cnhCard(u)}
  ${ativo?`<div class="card hl row sb"><div><b>Você está numa viagem: ${ST[ativo.status].toLowerCase()}${ativo.status==='transito'?` · ${Math.round(tp(ativo)*100)}% do caminho`:''}</b>${at[1]?'<div class="sm">E já tem uma próxima viagem na fila.</div>':''}</div><button class="dark" data-a="go" data-v="atual">Ver viagem atual</button></div>`:''}
- ${u.online?`<details class="card" id="flt_box" ${S.fltOpen?'open':''}><summary style="cursor:pointer;font-weight:700">Filtros${q.dist<RAIO||q.min>0||q.tipo!=='todos'?' (ativos)':''}</summary><div class="g2">
+ ${u.online?`<details class="card" id="flt_box" ${S.fltOpen?'open':''}><summary style="cursor:pointer;font-weight:700">Filtros${q.dist<RAIO||q.min>0||q.tipo!=='todos'?' (aplicados)':''}</summary><form data-f="filtros"><div class="g2">
   <div><label for="flt_dist">Distância máxima até a coleta (km)</label><input id="flt_dist" type="number" min="1" max="${RAIO}" step="1" inputmode="numeric" value="${q.dist}"></div>
-  <div><label for="flt_min">Você recebe no mínimo (R$)</label><input id="flt_min" type="number" min="0" step="10" value="${q.min||''}" placeholder="Qualquer valor"></div></div>
-  <label for="flt_tipo">Tipo de serviço</label><select id="flt_tipo">${[['todos','Fretes e mudanças'],['frete','Só fretes'],['mudanca','Só mudanças']].map(([k,l])=>`<option value="${k}" ${q.tipo===k?'selected':''}>${l}</option>`).join('')}</select></details>`:''}
+  <div><label for="flt_min">Você recebe no mínimo (R$)</label><input id="flt_min" type="number" min="0" step="10" inputmode="decimal" value="${q.min||''}" placeholder="Qualquer valor"></div></div>
+  <label>Tipo de serviço</label><div class="seg" role="radiogroup">${[['todos','Todos'],['frete','Só fretes'],['mudanca','Só mudanças']].map(([k,l])=>`<label class="segopt"><input type="radio" name="flt_tipo" id="flt_tipo_${k}" value="${k}" ${q.tipo===k?'checked':''}><span>${l}</span></label>`).join('')}</div>
+  <div class="row" style="margin-top:12px"><button class="pri grow">Aplicar filtro</button><button type="button" class="ghost" data-a="limparFlt">Limpar</button></div></form></details>`:''}
  ${u.online?`<div class="row sb" style="margin:10px 0 0"><span class="sm mut">Novos pedidos de teste aparecem sozinhos perto de você.</span><button class="ghost" data-a="gerar">Gerar pedidos de teste</button></div>`:''}
  ${S.req&&u.online?`<div class="selbar"><span>Rota do pedido selecionado no mapa</span><button class="light" data-a="allReq">Ver todos</button></div>`:''}
  ${!u.online?`<div class="card">Fique online para ver e aceitar pedidos.</div>`:ok.map(f=>reqCard(f,u,pp)).join('')||`<div class="card">${u.pos?'Nenhum pedido compatível na sua região agora. Novos pedidos aparecem aqui sozinhos.':'Ative a localização para ver os pedidos da sua região.'}</div>`}
- ${u.online&&fora?`<p class="sm mut">Não aparecem: ${[foraReg&&`${foraReg} fora da sua região (mais de ${RAIO} km)`,foraCap&&`${foraCap} fora da capacidade do veículo`,foraFlt&&`${foraFlt} pelos seus filtros`].filter(Boolean).join(', ')}.</p>`:''}`,mapSlot(u.online?(S.req?'req:'+S.req:'disp'):'none'))};
+ ${u.online&&fora?`<p class="sm mut">Não aparecem: ${[foraReg&&`${foraReg} fora da sua região (mais de ${RAIO} km)`,foraCap&&`${foraCap} de outra categoria ou acima da capacidade do seu veículo`,foraFlt&&`${foraFlt} pelos seus filtros`].filter(Boolean).join(', ')}.</p>`:''}`,mapSlot(u.online?(S.req?'req:'+S.req:'disp'):'none'))};
 V.viagens=u=>{const l=db.fretes.filter(f=>f.fretistaId===u.id&&!ACTIVE.includes(f.status)),at=ativas(u),pend=db.fretes.filter(f=>f.status==='aberto'&&f.propostas.some(p=>p.fid===u.id&&p.st==='pendente'));
  return shell(`<h1 class="h2">Minhas viagens</h1>${at.length?`<div class="card hl row sb"><b>${at.length>1?'Você tem uma viagem em andamento e outra na fila.':'Você tem uma viagem em andamento.'}</b><button class="dark" data-a="go" data-v="atual">Ver viagem atual</button></div>`:''}
  ${pend.length?`<h3>Propostas aguardando o cliente</h3>${pend.map(f=>`<div class="card sm"><b>${tipoNome(f)}</b><br>${esc(addr(f.o))} → ${esc(addr(f.d))}<br>Você receberia: ${brl(liq(u,f.propostas.find(p=>p.fid===u.id).valor))}</div>`).join('')}`:''}
- <h3>Histórico</h3>${l.map(f=>frRow(f,'viagem')).join('')||`<div class="card">Nenhuma viagem concluída ainda. Veja os <a href="#" data-a="go" data-v="disp">pedidos disponíveis</a>.</div>`}`,mapSlot(l[0]?'frete:'+l[0].id:'none'))};
+ <h3>Histórico</h3>${l.slice(0,5).map(f=>frRow(f,'viagem')).join('')}${l.length>5?`<button class="dark full" data-a="verTodas">Ver todas as ${l.length} viagens</button>`:''}${l.length?'':`<div class="card">Nenhuma viagem concluída ainda. Veja os <a href="#" data-a="go" data-v="disp">pedidos disponíveis</a>.</div>`}`,mapSlot(l[0]?'frete:'+l[0].id:'none'))};
 V.viagem=u=>{const f=F(S.sel);if(!f||f.fretistaId!==u.id)return shell('<p>Viagem não encontrada.</p>',mapSlot('none'));const c=U(f.clienteId);
  let b=head(f)+personCard(c,`Cliente · telefone ${esc(c.tel||'pelo chat')}`);
  if(f.status==='entregue')b+=`<div class="card"><b>Entrega concluída.</b> ${f.nota?`O cliente te avaliou com <span style="color:var(--amber)">${'★'.repeat(f.nota)}</span>`:'Aguardando a avaliação do cliente.'}<div style="margin-top:8px">${f.notaCli?`Você avaliou o cliente com <span style="color:var(--amber)">${'★'.repeat(f.notaCli)}</span>`:`<b>Avalie o cliente:</b><div class="stars row">${[1,2,3,4,5].map(n=>`<button data-a="rateCli" data-id="${esc(f.id)}" data-n="${n}" aria-label="${n} estrela(s)">★</button>`).join('')}</div>`}</div></div>`;
@@ -536,7 +543,7 @@ V.ganhos=u=>{const l=db.fretes.filter(f=>f.fretistaId===u.id&&f.status==='entreg
  ${(()=>{const pc=proCfg();return ehPro(u)?`<div class="card hl"><b>Você é Gofrete Pro</b> até ${new Date(u.pro.ate).toLocaleDateString('pt-BR')}. Você recebe mais em cada frete e vê os pedidos novos ${PRIOR/1000} segundos antes dos outros.</div>`
   :`<div class="card"><div class="row sb"><b>Gofrete Pro</b><span class="pill pro">${brl(pc.preco)}/mês</span></div><ul class="sm" style="padding-left:20px;margin:8px 0"><li><b>Receba mais</b> em cada frete</li><li>Vê os pedidos novos <b>${PRIOR/1000} segundos antes</b></li><li>Selo Pro e destaque nas propostas para o cliente</li></ul><button class="pri full" data-a="assinarPro">Assinar o Gofrete Pro</button></div>`})()}
  <div class="kpis"><div class="card"><div class="sm mut">Total recebido</div><div class="kv">${brl(tot)}</div></div><div class="card"><div class="sm mut">Fretes concluídos</div><div class="kv">${l.length}</div></div><div class="card"><div class="sm mut">Sua nota</div><div class="kv">★ ${u.rating.toFixed(2)}</div></div></div>
- <table class="stack"><thead><tr><th>Data</th><th>Frete</th><th>Você recebeu</th></tr></thead><tbody>${l.map(f=>`<tr><td>${dt(f.pago||stT(f))}</td><td>${esc(addr(f.o))} → ${esc(addr(f.d))}</td><td><b class="g">${brl(splitF(f).fre)}</b></td></tr>`).join('')}</tbody></table>
+ <h3 id="lista_viagens" style="margin-top:20px">Todas as viagens</h3><table class="stack"><thead><tr><th>Data</th><th>Frete</th><th>Você recebeu</th></tr></thead><tbody>${l.map(f=>`<tr><td>${dt(f.pago||stT(f))}</td><td>${esc(addr(f.o))} → ${esc(addr(f.d))}</td><td><b class="g">${brl(splitF(f).fre)}</b></td></tr>`).join('')}</tbody></table>
  ${(u.saques||[]).length?`<h3 style="margin-top:20px">Saques</h3>${u.saques.map(s=>`<div class="sm">${dt(s.t)} · ${brl(s.v)} para a chave ${esc(s.chave)}</div>`).join('')}`:''}`,mapSlot('none'))};
 function vehForm(v,pre){const t=v?.tipo||S.nvTipo||'van',d=v||{...VT[t],modelo:'',placa:'',ano:2020,dim:VT[t].dim};
  return `${v?'':`<input type="hidden" id="${pre}_tipo" value="${t}"><div class="opts">${Object.entries(VT).map(([k,x])=>`<button type="button" class="opt ${k===t?'on':''}" data-a="nvTipo" data-k="${k}"><span class="vi">${vehIcon(k)}</span><b>${x.n}</b><span class="sm mut">${x.ex}</span></button>`).join('')}</div>`}
@@ -546,7 +553,7 @@ function vehForm(v,pre){const t=v?.tipo||S.nvTipo||'van',d=v||{...VT[t],modelo:'
  ${v?'<p class="sm mut">Para trocar o tipo do veículo, apague este e adicione outro.</p>':`<label for="${pre}_doc">Documento do veículo (CRLV)</label><input id="${pre}_doc" type="file" accept="image/*,.pdf">`}`}
 V.veiculo=u=>{const act=veh(u),busy=emViagem(u);
  return shell(`<div class="row sb"><h1 class="h2" style="margin:0">Meus veículos</h1>${S.vAdd?'':`<button class="pri" data-a="vAdd">Adicionar veículo</button>`}</div>
- ${cnhCard(u)}<form data-f="cnh" class="card"><b>Sua CNH</b><div class="g2"><div><label>Número</label><div style="padding:10px 0">${esc(u.cnh||'—')} · categoria ${esc(u.cat||'—')}</div></div><div><label for="cnh_val">Validade</label><input id="cnh_val" type="date" value="${esc(u.cnhVal||'')}" required></div></div><button class="ghost full">Atualizar validade</button></form>
+ ${cnhCard(u)}<form data-f="cnh" class="card"><b>Sua CNH</b><dl style="margin-top:8px"><dt>Número</dt><dd>${esc(u.cnh||'—')}</dd><dt>Categoria</dt><dd>${esc(u.cat||'—')}</dd><dt>Validade</dt><dd>${dataBR(u.cnhVal)||'—'}</dd></dl><label for="cnh_val">Nova validade</label><input id="cnh_val" type="date" value="${esc(u.cnhVal||'')}" required><button class="ghost full">Atualizar validade</button></form>
  <p class="mut" style="margin-top:8px">Escolha qual veículo vai usar. Você só recebe pedidos que cabem no veículo em uso.${busy?' <b>Você está numa viagem: dá para trocar de veículo quando ela terminar.</b>':''}</p>
  ${S.vAdd?`<form data-f="vnovo" class="card"><b>Novo veículo</b>${vehForm(null,'n')}<div class="row" style="margin-top:12px"><button class="pri">Salvar veículo</button><button type="button" class="ghost" data-a="vAddX">Cancelar</button></div></form>`:''}
  ${u.veiculos.map(v=>{const on=v.id===act.id;return `<div class="card" style="border:2px solid ${on?'var(--blue)':'transparent'}">
@@ -610,7 +617,7 @@ let lastKey='';
 const navFor=u=>u.role!=='fretista'?NAV[u.role]:ativas(u).length?NAV.fretista.filter(x=>x[0]==='disp'||x[0]==='atual'):NAV.fretista.filter(x=>x[0]!=='atual');
 function topbar(u){const nav=u?navFor(u).map(([v,l])=>`<button class="${S.view===v||SUB[S.view]===v?'on':''}" data-a="go" data-v="${v}">${l}${badge(v,u)}</button>`).join(''):'';
  return `<div class="brand" data-a="go" data-v="${u?HOME[u.role]:ADM?'alogin':'home'}" role="link" tabindex="0">${LOGO}<b>Gofrete${ADM?' <span class="mut" style="font-weight:600">· Administração</span>':''}</b></div><nav aria-label="Menu">${nav}</nav>
- <div class="who">${podeInstalar()?'<button class="ghost" data-a="instalar">Instalar app</button>':''}${u?`<span class="sm mut">${u.role==='admin'?'Administrador':esc(u.nome.split(' ')[0])+' · '+ROLE[u.role]}</span><button class="ghost" data-a="sair">Sair</button>`:ADM?'':`<button class="ghost" data-a="go" data-v="login">Entrar</button>`}</div>`}
+ <div class="who">${podeInstalar()?'<button class="ghost" data-a="instalar">Instalar app</button>':''}${u?(u.role==='admin'?`<span class="sm mut">Administrador</span><button class="ghost" data-a="sair">Sair</button>`:''):ADM?'':`<button class="ghost" data-a="go" data-v="login">Entrar</button>`}</div>`}
 function badge(v,u){let n=0;if(v==='pedidos')n=db.fretes.filter(f=>f.clienteId===u.id&&f.status==='aberto'&&f.propostas.some(p=>p.st==='pendente')).length;
  if(v==='disp'&&u.online)n=db.fretes.filter(f=>f.status==='aberto'&&f.clienteId!==u.id&&elig(u,f)).length;
  if(v==='atual')n=ativas(u).length;if(v==='suporte')n=(db.tickets||[]).filter(t=>t.st==='aberto').length;if(v==='afretistas')n=db.users.filter(x=>x.role==='fretista'&&x.status==='pendente').length;return n?`<span class="bdg">${n}</span>`:''}
@@ -627,9 +634,9 @@ function render(){const keep={};document.querySelectorAll('#app input[id],#app t
  lastKey=key;placeMap();gpsEnsure();vigiar()}
 /* atualização automática (robôs, outra aba): não redesenha telas de formulário, para não perder o que a pessoa digitou ou as fotos escolhidas */
 let TOPH='';function setTop(h){if(h===TOPH)return;const n=$('#top nav'),sl=n?n.scrollLeft:0;$('#top').innerHTML=h;TOPH=h;const m=$('#top nav');if(m)m.scrollLeft=sl}
-function softRender(){const f=['login','alogin','cadCli','cadFre','perfil'].includes(S.view)||S.view==='veiculo'&&(S.vAdd||S.vEdit)||!$('#modal').hidden&&$('#modal input');
+function softRender(){const ae=document.activeElement,f=['login','alogin','cadCli','cadFre','ajustes'].includes(S.view)||ae&&$('#app').contains(ae)&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)||S.view==='veiculo'&&(S.vAdd||S.vEdit)||!$('#modal').hidden&&$('#modal input');
  if(f){setTop(topbar(user()));vigiar();return}render()}
-function go(v,id){S.view=v;if(id!==undefined)S.sel=id;S.counter=null;S.req=null;S.vAdd=false;S.vEdit=null;ss.set(SK+'view',v);ss.set(SK+'sel',S.sel);render();scrollTo(0,0)}
+function go(v,id){if(v!==S.view)S.aj=null;S.view=v;if(id!==undefined)S.sel=id;S.counter=null;S.req=null;S.vAdd=false;S.vEdit=null;ss.set(SK+'view',v);ss.set(SK+'sel',S.sel);render();scrollTo(0,0)}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3800)}
 function openModal(h){const m=$('#modal');m.innerHTML=`<div class="dlg" role="dialog" aria-modal="true">${h}</div>`;m.hidden=false;m.querySelector('input,button')?.focus()}
 function closeModal(){$('#modal').hidden=true;$('#modal').innerHTML=''}
@@ -648,7 +655,7 @@ function sync(){db=load()||db;normAll()}
 /* ================= Ações ================= */
 const A={};
 A.go=d=>go(d.v,d.id);
-A.sair=()=>{setMe(null);S.draft=null;go(ADM?'alogin':'home')};
+A.sair=()=>{S.aj=null;setMe(null);S.draft=null;go(ADM?'alogin':'home')};
 A.demo=d=>{const u=db.users.find(x=>x.email===d.e&&x.role!=='admin');if(!u)return;setMe(u.id);toast(`Entrou como ${u.nome}`);go(HOME[u.role])};
 A.dset=d=>{const D=S.draft;D[d.k]=d.val;if(d.k==='mud')D.ajud=MUD[d.val].aj;if(d.k==='servico'){D.ajud=d.val==='mudanca'?MUD[D.mud].aj:0}render()};
 A.exemplo=()=>{const eu=user();if(eu?.pos){const o=perto([eu.pos.lat,eu.pos.lng],.2,1),dd=perto([o.lat,o.lng],2,6);Object.assign(S.draft,{o:{...o,label:'Ponto perto de você',sub:'Exemplo',num:''},d:{...dd,label:'Ponto de entrega de exemplo',sub:'Exemplo',num:''},desc:'Geladeira e máquina de lavar',kg:'150',oferta:''});if(S.draft.servico==='frete'){S.draft.veic='utilitario';S.draft.ajud=1}calcRoute();mmKey='';return render()}
@@ -819,7 +826,7 @@ FM.cadFre=()=>{const ic=val('c_indic').toUpperCase(),ref=ic?db.users.find(x=>x.r
    veiculos:[{id:vid,tipo,modelo:val('c_modelo'),placa:pl,ano,kg,dim,m3:r2(dim[0]*dim[1]*dim[2])}],vAtivo:vid,ajud:+$('#c_aj').value,mudanca:$('#c_mud').checked,
    docs:Object.keys(fl).map(i=>$('#'+i).files?.[0]?.name).filter(Boolean),status:'aprovado',auto:true,aprovadoEm:now(),online:true,criado:now(),rating:5,nr:0,saldo:0,indicadoPor:ref?.id||null};
   db.users.push(u);save();setMe(u.id);render()},'Você já pode ficar online e aceitar pedidos.')};
-FM.perfil=()=>{const u=user();u.nome=val('p_nome')||u.nome;u.tel=val('p_tel');if($('#p_reg'))u.regiao=val('p_reg');save();toast('Perfil atualizado.');render()};
+FM.perfil=()=>{const u=user();u.nome=val('p_nome')||u.nome;u.tel=val('p_tel');if($('#p_reg'))u.regiao=val('p_reg');save();toast('Perfil atualizado.');S.aj=null;go('perfil')};
 function readVeh(pre,tipo){const pl=val(pre+'_placa').toUpperCase().replace('-',''),kg=+val(pre+'_kg'),dim=[+val(pre+'_c'),+val(pre+'_l'),+val(pre+'_a')],ano=+val(pre+'_ano');
  if(!val(pre+'_modelo'))return toast('Informe marca e modelo.');if(!/^[A-Z]{3}\d[A-Z0-9]\d{2}$/.test(pl))return toast('Placa inválida. Use o formato ABC1D23 ou ABC1234.');
  if(ano<1900||ano>ANO+1)return toast('Ano do veículo inválido.');if(!(kg>0))return toast('Informe a carga máxima.');if(kg>VT[tipo].kg*1.5)return toast(`Capacidade alta demais para ${VT[tipo].n.toLowerCase()}.`);
@@ -839,6 +846,11 @@ FM.cnh=()=>{const u=user(),v=val('cnh_val');if(!v||new Date(v+'T23:59')<new Date
 FM.meta=()=>{const u=user(),v=+val('meta_v');if(!(v>0))return toast('Informe um valor.');u.meta=v;save();toast('Meta atualizada.');render()};
 FM.ticket=async fm=>{const u=user(),f=F(fm.dataset.id),txt=val('tk_txt');if(!f||!txt)return toast('Conte o que aconteceu.');let foto=null;const a=$('#tk_foto').files?.[0];if(a){try{foto=await comprimir(a)}catch(e){}}
  sync();(db.tickets=db.tickets||[]).unshift({id:'P'+uid().toUpperCase(),freteId:f.id,autor:u.id,papel:u.role,tipo:$('#tk_tipo').value,texto:txt,foto,st:'aberto',t:now()});save();closeModal();toast('Recebemos seu relato. A equipe vai analisar e responder aqui.');render()};
+FM.resgatar=()=>{const u=user(),c=val('rg_cod').toUpperCase(),r=db.users.find(x=>x.role!=='admin'&&codigoDe(x)===c);if(!r)return toast('Código não encontrado.');if(r.id===u.id)return toast('Esse é o seu próprio código.');if(u.indicadoPor)return toast('Você já usou um código.');
+ if(db.fretes.some(f=>(f.clienteId===u.id||f.fretistaId===u.id)&&f.status==='entregue'))return toast('O código só pode ser usado antes do primeiro frete.');
+ u.indicadoPor=r.id;if(u.role==='cliente')u.credito=r2((u.credito||0)+BONUS);save();toast(u.role==='cliente'?`Código resgatado! ${brl(BONUS)} de desconto no primeiro frete.`:'Código resgatado!');S.aj=null;render()};
+FM.filtros=()=>{const u=user();u.filtros={dist:Math.min(RAIO,Math.max(1,Math.round(+val('flt_dist')||RAIO))),min:Math.max(0,+val('flt_min')||0),tipo:document.querySelector('input[name=flt_tipo]:checked')?.value||'todos'};S.req=null;save();toast('Filtro aplicado.');render()};
+A.limparFlt=()=>{const u=user();u.filtros={...FLT0};save();toast('Filtros removidos.');render()};
 FM.serv=()=>{const u=user();u.ajud=+$('#s_aj').value;u.mudanca=$('#s_mud').checked;save();toast('Serviços atualizados.');render()};
 FM.counter=fm=>{const u=user(),f=F(fm.dataset.id),v=+val('ct_v');if(f?.status!=='aberto')return toast('Este pedido já foi fechado.');if(!naRegiao(u,f))return toast('Este pedido está fora da sua região de 70 km.');const pp=podePegar(u);if(!pp.ok)return toast(pp.why);if(!(v>0))return toast('Informe um valor.');
  f.propostas=f.propostas.filter(p=>p.fid!==u.id);f.propostas.push({id:uid(),fid:u.id,valor:brutoDe(u,v),msg:val('ct_m'),st:'pendente',t:now()});S.counter=null;save();toast('Proposta enviada ao cliente.');render()};
@@ -886,13 +898,18 @@ function oferecer(id){const f=F(id),u=user();if(!f||!u||!$('#modal').hidden||!$(
   <div class="rt2"><div class="st"><span class="sm mut">Coleta</span><b>${esc(addr(f.o))}</b></div><div class="st b"><span class="sm mut">Entrega</span><b>${esc(addr(f.d))}</b></div></div>
   <p class="sm" style="margin:0 0 10px">${tipoNome(f)} · ${esc(f.desc)}${f.kg?' · '+fmtKg(f.kg):''} · cliente ${esc(c?.nome)}</p>
   <div class="trk" style="margin:0 0 12px"><i id="of_bar" style="width:100%;transition:width 1s linear"></i></div>
-  <div class="row"><button class="pri grow big" data-a="ofAceitar" data-id="${esc(f.id)}">Aceitar e receber ${brl(liq(u,f.oferta))}</button><button class="ghost danger" data-a="ofRecusar" data-id="${esc(f.id)}">Recusar</button></div></div>`);
+  <div class="row"><button class="pri grow big" data-a="ofAceitar" data-id="${esc(f.id)}">Aceitar e receber ${brl(liq(u,f.oferta))}</button><button class="red" data-a="ofRecusar" data-id="${esc(f.id)}">Recusar</button></div></div>`);
  clearInterval(OFT);OFT=setInterval(()=>{t--;const e=$('#of_t'),b=$('#of_bar');if(!e){clearInterval(OFT);OFERTA=null;return}e.textContent=t;if(b)b.style.width=(t/20*100)+'%';if(t<=0){clearInterval(OFT);OFERTA=null;closeModal();toast('Tempo esgotado. O pedido continua na lista enquanto estiver disponível.')}},1000)}
 A.ofAceitar=d=>{clearInterval(OFT);OFERTA=null;closeModal();A.aceitarDireto(d)};
 A.ofFechar=()=>{clearInterval(OFT);OFERTA=null;closeModal()};
 /* botão temporário de teste: conclui a viagem sem ir ao destino, sem PIN e sem foto */
 A.simFim=d=>openModal(`<h3>Terminar a viagem agora?</h3><p class="mut">Botão temporário de teste: conclui a entrega sem ir ao destino, sem PIN e sem foto. O valor entra no seu saldo.</p><div class="row"><button class="pri grow" data-a="simFimOk" data-id="${esc(d.id)}">Terminar viagem</button><button data-a="closeM">Voltar</button></div>`);
 A.simFimOk=d=>{const f=F(d.id);closeModal();if(!f||!ACTIVE.includes(f.status))return;for(const st of['coleta','carregando','transito'])if(STEPS.indexOf(f.status)<STEPS.indexOf(st))setSt(f,st);f.simulado=true;concluir(f);save();toast(`Viagem concluída (teste). ${brl(splitF(f).fre)} no seu saldo.`);render();avaliarCliente(f.id)};
+A.aj=d=>{S.aj=d.k||null;render();scrollTo(0,0)};
+A.verTodas=()=>{go('ganhos');setTimeout(()=>document.getElementById('lista_viagens')?.scrollIntoView({block:'start'}),50)};
+A.excluir=()=>{const u=user();if(u.role==='fretista'&&ativas(u).length||db.fretes.some(f=>f.clienteId===u.id&&ACTIVE.includes(f.status)))return toast('Termine as viagens em andamento antes de excluir a conta.');
+ openModal(`<h3>Excluir sua conta?</h3><p class="mut">Sua conta e seus dados serão apagados deste aparelho. Não dá para desfazer.</p><div class="row"><button class="red grow" data-a="excluirOk">Excluir conta</button><button data-a="closeM">Voltar</button></div>`)};
+A.excluirOk=()=>{const u=user();closeModal();for(const f of db.fretes)if(f.clienteId===u.id&&f.status==='aberto')setSt(f,'cancelado');db.users=db.users.filter(x=>x.id!==u.id);save();setMe(null);S.aj=null;toast('Sua conta foi excluída.');go('home')};
 A.recusar=d=>{const u=user();u.recusados=[...(u.recusados||[]).slice(-200),d.id];if(S.req===d.id)S.req=null;save();toast('Pedido recusado. Ele não aparece mais para você.');render()};
 A.ofRecusar=d=>{clearInterval(OFT);OFERTA=null;closeModal();A.recusar(d)};
 /* instalar o Gofrete na tela de início */
@@ -911,10 +928,12 @@ const TPL=[['moto','frete',['Documentos para cartório','Chaves e documentos','P
  ['hr','frete',['8 paletes de bebidas','Material de construção'],[900,1900],2],
  ['utilitario','mudanca',['Poucos móveis: cama, guarda-roupa e caixas'],[200,400],1,'poucos'],
  ['van','mudanca',['Mudança de kitnet'],[600,800],2,'kit'],
- ['hr','mudanca',['Mudança de apartamento de 2 quartos'],[1000,1500],2,'q2']];
+ ['hr','mudanca',['Mudança de apartamento de 2 quartos'],[1000,1500],2,'q2'],
+ ['tres4','frete',['12 paletes de mercadoria','Estoque de loja'],[2000,3800],2],['tres4','mudanca',['Mudança de casa de 3 quartos'],[1800,2500],3,'q3'],
+ ['toco','frete',['Máquinas e equipamentos','Carga de material de construção'],[3500,5800],2],['toco','mudanca',['Mudança de casa grande'],[3000,4000],4,'casa']];
 function perto(b,a,z){const r=a+Math.random()*(z-a),g=Math.random()*2*Math.PI;return{lat:r6(b[0]+r*Math.cos(g)/111),lng:r6(b[1]+r*Math.sin(g)/(111*Math.cos(b[0]*Math.PI/180)))}}
 function gerarPedido(eu){const base=eu?.pos?[eu.pos.lat,eu.pos.lng]:SPC,vv=eu&&veh(eu);let op=TPL;
- if(vv)op=TPL.filter(t=>VT[t[0]].t<=VT[vv.tipo].t&&t[3][0]<=vv.kg&&t[4]<=(+eu.ajud||0)&&(t[1]!=='mudanca'||eu.mudanca&&MUD[t[5]].m3<=vv.m3));if(!op.length)op=TPL;
+ if(vv)op=TPL.filter(t=>t[0]===vv.tipo&&t[3][0]<=vv.kg&&t[4]<=(+eu.ajud||0)&&(t[1]!=='mudanca'||eu.mudanca&&MUD[t[5]].m3<=vv.m3));if(!op.length)op=TPL;
  const[veic,servico,descs,[k1,k2],aj,mud]=pick(op),o=perto(base,.3,3),d=perto([o.lat,o.lng],2,12),cli=pick(db.users.filter(x=>x.role==='cliente'&&x.bot));
  const P=(p,l)=>({...p,label:l,sub:'Localizando endereço…',num:''});
  const f={id:'T'+uid().toUpperCase(),clienteId:cli.id,servico,mud:mud||'kit',veic,o:P(o,'Local de coleta'),d:P(d,'Local de entrega'),route:null,quando:'agora',data:'',desc:pick(descs),
@@ -958,7 +977,6 @@ document.addEventListener('submit',e=>{e.preventDefault();sync();FM[e.target.dat
 function onInput(e){const t=e.target,d=S.draft;
  if(t.dataset.d&&d){const k=t.dataset.d;d[k]=t.type==='checkbox'?t.checked:t.value;if(k==='quando'&&e.type==='change')return render();updDraft()}
  if(t.id==='pk_q'&&e.type==='input')pkSearch(t.value);
- if(['flt_dist','flt_tipo','flt_min'].includes(t.id)&&e.type==='change'){sync();const u=user();u.filtros={...flt(u),dist:Math.min(RAIO,Math.max(1,Math.round(+$('#flt_dist').value||RAIO))),tipo:$('#flt_tipo').value,min:Math.max(0,+$('#flt_min').value||0)};save();render();return}
  if(t.id==='f_fotos'&&e.type==='change'&&S.draft){const fs=[...t.files].slice(0,3-(S.draft.fotos||[]).length);if(!fs.length)return toast('Máximo de 3 fotos.');
   Promise.all(fs.map(x=>comprimir(x).catch(()=>null))).then(r=>{S.draft.fotos=[...(S.draft.fotos||[]),...r.filter(Boolean)].slice(0,3);t.value='';render()});return}
  if(t.id==='veh_sel'&&e.type==='change'){sync();A.vUsar({id:t.value});render();return}
