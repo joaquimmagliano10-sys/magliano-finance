@@ -325,3 +325,4 @@ body.semnav header#top .who{display:none}
 .mtitle{display:none;margin:0;padding:14px 20px 8px}
 @media(max-width:760px){.mtitle{display:block}.dsk{display:none}body:not(.logado){padding-bottom:0}}
 nav:empty{display:none!important}body:not(.logado) header#top{padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:10px;border-bottom:0}
+body::before{display:none}@media(max-width:760px){nav{bottom:calc(14px + env(safe-area-inset-bottom))}}
