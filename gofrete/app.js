@@ -224,8 +224,10 @@ function featToPlace(ft){const p=ft.properties||{},[lng,lat]=ft.geometry.coordin
  return{lat,lng,label:poi||rua||p.city||'Local no mapa',sub:[poi&&rua,p.district||p.locality,p.city||p.county,p.state].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join(', '),num:''}}
 async function geoSearch(q,near){const j=await getJSON(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=6&lat=${near[0]}&lon=${near[1]}&bbox=-74,-34,-34,6`);return(j.features||[]).map(featToPlace)}
 async function geoReverse(lat,lng){const j=await getJSON(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lng}&limit=1`);return j.features?.[0]?featToPlace(j.features[0]):null}
-async function getRoute(a,b){try{const j=await getJSON(`https://router.project-osrm.org/route/v1/driving/${a.lng},${a.lat};${b.lng},${b.lat}?overview=simplified&geometries=geojson`,9000);
- const r=j.routes?.[0];if(!r)return null;let c=r.geometry.coordinates.map(([x,y])=>[r6(y),r6(x)]);const n=Math.ceil(c.length/200);if(n>1)c=c.filter((_,i)=>i%n===0||i===c.length-1);return{km:Math.max(1,r1(r.distance/1000)),coords:c}}catch(e){return null}}
+const RCACHE={};
+async function getRoute(a,b){const k=[a.lat,a.lng,b.lat,b.lng].map(v=>(+v).toFixed(5)).join(',');if(RCACHE[k])return RCACHE[k];for(const base of ['https://router.project-osrm.org/route/v1/driving/','https://routing.openstreetmap.de/routed-car/route/v1/driving/']){const r=await getRoute1(base,a,b);if(r){RCACHE[k]=r;return r}}return null}
+async function getRoute1(base,a,b){if(!LOK)return null;try{const j=await getJSON(`${base}${a.lng},${a.lat};${b.lng},${b.lat}?overview=full&geometries=geojson`,9000);
+ const r=j.routes?.[0];if(!r)return null;let c=r.geometry.coordinates.map(([x,y])=>[r6(y),r6(x)]);const n=Math.ceil(c.length/400);if(n>1)c=c.filter((_,i)=>i%n===0||i===c.length-1);return{km:Math.max(1,r1(r.distance/1000)),coords:c}}catch(e){return null}}
 const r6=v=>Math.round(v*1e6)/1e6;
 function probeGeo(){if(!LOK){GEO=false;return}geoReverse(SPC[0],SPC[1]).then(()=>{GEO=true}).catch(()=>{GEO=false}).finally(()=>{if(!$('#picker').hidden)pkHint()})}
 function alongR(c,p){if(c.length<2)return c[0];const seg=[];let T=0;for(let i=1;i<c.length;i++){const l=Math.hypot(c[i][0]-c[i-1][0],c[i][1]-c[i-1][1]);seg.push(l);T+=l}
@@ -238,7 +240,7 @@ let MM=null,mmEl=null,mmLayer=null,mmKey='',truckM=null,truckF=null;
 const tried=new Set();
 /* trecho do fretista até a coleta (rota pelas ruas quando o serviço de rotas responde) */
 const LEG={};const legKey=(p,f)=>p.lat.toFixed(3)+','+p.lng.toFixed(3)+'|'+f.id;
-function legAte(p,f){const k=legKey(p,f);if(LEG[k])return LEG[k];LEG[k]=[[p.lat,p.lng],ll(f.o)];if(GEO!==false)getRoute({lat:p.lat,lng:p.lng},f.o).then(r=>{if(r){LEG[k]=r.coords;if(mmKey.endsWith(':'+f.id)){const m=mmKey;mmKey='';drawCtx(m)}}});return LEG[k]}
+function legAte(p,f){const k=legKey(p,f);if(LEG[k])return LEG[k];LEG[k]=[[p.lat,p.lng],ll(f.o)];if(LOK)getRoute({lat:p.lat,lng:p.lng},f.o).then(r=>{if(r){LEG[k]=r.coords;if(mmKey.endsWith(':'+f.id)){const m=mmKey;mmKey='';drawCtx(m)}}});return LEG[k]}
 function desenhaIda(f,p,pts){const c=legAte(p,f);L.polyline(c,{color:'#ffffff',opacity:.9,weight:9}).addTo(mmLayer);L.polyline(c,{color:'#6b7280',weight:5,dashArray:'2 10',lineCap:'round'}).addTo(mmLayer);c.forEach(x=>pts.push(x))}
 const mapSlot=ctx=>`<div class="mslot" data-map="${esc(ctx)}"></div>`;
 function placeMap(){const slot=$('[data-map]');if(!slot)return;if(!LOK){slot.innerHTML='<p class="sm mut" style="padding:20px">O mapa precisa de internet para carregar.</p>';return}
@@ -266,7 +268,7 @@ function drawCtx(ctx){if(!MM)return;if(ctx==='demo')demoPerto();const refit=ctx!
  if(kind==='req'){const f=F(id);if(f){const c=routeOf(f);line(c);const tip=t=>[t,{permanent:true,direction:'top',offset:[0,-16],className:'rlab'}];
   L.marker(ll(f.o),{icon:pinIcon('A',1)}).bindTooltip(...tip('Coleta')).addTo(mmLayer);L.marker(ll(f.d),{icon:pinIcon('B')}).bindTooltip(...tip(`Entrega · ${String(f.km).replace('.',',')} km`)).addTo(mmLayer);pts=c.slice();{const p=user()?.pos||MYPOS;if(p)desenhaIda(f,p,pts)}ensureRoute(f)}}
  if(refit){MM.stop();if(pts.length>1)MM.fitBounds(L.latLngBounds(pts),{padding:[60,60],maxZoom:16,animate:false});else if(pts.length===1)MM.setView(pts[0],14,{animate:false});else MM.setView(here(),MYPOS?13:12,{animate:false})}}
-function ensureRoute(f){if(f.id==='demo'){if(f.route||tried.has('demo')||GEO===false)return}else if(f.route||tried.has(f.id)||GEO===false)return;tried.add(f.id);
+function ensureRoute(f){if(!LOK)return;if(f.id==='demo'){if(f.route||tried.has('demo'))return}else if(f.route||tried.has(f.id))return;tried.add(f.id);
  getRoute(f.o,f.d).then(r=>{if(!r)return;if(f.id==='demo')DEMOF.route=r.coords;else{sync();const x=F(f.id);if(!x)return;x.route=r.coords;if(!ONLINE||x.clienteId===me||x.fretistaId===me)save()}if(mmKey===f.id||mmKey.endsWith(':'+f.id)){const k=mmKey;mmKey='';drawCtx(k)}})}
 function tickTrucks(){if(!truckM||!truckF)return;let p;if(truckF.id==='demo')p=RM?.45:(now()%18000)/18000;else{const f=F(truckF.id);if(f)truckF=f;const dp=dpos(truckF);if(dp&&ACTIVE.includes(truckF.status))return truckM.setLatLng([dp.lat,dp.lng]);p=prog(truckF)}truckM.setLatLng(alongR(routeOf(truckF),p))}
 /* região: cliente só pede e fretista só vê e aceita fretes com a coleta a até 70 km de onde a pessoa está (GPS) */
@@ -344,7 +346,7 @@ const V={};
 const GLOGO='<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 const gBtn=t=>`<button type="button" class="gbtn" data-a="google">${GLOGO}<span>${t}</span></button><div class="ou"><span>ou</span></div>`;
 V.home=()=>`
-<section class="hero"><div class="wrap">
+<section class="hero"><div class="herotop"><img src="logo-white.png" alt="Gofrete"><button class="loginbtn" data-a="go" data-v="login">Login</button></div><div class="wrap">
  <div><h1>Seu frete, na hora.</h1>
  <p class="lead">Peça um veículo do tamanho da sua carga e acompanhe tudo pelo mapa. Ou use o seu veículo para ganhar dinheiro.</p>
  <div class="ctas"><button class="cta" data-a="go" data-v="cadCli"><span class="vi">${vehIcon('utilitario')}</span><b>Pedir um frete</b><span class="sm">Moto, carro, van, caminhão ou mudança</span><span class="arr">→</span></button>
@@ -356,7 +358,7 @@ V.home=()=>`
 <section class="wrap two" style="padding-top:0"><div class="card"><h3 style="margin-top:0">Para quem contrata</h3>${steps(['Marque coleta e entrega no mapa','Escolha o veículo e diga o que vai levar','Receba propostas e escolha a melhor','Acompanhe a viagem e libere o pagamento com o PIN'])}</div>
  <div class="card"><h3 style="margin-top:0">Para quem dirige</h3>${steps(['Cadastre CNH e veículo, com aprovação na hora','Veja só os pedidos que cabem no seu veículo','Aceite ou mande sua contraproposta','Entregue e receba na sua carteira'])}</div></section>
 ${ONLINE?'':`<section class="wrap"><h3>Contas de demonstração</h3><div class="row">${[['cliente@demo','Entrar como cliente'],['fretista@demo','Entrar como motorista']].map(([e,l])=>`<button class="ghost" data-a="demo" data-e="${e}">${l}</button>`).join('')}</div></section>`}
-<footer class="foot"><div class="wrap sm"><img src="logo-full.png" alt="Gofrete" style="height:20px"><span>© ${new Date().getFullYear()} Gofrete</span></div></footer>`;
+`;
 
 V.alogin=()=>`<div class="narrow"><h1 class="h2">Painel administrativo</h1><p class="mut">Acesso restrito à equipe Gofrete.</p><form data-f="alogin">
  <label for="a_email">E-mail</label><input id="a_email" type="email" required autocomplete="username">
@@ -417,7 +419,7 @@ function pboxHTML(d){const km=kmOf(d),sug=price({...d,km}),dn=dinamica(d);return
 function pnoteHTML(d){const sug=price({...d,km:kmOf(d)}),of=+d.oferta||sug,s=split(of),cr=Math.min(user()?.credito||0,r2(s.cli*.5));return (cr>0?`Seu crédito de indicação desconta ${brl(cr)}. `:'')+`Você paga ${brl(s.cli-cr)}.`}
 const locBtn=(w,p)=>`<button class="loc" data-a="pick" data-w="${w}"><span class="${w==='o'?'pa':'pb'}"></span><span class="grow"><span class="sm mut">${w==='o'?'Coleta':'Entrega'}</span><b>${p?esc(addr(p)):w==='o'?'De onde sai a carga?':'Para onde vai?'}</b>${p?.sub?`<span class="sm mut">${esc(p.sub)}</span>`:''}</span><span class="mut" aria-hidden="true">›</span></button>`;
 V.novo=u=>{let d=S.draft;if(!d||!('o' in d))d=S.draft=newDraft();const veh=vehOf(d),v=VT[veh],sug=price({...d,km:kmOf(d)});
- return shell(`<div class="row sb"><div><p class="mut" style="margin:0">Olá, ${esc(u.nome.split(' ')[0])}</p><h1 class="h2" style="margin:0">Para onde vamos levar?</h1></div></div>
+ return shell(`<div class="row sb"><h1 class="h2" style="margin:0">Para onde vamos levar?</h1></div>
  ${GERR||GW==null?gpsCard(u):''}
  <div class="locs">${locBtn('o',d.o)}${locBtn('d',d.d)}</div>${d.o&&u.pos&&distKm(u,d.o)>RAIO?`<div class="card" style="background:var(--red);color:#fff;margin:0 0 8px"><b>Coleta fora da sua região.</b> Ela está a ${kmTxt(distKm(u,d.o))} de você; o limite é ${RAIO} km.</div>`:''}<p class="sm mut" id="rinfo" style="margin:0 0 6px">${rinfo(d)}</p>
  <div class="seg">${[['frete','Frete'],['mudanca','Mudança']].map(([k,l])=>`<button class="${d.servico===k?'on':''}" data-a="dset" data-k="servico" data-val="${k}">${l}</button>`).join('')}</div>
@@ -440,7 +442,7 @@ V.novo=u=>{let d=S.draft;if(!d||!('o' in d))d=S.draft=newDraft();const veh=vehOf
  <button class="pri full big" data-a="pedir">Pedir frete</button>`,mapSlot('draft'))};
 function updDraft(){const d=S.draft;if(!d)return;const p=$('#pbox');if(p)p.innerHTML=pboxHTML(d);const n=$('#pnote');if(n)n.innerHTML=pnoteHTML(d);const r=$('#rinfo');if(r)r.textContent=rinfo(d);
  const o=$('#f_of');if(o)o.placeholder=price({...d,km:kmOf(d)});const w=$('#warn');if(w)w.innerHTML=warnHTML(d)}
-function calcRoute(){const d=S.draft;if(!d?.o||!d?.d)return;d.rkm=0;d.route=null;if(GEO===false){d.routing=false;return}const tag=JSON.stringify([ll(d.o),ll(d.d)]);d.rtag=tag;d.routing=true;
+function calcRoute(){const d=S.draft;if(!d?.o||!d?.d)return;d.rkm=0;d.route=null;if(!LOK){d.routing=false;return}const tag=JSON.stringify([ll(d.o),ll(d.d)]);d.rtag=tag;d.routing=true;
  getRoute(d.o,d.d).then(r=>{if(S.draft!==d||d.rtag!==tag)return;d.routing=false;if(r){d.rkm=r.km;d.route=r.coords}updDraft();if(mmKey==='draft'){mmKey='';drawCtx('draft')}})}
 
 V.pedidos=u=>{const l=db.fretes.filter(f=>f.clienteId===u.id);
@@ -470,7 +472,7 @@ function indicCard(u){const n=indicados(u),ok=n.filter(x=>x.bonusPago).length,fx
 const GEAR='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.3 2.9a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1L11 21h4l.3-2.9a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z"/></svg>';
 V.perfil=u=>{const fr=u.role==='fretista';
  return shell(`<div class="row sb"><h1 class="h2" style="margin:0">Perfil</h1><button class="ghost gear" data-a="go" data-v="ajustes" aria-label="Configurações">${GEAR}</button></div>
- <div class="card prop" style="margin-top:14px"><button type="button" class="av avbig" data-a="fotoMenu" aria-label="Editar foto de perfil">${avatar(u)}<span class="avcam" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg></span></button><input id="p_foto" type="file" accept="image/*" class="vh" aria-label="Escolher foto da galeria"><input id="p_foto_cam" type="file" accept="image/*" capture="user" class="vh" aria-label="Tirar foto"><div class="grow"><b style="font-size:20px">${esc(u.nome)}</b><div class="sm">★ ${(u.rating||5).toFixed(2)}${u.nr?` · ${u.nr} avaliações`:''}</div>${fr&&ehPro(u)?'<div class="sm"><span class="pill pro">Pro</span></div>':''}</div></div>
+ <div class="card prop" style="margin-top:14px"><button type="button" class="av avbig" data-a="fotoMenu" aria-label="Editar foto de perfil">${avatar(u)}<span class="avcam" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg></span></button><div class="grow"><b style="font-size:20px">${esc(u.nome)}</b><div class="sm">★ ${(u.rating||5).toFixed(2)}${u.nr?` · ${u.nr} avaliações`:''}</div>${fr&&ehPro(u)?'<div class="sm"><span class="pill pro">Pro</span></div>':''}</div></div>
  <div class="card"><dl><dt>E-mail</dt><dd>${esc(u.email)}</dd><dt>Celular</dt><dd>${esc(u.tel||'—')}</dd><dt>CPF</dt><dd>${esc(u.cpf||'—')}</dd>
   ${fr?`<dt>Nascimento</dt><dd>${dataBR(u.nasc)||'—'}</dd><dt>CNH</dt><dd>${esc(u.cnh||'—')} · categoria ${esc(u.cat||'—')}</dd><dt>Validade da CNH</dt><dd>${dataBR(u.cnhVal)||'—'}</dd><dt>Região</dt><dd>${esc(u.regiao||'—')}</dd>
   <dt>Cadastro</dt><dd>${u.auto?'Aprovado automaticamente':'Aprovado'}${u.aprovadoEm?' em '+new Date(u.aprovadoEm).toLocaleDateString('pt-BR'):''}</dd>`:''}
@@ -661,14 +663,15 @@ function render(){const keep={};document.querySelectorAll('#app input[id],#app t
  if(S.view==='viagem'){const f=F(S.sel);if(f&&ACTIVE.includes(f.status)&&f.fretistaId===me)S.view='atual'}
  const u=user();if(ADM){if(!u)S.view='alogin'}else if(!u&&!['home','login','cadCli','cadFre','rastreio','completar'].includes(S.view))S.view='home';
  if(u&&S.view!=='rastreio'&&!(navFor(u).some(x=>x[0]===S.view)||SUB[S.view]&&navFor(u).some(x=>x[0]===SUB[S.view])))S.view=u.role==='fretista'&&ativas(u).length?'atual':HOME[u.role];
- const key=S.view+'|'+S.sel,abertos=[...document.querySelectorAll('#app details[id]')].filter(x=>x.open).map(x=>x.id);setTop(topbar(u));$('#app').innerHTML=(V[S.view]||V.home)(u);
+ document.body.classList.toggle('nohead',S.view==='home'&&!u&&!ADM);const key=S.view+'|'+S.sel,abertos=[...document.querySelectorAll('#app details[id]')].filter(x=>x.open).map(x=>x.id);setTop(topbar(u));$('#app').innerHTML=(V[S.view]||V.home)(u);
  abertos.forEach(i=>{const x=document.getElementById(i);if(x)x.open=true});
  if(key===lastKey){for(const id in keep){const e=document.getElementById(id);if(!e)continue;if(e.type==='checkbox'||e.type==='radio')e.checked=keep[id];else if(e.value!==keep[id])e.value=keep[id]}
   if(aid){const e=document.getElementById(aid);if(e){e.focus();try{if(sel!=null)e.setSelectionRange(sel,sel)}catch(x){}}}}
  if(key!==lastKey&&!RM){const a=$('#app');a.classList.remove('fade');void a.offsetWidth;a.classList.add('fade')}lastKey=key;placeMap();gpsEnsure();vigiar()}
 /* atualização automática (robôs, outra aba): não redesenha telas de formulário, para não perder o que a pessoa digitou ou as fotos escolhidas */
 let TOPH='';function setTop(h){if(h===TOPH)return;const n=$('#top nav'),sl=n?n.scrollLeft:0;$('#top').innerHTML=h;TOPH=h;const m=$('#top nav');if(m&&!matchMedia('(max-width:760px)').matches)m.scrollLeft=sl}
-function softRender(){const ae=document.activeElement,f=['login','alogin','cadCli','cadFre','ajustes'].includes(S.view)||ae&&$('#app').contains(ae)&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)||S.view==='veiculo'&&(S.vAdd||S.vEdit)||!$('#modal').hidden&&$('#modal input');
+let PICK=0;addEventListener('click',e=>{const t=e.target.closest('input[type=file],label[for]');if(t&&(t.type==='file'||document.getElementById(t.htmlFor)?.type==='file'))PICK=Date.now()},true);
+function softRender(){const ae=document.activeElement,f=Date.now()-PICK<90000||['login','alogin','cadCli','cadFre','ajustes'].includes(S.view)||ae&&$('#app').contains(ae)&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)||S.view==='veiculo'&&(S.vAdd||S.vEdit)||!$('#modal').hidden&&$('#modal input');
  if(f){setTop(topbar(user()));vigiar();return}render()}
 function go(v,id){if(v!==S.view)S.aj=null;S.view=v;if(id!==undefined)S.sel=id;S.counter=null;S.req=null;S.vAdd=false;S.vEdit=null;S.todas=false;const ov=$('#mapov');if(ov)ov.hidden=true;ss.set(SK+'view',v);ss.set(SK+'sel',S.sel);render();scrollTo(0,0)}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3800)}
@@ -689,7 +692,8 @@ function sync(){if(ONLINE)return;db=load()||db;normAll()}
 /* ================= Ações ================= */
 const A={};
 A.go=d=>go(d.v,d.id);
-A.sair=()=>{if(ONLINE){sb.auth.signOut();db.users=[];db.fretes=[];db.tickets=[];LAST={}}S.aj=null;setMe(null);S.draft=null;go(ADM?'alogin':'home')};
+A.sair=()=>openModal(`<h3>Sair da conta?</h3><p class="mut">Você vai precisar entrar de novo para usar a Gofrete.</p><div class="row"><button class="red grow big" data-a="sairOk">Confirmar logout</button><button class="ghost" data-a="closeM">Cancelar</button></div>`);
+A.sairOk=()=>{closeModal();if(ONLINE){sb.auth.signOut();db.users=[];db.fretes=[];db.tickets=[];LAST={}}S.aj=null;setMe(null);S.draft=null;go(ADM?'alogin':'home')};
 A.demo=d=>{const u=db.users.find(x=>x.email===d.e&&x.role!=='admin');if(!u)return;setMe(u.id);toast(`Entrou como ${u.nome}`);go(HOME[u.role])};
 A.dset=d=>{const D=S.draft;D[d.k]=d.val;if(d.k==='mud')D.ajud=MUD[d.val].aj;if(d.k==='servico'){D.ajud=d.val==='mudanca'?MUD[D.mud].aj:0}render()};
 A.exemplo=()=>{const eu=user();if(eu?.pos){const o=perto([eu.pos.lat,eu.pos.lng],.2,1),dd=perto([o.lat,o.lng],2,6);Object.assign(S.draft,{o:{...o,label:'Ponto perto de você',sub:'Exemplo',num:''},d:{...dd,label:'Ponto de entrega de exemplo',sub:'Exemplo',num:''},desc:'Geladeira e máquina de lavar',kg:'150',oferta:''});if(S.draft.servico==='frete'){S.draft.veic='utilitario';S.draft.ajud=1}calcRoute();mmKey='';return render()}
@@ -700,18 +704,21 @@ A.pkSel=d=>{const r=PK.res[+d.i];if(!r)return;$('#pk_res').innerHTML='';$('#pk_q
  if(r.manual){PK.label=r.label;PK.sub='';pkShow();return}PK.label=r.label;PK.sub=r.sub;PK.skip=true;PM.setView([r.lat,r.lng],17);pkShow()};
 A.pkGps=()=>{if(!navigator.geolocation)return toast('Localização indisponível neste aparelho.');toast('Buscando sua localização…');
  navigator.geolocation.getCurrentPosition(p=>{PM.setView([p.coords.latitude,p.coords.longitude],17)},()=>toast('Não foi possível obter sua localização. Permita o acesso ou busque o endereço.'),{enableHighAccuracy:true,timeout:10000})};
+A.pkCancel=()=>{closePicker();S.draft=newDraft();S.rotaOk=false;mmKey='';go('novo');toast('Frete cancelado.')};
 A.pkOk=()=>{const c=PM.getCenter();if($('#pk_l').textContent==='Buscando endereço…')return toast('Aguarde o endereço carregar.');
  const eu=user();if(PK.w==='o'&&eu?.pos){const k=hav([eu.pos.lat,eu.pos.lng],[c.lat,c.lng]);if(k>RAIO)return toast(`A coleta precisa ficar a até ${RAIO} km de você. Este ponto está a ${kmTxt(k)}.`)}
  S.draft[PK.w]={lat:r6(c.lat),lng:r6(c.lng),label:PK.label||'Ponto selecionado no mapa',sub:PK.sub||'',num:$('#pk_n').value.trim()};closePicker();calcRoute();mmKey='';render();if(S.draft.o&&S.draft.d)rotaDraft()};
 /* mapa em tela cheia com a rota da coleta à entrega */
-function ovRota(titulo,o,d,route,html){if(!LOK){openModal(html.replace(/btnlink/g,'ghost'));return}const ov=$('#mapov');ov.hidden=false;$('#ov_t').textContent=titulo;$('#ov_b').innerHTML=html;
- if(!OVM){OVM=L.map('ovmap',{zoomControl:true});addTiles(OVM);OVL=L.layerGroup().addTo(OVM)}OVM.invalidateSize();OVL.clearLayers();const c=route&&route.length>1?route:[ll(o),ll(d)];
+function ovRota(titulo,o,d,route,html){if(!route&&LOK)getRoute(o,d).then(r=>{if(r&&!$('#mapov').hidden&&$('#ov_t').textContent===titulo){if(S.draft&&S.draft.o===o){S.draft.route=r.coords;S.draft.rkm=r.km}desenhaOv(o,d,r.coords)}});if(!LOK){openModal(html.replace(/btnlink/g,'ghost'));return}const ov=$('#mapov');ov.hidden=false;$('#ov_t').textContent=titulo;$('#ov_b').innerHTML=html;
+ desenhaOv(o,d,route)}
+function desenhaOv(o,d,route){if(!OVM){OVM=L.map('ovmap',{zoomControl:true});addTiles(OVM);OVL=L.layerGroup().addTo(OVM)}OVM.invalidateSize();OVL.clearLayers();const c=route&&route.length>1?route:[ll(o),ll(d)];
  L.polyline(c,{color:'#ffffff',opacity:.9,weight:10}).addTo(OVL);L.polyline(c,{color:'#0b0b10',weight:5}).addTo(OVL);L.marker(ll(o),{icon:pinIcon('A',1)}).addTo(OVL);L.marker(ll(d),{icon:pinIcon('B')}).addTo(OVL);
  OVM.fitBounds(L.latLngBounds(c),{padding:[50,50],maxZoom:16,animate:false})}
-async function esperaRota(d){for(let i=0;i<30&&d.routing;i++)await new Promise(r=>setTimeout(r,100))}
+async function esperaRota(d){for(let i=0;i<90&&d.routing;i++)await new Promise(r=>setTimeout(r,100))}
 async function rotaDraft(){const d=S.draft;await esperaRota(d);if(S.draft!==d||!d.o||!d.d)return;
  ovRota('Confira a rota',d.o,d.d,d.route,`<div class="route" style="margin:0 0 8px"><div><span class="pa"></span>${esc(place(d.o))}</div><div><span class="pb"></span>${esc(place(d.d))}</div></div><p class="sm mut" style="margin:0 0 12px">${fmtKm(kmOf(d))}${d.rkm?' pela rota':''}</p>
- <div class="row"><button class="pri grow big" data-a="rotaOk">Confirmar rota</button><button class="ghost" data-a="ovFechar">Alterar</button></div>`)}
+ <button class="pri full big" data-a="rotaOk">Confirmar rota</button><div class="row" style="margin-top:8px"><button class="ghost grow" data-a="altPonto" data-w="o">Alterar partida</button><button class="ghost grow" data-a="altPonto" data-w="d">Alterar destino</button></div>`)}
+A.altPonto=d=>{$('#mapov').hidden=true;openPicker(d.w)};
 A.rotaOk=()=>{$('#mapov').hidden=true;S.rotaOk=true;toast('Rota confirmada. Agora conte o que vai levar.');setTimeout(()=>$('.seg')?.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'}),60)};
 A.pedir=()=>{const u=user(),d=S.draft,km=kmOf(d),veic=vehOf(d),sug=price({...d,km}),of=+d.oferta||sug,min=Math.ceil(sug*.7);
  if(!d.o||!d.d)return toast('Escolha no mapa os locais de coleta e de entrega.');
@@ -737,7 +744,7 @@ A.aceitarProp=d=>{const f=F(d.id);if(f?.status!=='aberto')return toast('Este ped
  assign(f,p.fid,p.valor);f.propostas.forEach(q=>q.st=q===p?'aceita':'recusada');save();toast(`${U(p.fid).nome} confirmado. Acompanhe pelo mapa.`);render()};
 A.cancelar=d=>{const f=F(d.id);if(!f||!['aberto','aceito','coleta','carregando'].includes(f.status))return;const tx=taxaCancel(f);openModal(`<h3>Cancelar este pedido?</h3><p class="mut">${tx?`O motorista já aceitou o seu frete. Será cobrada a <b>taxa de cancelamento de ${brl(tx.v)}</b> (15% do valor, mínimo R$ 15), que vai para ele.`:'Nenhum motorista aceitou ainda, então não há custo.'}</p><div class="row"><button class="danger ghost" data-a="cancelarOk" data-id="${esc(f.id)}">Sim, cancelar</button><button data-a="closeM">Voltar</button></div>`)};
 A.cancelarOk=d=>{const f=F(d.id);if(f&&['aberto','aceito','coleta','carregando'].includes(f.status)){const tx=taxaCancel(f);if(tx){f.taxaCanc=tx;const dv=U(f.fretistaId);if(dv)dv.saldo=r2((dv.saldo||0)+tx.fre);if(ONLINE)rpcDepois('creditar_taxa',{p_frete:f.id})}
- if(f.cupom){const c=U(f.clienteId);if(c)c.credito=r2((c.credito||0)+f.cupom);f.cupom=0}setSt(f,'cancelado');save();toast(tx?`Pedido cancelado. Taxa de ${brl(tx.v)} cobrada.`:'Pedido cancelado.')}closeModal();render()};
+ if(f.cupom){const c=U(f.clienteId);if(c)c.credito=r2((c.credito||0)+f.cupom);f.cupom=0}setSt(f,'cancelado');save();toast(tx?`Pedido cancelado. Taxa de ${brl(tx.v)} cobrada.`:'Pedido cancelado.')}closeModal();if(user()?.role==='cliente'){S.draft=null;go('novo')}else render()};
 A.closeM=closeModal;
 A.anaOk=()=>{closeModal();const u=user();if(u&&S.view==='cadFre')go('disp');else render()};
 A.rate=d=>{const f=F(d.id);if(!f||f.nota)return;rateDriver(f,+d.n);save();toast('Obrigado pela avaliação!');render()};
@@ -994,6 +1001,8 @@ A.verCarga=d=>{const f=F(d.id);if(!f)return;const ex=[f.servico==='mudanca'&&(f.
  <button class="pri full" data-a="closeM">Fechar</button>`)};
 A.fotoMenu=()=>{const u=user();openModal(`<h3>Foto de perfil</h3><div class="menu"><button data-a="fotoEditar"><b>Editar foto</b><span class="sm mut">Tirar uma foto ou escolher da galeria</span></button>${u.foto?'<button data-a="fotoRem" class="sair"><b>Remover foto</b></button>':''}</div><button class="ghost full" data-a="closeM">Cancelar</button>`)};
 A.fotoEditar=()=>openModal(`<h3>Editar foto</h3><div class="menu"><label class="mbtn" for="p_foto_cam"><b>Tirar foto</b><span class="sm mut">Usar a câmera</span></label><label class="mbtn" for="p_foto"><b>Escolher da galeria</b><span class="sm mut">Uma foto que já está no celular</span></label></div><button class="ghost full" data-a="closeM">Cancelar</button>`);
+let FOTOTMP=null;
+A.fotoSalvar=()=>{if(!FOTOTMP)return closeModal();const u=user();u.foto=FOTOTMP;FOTOTMP=null;save();closeModal();toast('Foto de perfil salva.');render()};
 A.fotoRem=()=>{closeModal();const u=user();delete u.foto;save();toast('Foto removida.');render()};
 A.google=async()=>{if(!ONLINE)return toast('O login com Google funciona no site publicado.');
  try{const r=await fetch(SB_URL+'/auth/v1/settings',{headers:{apikey:SB_KEY}}).then(x=>x.json());if(!r?.external?.google)return toast('O login com Google ainda não foi ativado. Use seu e-mail por enquanto.')}catch(e){}
@@ -1067,7 +1076,8 @@ document.addEventListener('submit',e=>{e.preventDefault();sync();FM[e.target.dat
 function onInput(e){const t=e.target,d=S.draft;
  if(t.dataset.d&&d){const k=t.dataset.d;d[k]=t.type==='checkbox'?t.checked:t.value;if(k==='quando'&&e.type==='change')return render();updDraft()}
  if(t.id==='pk_q'&&e.type==='input')pkSearch(t.value);
- if((t.id==='p_foto'||t.id==='p_foto_cam')&&e.type==='change'){closeModal();const a=t.files?.[0];if(!a)return;comprimirQ(a,320).then(x=>{sync();const u=user();u.foto=x;save();toast('Foto de perfil atualizada.');render()}).catch(()=>toast('Não foi possível ler a foto.'));return}
+ if((t.id==='p_foto'||t.id==='p_foto_cam')&&e.type==='change'){PICK=0;const a=t.files?.[0];t.value='';if(!a)return;comprimirQ(a,320).then(x=>{FOTOTMP=x;openModal(`<h3>Sua nova foto</h3><div style="display:grid;place-items:center;margin:8px 0 16px"><img src="${x}" alt="Prévia da foto" style="width:180px;height:180px;border-radius:50%;object-fit:cover"></div><button class="pri full big" data-a="fotoSalvar">Salvar foto</button><button class="ghost full" data-a="fotoEditar" style="margin-top:8px">Escolher outra</button><button class="ghost full" data-a="closeM" style="margin-top:8px">Cancelar</button>`)}).catch(()=>toast('Não foi possível ler a foto. Tente outra.'));return}
+ if(t.type==='file'&&e.type==='change')PICK=0;
  if(t.id==='f_fotos'&&e.type==='change'&&S.draft){const fs=[...t.files].slice(0,3-(S.draft.fotos||[]).length);if(!fs.length)return toast('Máximo de 3 fotos.');
   Promise.all(fs.map(x=>comprimir(x).catch(()=>null))).then(r=>{S.draft.fotos=[...(S.draft.fotos||[]),...r.filter(Boolean)].slice(0,3);t.value='';render()});return}
  if(t.id==='veh_sel'&&e.type==='change'){sync();A.vUsar({id:t.value});render();return}

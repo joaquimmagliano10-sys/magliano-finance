@@ -6,7 +6,7 @@ h1,h2,h3{line-height:1.08;margin:0 0 10px;font-weight:800}
 h2{font-size:clamp(24px,3.2vw,34px)}.h2{font-size:26px}
 p{margin:0 0 12px}a{color:var(--blue);font-weight:600}
 button{font:inherit;font-weight:700;min-height:44px;border-radius:12px;border:0;padding:10px 16px;cursor:pointer;background:var(--card);color:var(--ink)}
-button:hover{filter:brightness(.96)}
+@media(hover:hover){button:hover{filter:brightness(.97)}}
 .pri{background:var(--blue);color:#fff}.dark{background:var(--ink);color:var(--bg)}.light{background:#fff;color:#0b0b10}
 .ghost{background:transparent;border:1.5px solid var(--line)}.danger{color:var(--red)}.full{width:100%;margin-top:12px}.big{font-size:17px;padding:14px 22px}
 .sm{font-size:14px}.mut{color:var(--mut)}.g{color:var(--green)}
@@ -288,3 +288,23 @@ header#top{padding-top:max(8px,env(safe-area-inset-top))}
 /* barra de abas acima da área de sair do iPhone */
 @media(max-width:760px){nav{padding-bottom:calc(12px + env(safe-area-inset-bottom))}body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}#toast,body:has(.onbar) #toast{bottom:calc(100px + env(safe-area-inset-bottom))}}
 .card input,.card select,.card textarea{background:var(--bg);border:1px solid var(--line)}.req input,.req select{background:#1b1f27;border-color:#3a4150}
+/* toque mais suave, sem flash escuro */
+*{-webkit-tap-highlight-color:transparent}
+button:active{transform:scale(.985);filter:brightness(.98)}
+button:focus:not(:focus-visible){outline:none}
+:focus-visible{outline:2px solid color-mix(in srgb,var(--blue) 55%,transparent);outline-offset:2px}
+.segopt input:checked+span,.seg button.on{background:#1f2430}
+/* barra de abas flutuante e arredondada */
+@media(max-width:760px){
+ nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));border:0;border-radius:28px;padding:6px 6px;box-shadow:0 6px 24px rgba(0,0,0,.16),0 1px 3px rgba(0,0,0,.08);background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+ nav button{border-radius:22px;min-height:52px}
+ nav button.on{background:light-dark(#eef4ff,#14213b)}
+ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+}
+/* página inicial: tudo no azul, sem cabeçalho e rodapé brancos */
+body.nohead #top{display:none}
+.herotop{display:flex;justify-content:space-between;align-items:center;max-width:1180px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 20px 0}
+.herotop img{height:30px;width:auto}
+.loginbtn{background:#fff;color:var(--blue);border-radius:999px;padding:9px 20px;min-height:40px;font-weight:700}
+body.nohead .hero .wrap{padding-top:28px}
+.pkcancel{margin-top:8px;color:var(--red);border-color:transparent}
