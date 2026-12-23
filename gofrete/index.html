@@ -17,9 +17,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=7eca8d71">
+<link rel="stylesheet" href="app.css?v=56c4002e">
+<link rel="preload" as="image" href="splash/g.png"><link rel="preload" as="image" href="splash/l0.png"><link rel="preload" as="image" href="splash/l1.png"><link rel="preload" as="image" href="splash/l2.png"><link rel="preload" as="image" href="splash/l3.png"><link rel="preload" as="image" href="splash/l4.png"><link rel="preload" as="image" href="splash/l5.png"><link rel="preload" as="image" href="splash/l6.png">
 </head>
 <body>
+<div id="splash" aria-label="Gofrete" role="img"><div class="sw"><img class="sg" src="splash/g.png" alt=""><img class="sl" src="splash/l0.png" alt="" style="--x:298;--w:128;--i:0"><img class="sl" src="splash/l1.png" alt="" style="--x:430;--w:97;--i:1"><img class="sl" src="splash/l2.png" alt="" style="--x:527;--w:60;--i:2"><img class="sl" src="splash/l3.png" alt="" style="--x:590;--w:55;--i:3"><img class="sl" src="splash/l4.png" alt="" style="--x:645;--w:94;--i:4"><img class="sl" src="splash/l5.png" alt="" style="--x:739;--w:63;--i:5"><img class="sl" src="splash/l6.png" alt="" style="--x:804;--w:96;--i:6"></div></div>
+<script>(function(){var s=document.getElementById("splash");if(!s)return;var t=setTimeout(function(){s.remove()},2800);s.addEventListener("click",function(){clearTimeout(t);s.remove()})})();</script>
 <header id="top"><div class="brand"><b>Gofrete</b></div></header>
 <main id="app"><div class="wrap"><p>Carregando o aplicativo…</p></div></main>
 <div id="modal" hidden></div>
@@ -36,6 +39,6 @@
 <div id="mapov" hidden role="dialog" aria-modal="true" aria-labelledby="ov_t"><div class="ov-top"><b id="ov_t"></b><button data-a="ovFechar" aria-label="Fechar o mapa">✕</button></div><div class="ov-map"><div id="ovmap" class="lmap"></div></div><div class="ov-bot" id="ov_b"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="app.js?v=7eca8d71"></script>
+<script src="app.js?v=56c4002e"></script>
 </body>
 </html>
