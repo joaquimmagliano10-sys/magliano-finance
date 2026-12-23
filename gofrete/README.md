@@ -69,7 +69,7 @@ Fretistas e clientes "robôs" simulam o restante do mercado.
 - **Tempo estimado** de chegada à coleta e de entrega (pelo GPS do fretista, ~25 km/h)
 - **Link de acompanhamento** (`#rastreio-ID`); entre celulares diferentes depende do servidor
 - **Taxa de cancelamento** com o fretista a caminho: 15% do valor, mínimo R$ 15 (80% para o fretista)
-- **Indicação**: código GOxxxx; o amigo ganha R$ 10 no primeiro frete e quem indicou ganha R$ 10 quando ele conclui
+- **Indicação** (cliente e fretista): código GOxxxx; quem indica ganha R$ 10 a cada 10 amigos que concluírem o primeiro frete ou entrega; o amigo cliente ganha R$ 10 no primeiro frete
 - **Avaliação do cliente** pelo fretista; **aviso de CNH vencendo** (30 dias) e bloqueio se vencida
 - **Ganhos da semana** em gráfico e **meta diária**
 - **Tarifa dinâmica** (pico, noite, chuva e regiões) configurada no painel
