@@ -33,7 +33,7 @@ const TRANSIT=60000; /* só para os motoristas de demonstração (robôs): tempo
 const ROLE={cliente:'Cliente',fretista:'Motorista',admin:'Administrador'};
 const HOME={cliente:'novo',fretista:'disp',admin:'painel'};
 const NAV={cliente:[['novo','Pedir frete'],['pedidos','Meus fretes'],['perfil','Perfil']],fretista:[['disp','Pedidos'],['atual','Viagem atual'],['viagens','Minhas viagens'],['ganhos','Ganhos'],['veiculo','Veículos'],['perfil','Perfil']],admin:[['painel','Painel'],['suporte','Suporte'],['afretes','Fretes'],['afretistas','Motoristas'],['aclientes','Clientes'],['config','Preços e comissão']]};
-const SUB={pedido:'pedidos',viagem:'viagens',ajustes:'perfil',apessoa:'aclientes'};
+const SUB={pedido:'pedidos',viagem:'viagens',ajustes:'perfil',apessoa:'aclientes',privacidade:'perfil',termos:'perfil'};
 
 /* ================= Utilidades ================= */
 const $=s=>document.querySelector(s);
@@ -365,7 +365,7 @@ V.home=()=>`
  <div class="card"><h3 style="margin-top:0">Para quem dirige</h3>${steps(['Cadastre CNH e veículo, com aprovação na hora','Veja só os pedidos que cabem no seu veículo','Aceite ou mande sua contraproposta','Entregue e receba na sua carteira'])}</div></section>
 ${ONLINE?'':`<section class="wrap"><h3>Contas de demonstração</h3><div class="row">${[['cliente@demo','Entrar como cliente'],['fretista@demo','Entrar como motorista']].map(([e,l])=>`<button class="ghost" data-a="demo" data-e="${e}">${l}</button>`).join('')}</div></section>`}
 
-<div class="wrap sm fimpag"><img src="logo-full.png" alt="Gofrete" style="height:20px"><span class="mut">© ${new Date().getFullYear()} Gofrete</span></div>`;
+<div class="wrap sm fimpag"><img src="logo-full.png" alt="Gofrete" style="height:20px"><span class="mut"><a href="#" data-a="verDoc" data-v="privacidade">Privacidade</a> · <a href="#" data-a="verDoc" data-v="termos">Termos</a></span><span class="mut">© ${new Date().getFullYear()} Gofrete</span></div>`;
 
 V.alogin=()=>`<div class="narrow"><h1 class="h2">Painel administrativo</h1><p class="mut">Acesso restrito à equipe Gofrete.</p><form data-f="alogin">
  <label for="a_email">E-mail</label><input id="a_email" type="email" required autocomplete="username">
@@ -390,7 +390,7 @@ V.cadCli=()=>`<div class="narrow auth"><button type="button" class="ghost back" 
  ${S.pendAuth?`<div class="card sm">Conta conectada: <b>${esc(S.pendAuth.email)}</b>. Complete os dados abaixo para começar.<div class="row" style="margin-top:8px"><button type="button" class="ghost" data-a="trocarGoogle">Usar outra conta Google</button><button type="button" class="ghost" data-a="sairPend">Cancelar</button></div></div>`:`<label for="k_email">E-mail</label><input id="k_email" type="email" required autocomplete="email">
  <label for="k_senha">Senha</label><input id="k_senha" type="password" required minlength="6" autocomplete="new-password">`}
  <label for="k_indic">Código de indicação (opcional)</label><input id="k_indic" placeholder="Ex.: GO1A2B" style="text-transform:uppercase" autocomplete="off">
- <label class="chk"><input type="checkbox" id="k_termos" required> Li e aceito os termos de uso e a política de privacidade</label>
+ <label class="chk"><input type="checkbox" id="k_termos" required> Li e aceito os <a href="#" data-a="verDoc" data-v="termos">Termos de Uso</a> e a <a href="#" data-a="verDoc" data-v="privacidade">Política de Privacidade</a></label>
  <button class="pri full big">Criar conta</button></form></div>`;
 
 V.cadFre=()=>{const t='van',v=VT[t];return `<div class="narrow auth"><button type="button" class="ghost back" data-a="go" data-v="home" aria-label="Voltar ao início">←</button>${S.pendAuth?`<div class="okg">✓ Você entrou com o Google</div><h1 class="h2">Falta pouco${S.pendAuth.nome?', '+esc(S.pendAuth.nome.split(' ')[0]):''}!</h1><p class="mut">Complete seus dados de motorista para começar a receber pedidos.</p>`:'<h1 class="h2">Criar conta de motorista</h1>'}${S.pendAuth?'':`<p class="mut">Seus dados, sua CNH e o veículo que você usa. O app confere tudo na hora e, se estiver certo, você já sai aprovado para receber pedidos.</p>`}${S.pendAuth?'':gBtn('Cadastrar com Google')}<form data-f="cadFre">
@@ -415,7 +415,8 @@ V.cadFre=()=>{const t='van',v=VT[t];return `<div class="narrow auth"><button typ
  <label for="c_rntrc">RNTRC / ANTT (opcional)</label><input id="c_rntrc" placeholder="Registro de transportador, se tiver"></fieldset>
  <fieldset><legend>Documentos e foto</legend><p class="sm mut" style="margin:4px 0 0">As fotos são usadas para conferir seus dados e comparar seu rosto com a CNH.</p><label for="c_self">Selfie (foto do seu rosto)</label><input id="c_self" type="file" accept="image/*" capture="user"><label for="c_doc1">Foto da CNH</label><input id="c_doc1" type="file" accept="image/*,.pdf"><label for="c_doc2">Documento do veículo (CRLV)</label><input id="c_doc2" type="file" accept="image/*,.pdf"><label for="c_doc3">Foto do veículo</label><input id="c_doc3" type="file" accept="image/*"></fieldset>
  <label for="c_indic">Código de indicação (opcional)</label><input id="c_indic" placeholder="Ex.: GO1A2B" style="text-transform:uppercase" autocomplete="off">
- <label class="chk" style="margin-top:16px"><input type="checkbox" id="c_termos" required> Aceito os termos e autorizo a checagem de antecedentes</label>
+ <label class="chk" style="margin-top:16px"><input type="checkbox" id="c_termos" required> Li e aceito os <a href="#" data-a="verDoc" data-v="termos">Termos de Uso</a> e a <a href="#" data-a="verDoc" data-v="privacidade">Política de Privacidade</a> e autorizo a checagem de antecedentes</label>
+ <label class="chk"><input type="checkbox" id="c_bio" required> Autorizo o uso da minha selfie e da foto da CNH para conferir minha identidade (dado biométrico, só para segurança do cadastro)</label>
  <button class="pri full big">Enviar e verificar</button></form></div>`};
 
 function newDraft(){return{servico:'frete',veic:'utilitario',mud:'kit',o:null,d:null,route:null,rkm:0,routing:false,quando:'agora',data:'',desc:'',kg:'',ajud:0,andO:0,andD:0,mont:false,emb:false,pag:'pix',oferta:''}}
@@ -493,10 +494,17 @@ V.ajustes=u=>{const a=S.aj,volta=`<button class="ghost" data-a="aj" data-k="">�
   <label for="p_cpf">CPF</label><input id="p_cpf" value="${esc(u.cpf||'')}" disabled><p class="sm mut" style="margin:4px 0 0">O CPF não pode ser alterado.</p>
   <label for="p_senha">Nova senha (opcional)</label><input id="p_senha" type="password" minlength="6" autocomplete="new-password" placeholder="Deixe em branco para manter"><button class="pri full">Salvar</button></form>
   <div class="card" style="margin-top:28px;border:1.5px solid var(--red)"><b style="color:var(--red)">Excluir conta</b><p class="sm mut" style="margin:6px 0 10px">Apaga sua conta e seus dados deste aparelho. Não dá para desfazer.</p><button class="red" data-a="excluir">Excluir minha conta</button></div>`;
+ else if(a==='privdados')b=`${volta}<h1 class="h2" style="margin-top:12px">Privacidade e dados</h1><p class="mut">Seus direitos pela LGPD (Lei nº 13.709/2018).</p><div class="menu">
+  <button data-a="verDoc" data-v="privacidade"><b>Política de Privacidade</b><span class="sm mut">O que coletamos, por quê e com quem compartilhamos</span></button>
+  <button data-a="verDoc" data-v="termos"><b>Termos de Uso</b><span class="sm mut">Regras de uso da plataforma</span></button>
+  <button data-a="baixarDados"><b>Baixar meus dados</b><span class="sm mut">Uma cópia de tudo o que está na sua conta</span></button>
+  <button data-a="notifOff"><b>Desligar notificações</b><span class="sm mut">Retira o consentimento neste celular</span></button>
+  <button data-a="aj" data-k="editar"><b>Corrigir dados ou excluir conta</b><span class="sm mut">Editar perfil e excluir a conta</span></button></div>
+  <p class="sm mut" style="margin-top:14px">${u.aceite?`Você aceitou a política na versão de ${dataBR(u.aceite.versao)}.`:''} Outros pedidos sobre seus dados: ${EMPRESA.email}. Para desligar a localização, use as configurações do celular.</p>`;
  else if(a==='indicar')b=`${volta}<h1 class="h2" style="margin-top:12px">Indicar amigos</h1>${indicCard(u)}`;
  else if(a==='resgatar')b=`${volta}<h1 class="h2" style="margin-top:12px">Resgatar código</h1>${u.indicadoPor?`<div class="card">Você já usou o código de ${esc(U(u.indicadoPor)?.nome||'um amigo')} (${esc(codigoDe(U(u.indicadoPor)||{id:''}))}).</div>`
   :`<p class="mut">Recebeu o código de um amigo? Digite aqui.${u.role==='cliente'?` Você ganha ${brl(BONUS)} de desconto no primeiro frete.`:''}</p><form data-f="resgatar"><label for="rg_cod">Código de indicação</label><input id="rg_cod" placeholder="Ex.: GO1A2B" style="text-transform:uppercase" autocomplete="off" required><button class="pri full">Resgatar</button></form>`}`;
- else b=`<button type="button" class="ghost back" data-a="go" data-v="perfil" aria-label="Voltar ao perfil">←</button><h1 class="h2">Configurações</h1><div class="menu">${u.role==='fretista'?`<div class="onrow"><span><b>Receber pedidos</b><span class="sm mut">${u.online?'Você está online':'Você está offline'}</span></span><button data-a="online" class="sw ${u.online?'on':''}" role="switch" aria-checked="${u.online}" aria-label="Receber pedidos"><i></i></button></div>`:''}${ONLINE?`<button data-a="notifCfg"><b>Notificações</b><span class="sm mut">${'Notification' in window&&Notification.permission==='granted'?'Ativadas neste celular · toque para reativar':ehIOS&&!instalado()?'Instale o app na tela de início para receber':'Receba avisos mesmo com o app fechado'}</span></button>`:''}${[['editar','Editar perfil','Nome, celular e excluir conta'],['indicar','Indicar amigos','Seu código e o progresso das indicações'],['resgatar','Resgatar código','Use o código de um amigo']].map(([k,t,d])=>`<button data-a="aj" data-k="${k}"><b>${t}</b><span class="sm mut">${d}</span></button>`).join('')}
+ else b=`<button type="button" class="ghost back" data-a="go" data-v="perfil" aria-label="Voltar ao perfil">←</button><h1 class="h2">Configurações</h1><div class="menu">${u.role==='fretista'?`<div class="onrow"><span><b>Receber pedidos</b><span class="sm mut">${u.online?'Você está online':'Você está offline'}</span></span><button data-a="online" class="sw ${u.online?'on':''}" role="switch" aria-checked="${u.online}" aria-label="Receber pedidos"><i></i></button></div>`:''}${ONLINE?`<button data-a="notifCfg"><b>Notificações</b><span class="sm mut">${'Notification' in window&&Notification.permission==='granted'?'Ativadas neste celular · toque para reativar':ehIOS&&!instalado()?'Instale o app na tela de início para receber':'Receba avisos mesmo com o app fechado'}</span></button>`:''}${[['privdados','Privacidade e dados','Política, termos, baixar seus dados e excluir conta'],['editar','Editar perfil','Nome, celular e excluir conta'],['indicar','Indicar amigos','Seu código e o progresso das indicações'],['resgatar','Resgatar código','Use o código de um amigo']].map(([k,t,d])=>`<button data-a="aj" data-k="${k}"><b>${t}</b><span class="sm mut">${d}</span></button>`).join('')}
   <button data-a="sair" class="sair"><b>Sair da conta</b></button></div>`;
  return shell(b,mapSlot('none'))};
 /* motorista */
@@ -684,7 +692,7 @@ function render(){const keep={};document.querySelectorAll('#app input[id],#app t
  const a=document.activeElement,aid=a&&a.id,sel=a&&(()=>{try{return a.selectionStart}catch(e){return null}})();
  if(me&&(user()?.role==='admin')!==ADM)setMe(null);
  if(S.view==='viagem'){const f=F(S.sel);if(f&&ACTIVE.includes(f.status)&&f.fretistaId===me)S.view='atual'}
- const u=user();if(ADM){if(!u)S.view='alogin'}else if(!u&&!['home','login','cadCli','cadFre','rastreio','completar'].includes(S.view))S.view='home';
+ const u=user();if(ADM){if(!u)S.view='alogin'}else if(!u&&!['home','login','cadCli','cadFre','rastreio','completar','privacidade','termos'].includes(S.view))S.view='home';
  if(u&&S.view!=='rastreio'&&!(navFor(u).some(x=>x[0]===S.view)||SUB[S.view]&&navFor(u).some(x=>x[0]===SUB[S.view])))S.view=u.role==='fretista'&&ativas(u).length?'atual':HOME[u.role];
  document.body.classList.toggle('nohead',S.view==='home'&&!u&&!ADM);document.body.classList.toggle('logado',!!u);{const tc=document.querySelector('meta[name=theme-color]'),cor=S.view==='home'&&!u&&!ADM?'#0663fc':getComputedStyle(document.body).backgroundColor||'#ffffff';if(tc&&tc.content!==cor)tc.content=cor;document.documentElement.style.backgroundColor=S.view==='home'&&!u&&!ADM?'#0663fc':''}document.body.classList.toggle('semnav',!u&&['login','cadCli','cadFre','completar'].includes(S.view));const key=S.view+'|'+S.sel,abertos=[...document.querySelectorAll('#app details[id]')].filter(x=>x.open).map(x=>x.id);setTop(topbar(u));$('#app').innerHTML=(V[S.view]||V.home)(u);
  abertos.forEach(i=>{const x=document.getElementById(i);if(x)x.open=true});
@@ -891,7 +899,7 @@ FM.alogin=()=>{if(ONLINE)return entrar(val('a_email').toLowerCase(),$('#a_pass')
 const emailUsado=e=>db.users.some(x=>(x.email||'').toLowerCase()===e.toLowerCase());
 FM.cadCli=()=>{const e=S.pendAuth?S.pendAuth.email:val('k_email');if(emailUsado(e))return toast('Já existe uma conta com este e-mail.');if(!cpfOk(val('k_cpf')))return toast('CPF inválido.');
  const ic=val('k_indic').toUpperCase().trim();if(buscarRef(ic,()=>FM.cadCli()))return;const ref=refPor(ic);if(ic&&!ref)return toast('Código de indicação não encontrado. Confira ou deixe em branco.');
- const u={id:'u'+uid(),role:'cliente',nome:val('k_nome'),tel:val('k_tel'),cpf:val('k_cpf'),email:e,senha:$('#k_senha')?.value||'',criado:now(),rating:5,nr:0,saldo:0,credito:ref?BONUS:0,indicadoPor:ref?.id||null};
+ const u={id:'u'+uid(),role:'cliente',nome:val('k_nome'),tel:val('k_tel'),cpf:val('k_cpf'),email:e,senha:$('#k_senha')?.value||'',criado:now(),rating:5,nr:0,saldo:0,credito:ref?BONUS:0,indicadoPor:ref?.id||null,aceite:{versao:LGPD_VER,t:now()}};
  if(ONLINE)return cadastrar(u,()=>{toast(ref?`Conta criada! Você ganhou ${brl(BONUS)} de desconto no primeiro frete.`:'Conta criada! Peça seu primeiro frete.');go('novo')});
  u.codigo=u.codigo||novoCodigo();db.users.push(u);save();setMe(u.id);toast(ref?`Conta criada! Você ganhou ${brl(BONUS)} de desconto no primeiro frete.`:'Conta criada! Peça seu primeiro frete.');go('novo')};
 FM.cadFre=()=>{const ic=val('c_indic').toUpperCase().trim();if(buscarRef(ic,()=>FM.cadFre()))return;const ref=refPor(ic);if(ic&&!ref)return toast('Código de indicação não encontrado. Confira ou deixe em branco.');const e=S.pendAuth?S.pendAuth.email:val('c_email'),tipo=$('#c_tipo').value,cat=$('#c_cat').value,pl=val('c_placa').toUpperCase().replace(/[-\s]/g,''),kg=+val('c_kg'),dim=[+val('c_c'),+val('c_l'),+val('c_a')],ano=+val('c_ano');
@@ -914,7 +922,7 @@ FM.cadFre=()=>{const ic=val('c_indic').toUpperCase().trim();if(buscarRef(ic,()=>
  analisar('Verificando seu cadastro',checks,()=>{sync();const vid='v'+uid();
   const u={id:'u'+uid(),role:'fretista',nome:val('c_nome'),tel:val('c_tel'),cpf,nasc:val('c_nasc'),regiao:val('c_cidade'),email:e,senha:$('#c_senha')?.value||'',cnh,cnhVal:vd,cat,rntrc:val('c_rntrc'),
    veiculos:[{id:vid,tipo,modelo:val('c_modelo'),placa:pl,ano,kg,dim,m3:r2(dim[0]*dim[1]*dim[2])}],vAtivo:vid,ajud:+$('#c_aj').value,mudanca:$('#c_mud').checked,
-   docs:Object.keys(fl).map(i=>$('#'+i).files?.[0]?.name).filter(Boolean),status:'aprovado',auto:true,aprovadoEm:now(),online:true,criado:now(),rating:5,nr:0,saldo:0,indicadoPor:ref?.id||null};
+   docs:Object.keys(fl).map(i=>$('#'+i).files?.[0]?.name).filter(Boolean),status:'aprovado',auto:true,aprovadoEm:now(),online:true,criado:now(),rating:5,nr:0,saldo:0,indicadoPor:ref?.id||null,aceite:{versao:LGPD_VER,t:now(),biometria:true}};
   if(ONLINE)return cadastrar(u,()=>render());u.codigo=u.codigo||novoCodigo();db.users.push(u);save();setMe(u.id);render()},'Você já pode ficar online e aceitar pedidos.')};
 FM.perfil=async()=>{const u=user(),em=val('p_email').toLowerCase(),sn=$('#p_senha').value,ns=$('#p_nasc')?val('p_nasc'):null;
  if(ns&&idade(ns)<18)return toast('É preciso ter 18 anos ou mais.');if(sn&&sn.length<6)return toast('A nova senha precisa ter pelo menos 6 caracteres.');
@@ -1058,6 +1066,68 @@ A.google=async()=>{if(!ONLINE)return toast('O login com Google funciona no site 
  const r=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});if(r.error)toast(erroTxt(r.error))};
 A.trocarGoogle=async()=>{const v=S.view;await sb?.auth.signOut();S.pendAuth=null;ss.set(SK+'view',v);A.google()};
 A.sairPend=async()=>{await sb?.auth.signOut();S.pendAuth=null;go('home')};
+
+/* ================= LGPD: política de privacidade e termos de uso ================= */
+const LGPD_VER='2026-12-24';
+/* dados da empresa: preencher antes do lançamento */
+const EMPRESA={nome:'Gofrete',razao:'[razão social a preencher]',cnpj:'[CNPJ a preencher]',endereco:'[endereço a preencher]',dpo:'[nome do encarregado a preencher]',email:'[e-mail de privacidade a preencher]'};
+const docVolta=()=>`<button type="button" class="ghost back" data-a="docVoltar" aria-label="Voltar">←</button>`;
+V.privacidade=()=>`<div class="narrow doc">${docVolta()}<h1 class="h2">Política de Privacidade</h1><p class="mut">Versão de ${dataBR(LGPD_VER)} · Lei Geral de Proteção de Dados (Lei nº 13.709/2018)</p>
+<p>Esta política explica quais dados pessoais o ${EMPRESA.nome} coleta, para que usa, com quem compartilha, por quanto tempo guarda e como você exerce seus direitos. Ela vale para o site, o app instalado e o painel da plataforma.</p>
+<h2>1. Quem é o controlador dos seus dados</h2>
+<p>O controlador é <b>${EMPRESA.razao}</b>, CNPJ ${EMPRESA.cnpj}, com endereço em ${EMPRESA.endereco} ("${EMPRESA.nome}").</p>
+<p><b>Encarregado pelo tratamento de dados (DPO):</b> ${EMPRESA.dpo} · e-mail <b>${EMPRESA.email}</b>. É por este contato que você fala com a gente sobre privacidade (art. 41 da LGPD).</p>
+<h2>2. Quais dados coletamos</h2>
+<h3>Todos os usuários</h3><ul><li><b>Cadastro:</b> nome, e-mail, celular, CPF, senha (guardada de forma criptografada) ou conta Google usada para entrar.</li><li><b>Foto de perfil</b>, se você enviar.</li><li><b>Localização (GPS)</b> do aparelho, com a sua permissão.</li><li><b>Uso do serviço:</b> fretes, endereços de coleta e entrega, propostas, mensagens do chat, avaliações, relatos à central de problemas, códigos de indicação.</li><li><b>Dados técnicos:</b> registros de acesso (data, hora e endereço IP), tipo de aparelho e navegador, e a inscrição para receber notificações.</li></ul>
+<h3>Clientes</h3><ul><li>Descrição, peso e fotos da carga; forma de pagamento escolhida.</li></ul>
+<h3>Motoristas</h3><ul><li>Data de nascimento, número, categoria e validade da CNH, região de atuação.</li><li>Dados dos veículos: tipo, marca e modelo, placa, ano, capacidade e medidas, documento (CRLV) e foto do veículo.</li><li>Foto da CNH e <b>selfie</b> para conferir sua identidade. A selfie é um <b>dado biométrico (dado sensível)</b>.</li><li>Caminho percorrido pelo GPS durante as viagens, foto da carga entregue, ganhos, saldo e saques.</li></ul>
+<h2>3. Para que usamos e com qual base legal</h2>
+<table class="stack"><thead><tr><th>Finalidade</th><th>Base legal (LGPD)</th></tr></thead><tbody>
+<tr><td>Criar e manter sua conta, intermediar o frete entre cliente e motorista, calcular preço e rota, acompanhar a viagem e liberar o pagamento</td><td>Execução de contrato (art. 7º, V)</td></tr>
+<tr><td>Mostrar pedidos e motoristas da sua região e acompanhar a viagem pelo GPS</td><td>Execução de contrato (art. 7º, V) e consentimento para acessar a localização do aparelho (art. 7º, I)</td></tr>
+<tr><td>Conferir CPF, CNH, placa, idade mínima e documentos do motorista; prevenir fraudes e garantir a segurança de clientes e motoristas</td><td>Legítimo interesse e prevenção à fraude (art. 7º, IX e art. 11, II, "g")</td></tr>
+<tr><td>Comparar a selfie com a foto da CNH (dado biométrico)</td><td>Prevenção à fraude e segurança do titular no cadastro (art. 11, II, "g") e consentimento específico (art. 11, I)</td></tr>
+<tr><td>Enviar notificações de pedidos, propostas e etapas da viagem</td><td>Consentimento (art. 7º, I), que você pode retirar a qualquer momento</td></tr>
+<tr><td>Atender relatos, resolver disputas e reembolsos</td><td>Execução de contrato e exercício regular de direitos (art. 7º, V e VI)</td></tr>
+<tr><td>Guardar registros de acesso e dados fiscais e contábeis</td><td>Cumprimento de obrigação legal (art. 7º, II): Marco Civil da Internet e legislação tributária</td></tr>
+<tr><td>Programa de indicação, plano Pro, relatórios internos e melhoria do serviço</td><td>Legítimo interesse (art. 7º, IX)</td></tr></tbody></table>
+<p>Não vendemos seus dados e não os usamos para propaganda de terceiros.</p>
+<h2>4. Com quem compartilhamos</h2>
+<ul><li><b>Entre cliente e motorista do mesmo frete:</b> nome, foto, nota e telefone; para o motorista, os endereços, a carga e as fotos da carga; para o cliente, o veículo, a placa e a posição do motorista durante a viagem. Seu CPF e a sua CNH não são mostrados à outra parte.</li>
+<li><b>Motoristas da região</b> veem os pedidos abertos (endereços, carga e valor) antes de aceitar.</li>
+<li><b>Fornecedores que operam o serviço para nós (operadores):</b> Supabase (banco de dados, login e envio de notificações), GitHub Pages (hospedagem do site), Google (login com Google, se você escolher), serviços de mapas e rotas do OpenStreetMap (mapa, busca de endereço e cálculo de rota) e os serviços de notificação da Apple e do Google. Quando houver pagamentos e verificação de documentos por empresas parceiras, elas também receberão os dados necessários.</li>
+<li><b>Autoridades públicas</b>, quando houver obrigação legal ou ordem judicial.</li></ul>
+<h2>5. Transferência internacional</h2>
+<p>Alguns fornecedores guardam dados fora do Brasil (por exemplo, nos Estados Unidos). Essas transferências seguem o art. 33 da LGPD, com fornecedores que adotam cláusulas contratuais e medidas de segurança compatíveis com a lei brasileira.</p>
+<h2>6. Por quanto tempo guardamos</h2>
+<ul><li>Dados da conta: enquanto ela estiver ativa.</li><li>Pedidos cancelados sem cobrança são apagados na hora.</li><li>Ao excluir a conta, apagamos seus dados, exceto o que a lei obriga a guardar: registros de acesso por 6 meses (Marco Civil da Internet, art. 15) e dados de fretes e pagamentos pelo prazo fiscal e contábil (em geral 5 anos), além do necessário para defesa em processos.</li></ul>
+<h2>7. Seus direitos (art. 18)</h2>
+<p>Você pode, a qualquer momento: confirmar se tratamos seus dados; <b>acessar</b> seus dados; <b>corrigir</b> dados incompletos ou errados; pedir <b>anonimização, bloqueio ou eliminação</b> de dados desnecessários; <b>portabilidade</b>; <b>eliminação</b> dos dados tratados com consentimento; saber com quem compartilhamos; ser informado sobre a possibilidade de não consentir; <b>retirar o consentimento</b>; e se opor a tratamentos feitos sem consentimento.</p>
+<p><b>No próprio app</b> (Perfil → engrenagem → Privacidade e dados): baixar uma cópia dos seus dados, corrigir o perfil, desligar notificações e localização e excluir a conta. Para os demais pedidos, escreva para <b>${EMPRESA.email}</b>. Respondemos em até 15 dias (art. 19). Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).</p>
+<h2>8. Segurança</h2>
+<p>Usamos conexão criptografada, senhas protegidas, regras no servidor para que cada pessoa só veja o que é dela, e o PIN de entrega fica visível só para o cliente. Se ocorrer um incidente de segurança que possa trazer risco a você, avisaremos você e a ANPD (art. 48).</p>
+<h2>9. Menores de idade</h2>
+<p>O ${EMPRESA.nome} é destinado a maiores de 18 anos. Não fazemos cadastro de crianças e adolescentes.</p>
+<h2>10. Armazenamento no aparelho</h2>
+<p>Usamos o armazenamento local do navegador para manter você conectado, lembrar a última localização para abrir o mapa e guardar uma cópia do app para funcionar com internet fraca. Não usamos cookies de publicidade.</p>
+<h2>11. Mudanças nesta política</h2>
+<p>Se mudarmos algo importante, avisaremos no app e pediremos um novo aceite quando necessário.</p></div>`;
+V.termos=()=>`<div class="narrow doc">${docVolta()}<h1 class="h2">Termos de Uso</h1><p class="mut">Versão de ${dataBR(LGPD_VER)}</p>
+<h2>1. O que é o ${EMPRESA.nome}</h2><p>Uma plataforma que conecta pessoas e empresas que precisam transportar cargas ou fazer mudanças (clientes) a motoristas independentes com veículo próprio (motoristas). O ${EMPRESA.nome} intermedeia a contratação, o pagamento e o acompanhamento; o transporte é feito pelo motorista.</p>
+<h2>2. Cadastro</h2><ul><li>É preciso ter 18 anos ou mais e informar dados verdadeiros.</li><li>Motoristas precisam de CNH válida, com categoria compatível com o veículo, e de documentação do veículo em dia. O cadastro é conferido automaticamente e pode ser bloqueado se houver dados falsos.</li><li>Você é responsável por manter sua senha em segredo.</li></ul>
+<h2>3. Pedidos, preço e pagamento</h2><ul><li>O cliente informa coleta, entrega, carga e oferta um valor; motoristas aceitam ou fazem contraproposta.</li><li>O pagamento fica retido até a entrega ser confirmada com o PIN.</li><li>O ${EMPRESA.nome} cobra uma comissão sobre cada frete concluído, descontada do valor do motorista.</li><li>Cancelar depois que um motorista aceitou gera taxa de cancelamento (15% do valor, mínimo R$ 15), repassada em parte ao motorista.</li></ul>
+<h2>4. Responsabilidades</h2><ul><li><b>Cliente:</b> descrever corretamente a carga, não enviar itens ilegais, perigosos ou proibidos, e estar presente (ou indicar quem esteja) na coleta e na entrega.</li><li><b>Motorista:</b> cumprir as leis de trânsito, cuidar da carga, usar o veículo cadastrado e só confirmar a entrega com o PIN do cliente.</li><li>Avarias, atrasos e perdas devem ser relatados na central de problemas do app, para análise.</li></ul>
+<h2>5. Condutas proibidas</h2><p>Fraude, uso de dados de terceiros, combinar pagamento por fora da plataforma, assédio ou discriminação, e uso do app para atividades ilegais. Essas condutas podem levar ao bloqueio da conta.</p>
+<h2>6. Privacidade</h2><p>O uso dos seus dados segue a <a href="#" data-a="go" data-v="privacidade">Política de Privacidade</a>.</p>
+<h2>7. Alterações e contato</h2><p>Podemos atualizar estes termos e avisaremos no app. Dúvidas: <b>${EMPRESA.email}</b>. Fica eleito o foro do domicílio do consumidor.</p></div>`;
+A.docVoltar=()=>{const v=S.docDe||(user()?'perfil':'home'),aj=S.docAj;S.docDe=null;go(v);if(aj){S.aj=aj;render()}};
+A.verDoc=d=>{S.docDe=S.view;S.docAj=S.aj;go(d.v);scrollTo(0,0)};
+/* direito de acesso e portabilidade: baixar uma cópia dos dados */
+A.baixarDados=()=>{const u=user();if(!u)return;const fr=db.fretes.filter(f=>f.clienteId===u.id||f.fretistaId===u.id).map(f=>{const{pin,...r}=f;return r});
+ const {senha,...conta}=u;const dados={gerado_em:new Date().toISOString(),politica_versao:LGPD_VER,conta,fretes:fr,relatos:(db.tickets||[]).filter(t=>t.autor===u.id)};
+ const b=new Blob([JSON.stringify(dados,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='meus-dados-gofrete.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('Cópia dos seus dados baixada.')};
+A.notifOff=async()=>{try{const reg=await navigator.serviceWorker?.getRegistration();const sub=await reg?.pushManager?.getSubscription();if(sub){if(ONLINE)await sb.from('push_subs').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}}catch(e){}toast('Notificações desligadas neste celular.');render()};
+
 A.recusar=d=>{const u=user();u.recusados=[...(u.recusados||[]).slice(-200),d.id];if(S.req===d.id)S.req=null;save();toast('Pedido recusado. Ele não aparece mais para você.');render()};
 A.ofRecusar=d=>{clearInterval(OFT);OFERTA=null;musicaParar();closeModal();A.recusar(d)};
 /* instalar o Gofrete na tela de início */

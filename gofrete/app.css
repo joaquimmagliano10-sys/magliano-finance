@@ -338,3 +338,4 @@ dd{min-width:0;overflow-wrap:anywhere}dd.fit{overflow-wrap:break-word;word-break
 .pk-top,.pk-sheet,.ov-top,.ov-bot{position:relative;z-index:5;background:var(--bg);flex:none}
 .pk-sheet,.ov-bot{padding-bottom:calc(18px + env(safe-area-inset-bottom));max-height:55dvh;overflow:auto}
 #pk_res{z-index:1100}
+.doc h2{font-size:19px;margin:24px 0 6px}.doc h3{font-size:16px;margin:14px 0 4px}.doc p,.doc li{line-height:1.55}.doc ul{padding-left:20px}.doc table{font-size:14px}
