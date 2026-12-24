@@ -390,7 +390,8 @@ V.cadCli=()=>`<div class="narrow auth"><button type="button" class="ghost back" 
  ${S.pendAuth?`<div class="card sm">Conta conectada: <b>${esc(S.pendAuth.email)}</b>. Complete os dados abaixo para começar.<div class="row" style="margin-top:8px"><button type="button" class="ghost" data-a="trocarGoogle">Usar outra conta Google</button><button type="button" class="ghost" data-a="sairPend">Cancelar</button></div></div>`:`<label for="k_email">E-mail</label><input id="k_email" type="email" required autocomplete="email">
  <label for="k_senha">Senha</label><input id="k_senha" type="password" required minlength="6" autocomplete="new-password">`}
  <label for="k_indic">Código de indicação (opcional)</label><input id="k_indic" placeholder="Ex.: GO1A2B" style="text-transform:uppercase" autocomplete="off">
- <label class="chk"><input type="checkbox" id="k_termos" required> Li e aceito os <a href="#" data-a="verDoc" data-v="termos">Termos de Uso</a> e a <a href="#" data-a="verDoc" data-v="privacidade">Política de Privacidade</a></label>
+ <button type="button" class="ghost full docbtn" data-a="lerDoc" data-v="termos">Ler os Termos de Uso e a Política de Privacidade</button>
+ <label class="chk"><input type="checkbox" id="k_termos" required> Li e aceito os <a href="#" data-a="lerDoc" data-v="termos">Termos de Uso</a> e a <a href="#" data-a="lerDoc" data-v="privacidade">Política de Privacidade</a></label>
  <button class="pri full big">Criar conta</button></form></div>`;
 
 V.cadFre=()=>{const t='van',v=VT[t];return `<div class="narrow auth"><button type="button" class="ghost back" data-a="go" data-v="home" aria-label="Voltar ao início">←</button>${S.pendAuth?`<div class="okg">✓ Você entrou com o Google</div><h1 class="h2">Falta pouco${S.pendAuth.nome?', '+esc(S.pendAuth.nome.split(' ')[0]):''}!</h1><p class="mut">Complete seus dados de motorista para começar a receber pedidos.</p>`:'<h1 class="h2">Criar conta de motorista</h1>'}${S.pendAuth?'':`<p class="mut">Seus dados, sua CNH e o veículo que você usa. O app confere tudo na hora e, se estiver certo, você já sai aprovado para receber pedidos.</p>`}${S.pendAuth?'':gBtn('Cadastrar com Google')}<form data-f="cadFre">
@@ -415,7 +416,8 @@ V.cadFre=()=>{const t='van',v=VT[t];return `<div class="narrow auth"><button typ
  <label for="c_rntrc">RNTRC / ANTT (opcional)</label><input id="c_rntrc" placeholder="Registro de transportador, se tiver"></fieldset>
  <fieldset><legend>Documentos e foto</legend><p class="sm mut" style="margin:4px 0 0">As fotos são usadas para conferir seus dados e comparar seu rosto com a CNH.</p><label for="c_self">Selfie (foto do seu rosto)</label><input id="c_self" type="file" accept="image/*" capture="user"><label for="c_doc1">Foto da CNH</label><input id="c_doc1" type="file" accept="image/*,.pdf"><label for="c_doc2">Documento do veículo (CRLV)</label><input id="c_doc2" type="file" accept="image/*,.pdf"><label for="c_doc3">Foto do veículo</label><input id="c_doc3" type="file" accept="image/*"></fieldset>
  <label for="c_indic">Código de indicação (opcional)</label><input id="c_indic" placeholder="Ex.: GO1A2B" style="text-transform:uppercase" autocomplete="off">
- <label class="chk" style="margin-top:16px"><input type="checkbox" id="c_termos" required> Li e aceito os <a href="#" data-a="verDoc" data-v="termos">Termos de Uso</a> e a <a href="#" data-a="verDoc" data-v="privacidade">Política de Privacidade</a> e autorizo a checagem de antecedentes</label>
+ <button type="button" class="ghost full docbtn" data-a="lerDoc" data-v="termos">Ler os Termos de Uso e a Política de Privacidade</button>
+ <label class="chk" style="margin-top:6px"><input type="checkbox" id="c_termos" required> Li e aceito os <a href="#" data-a="lerDoc" data-v="termos">Termos de Uso</a> e a <a href="#" data-a="lerDoc" data-v="privacidade">Política de Privacidade</a> e autorizo a checagem de antecedentes</label>
  <label class="chk"><input type="checkbox" id="c_bio" required> Autorizo o uso da minha selfie e da foto da CNH para conferir minha identidade (dado biométrico, só para segurança do cadastro)</label>
  <button class="pri full big">Enviar e verificar</button></form></div>`};
 
@@ -1120,6 +1122,9 @@ V.termos=()=>`<div class="narrow doc">${docVolta()}<h1 class="h2">Termos de Uso<
 <h2>5. Condutas proibidas</h2><p>Fraude, uso de dados de terceiros, combinar pagamento por fora da plataforma, assédio ou discriminação, e uso do app para atividades ilegais. Essas condutas podem levar ao bloqueio da conta.</p>
 <h2>6. Privacidade</h2><p>O uso dos seus dados segue a <a href="#" data-a="go" data-v="privacidade">Política de Privacidade</a>.</p>
 <h2>7. Alterações e contato</h2><p>Podemos atualizar estes termos e avisaremos no app. Dúvidas: <b>${EMPRESA.email}</b>. Fica eleito o foro do domicílio do consumidor.</p></div>`;
+/* ler os documentos numa janela, sem sair do cadastro */
+A.lerDoc=d=>{const k=d.v||'termos',h=(V[k]()).replace(/<button type="button" class="ghost back"[^>]*>←<\/button>/,'').replace('class="narrow doc"','class="doc"');
+ openModal(`<div class="seg" style="margin-bottom:8px">${[['termos','Termos de Uso'],['privacidade','Privacidade']].map(([x,l])=>`<button class="${x===k?'on':''}" data-a="lerDoc" data-v="${x}">${l}</button>`).join('')}</div><div class="docbox">${h}</div><button class="pri full" data-a="closeM" style="margin-top:12px">Fechar</button>`);const b=document.querySelector('.docbox');if(b)b.scrollTop=0};
 A.docVoltar=()=>{const v=S.docDe||(user()?'perfil':'home'),aj=S.docAj;S.docDe=null;go(v);if(aj){S.aj=aj;render()}};
 A.verDoc=d=>{S.docDe=S.view;S.docAj=S.aj;go(d.v);scrollTo(0,0)};
 /* direito de acesso e portabilidade: baixar uma cópia dos dados */
