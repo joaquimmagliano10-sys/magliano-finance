@@ -341,3 +341,5 @@ dd{min-width:0;overflow-wrap:anywhere}dd.fit{overflow-wrap:break-word;word-break
 .doc h2{font-size:19px;margin:24px 0 6px}.doc h3{font-size:16px;margin:14px 0 4px}.doc p,.doc li{line-height:1.55}.doc ul{padding-left:20px}.doc table{font-size:14px}
 .docbtn{margin-top:16px}.docbox{max-height:62dvh;overflow:auto;padding-right:4px}.docbox .h2{font-size:22px}
 #modal .dlg:has(.docbox){width:min(640px,100%)}
+.fpin{width:34px;height:34px;border-radius:50%;background:#0b0b10;color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}.fpin.on{background:var(--blue)}
+.kpis.k3{grid-template-columns:repeat(3,1fr);gap:8px}.kpis.k3 .card{padding:10px 12px;margin:0}.kpis.k3 .kv{font-size:20px}

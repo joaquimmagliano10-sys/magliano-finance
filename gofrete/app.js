@@ -30,9 +30,9 @@ const STEPS=['aceito','coleta','carregando','transito','entregue'];
 const ACTIVE=['aceito','coleta','carregando','transito'];
 const NEXT={aceito:['coleta','Saí para a coleta'],coleta:['carregando','Cheguei na coleta, carregando'],carregando:['transito','Carga embarcada, iniciar viagem'],transito:['pin','Cheguei, finalizar entrega']};
 const TRANSIT=60000; /* só para os motoristas de demonstração (robôs): tempo da coleta até a entrega */
-const ROLE={cliente:'Cliente',fretista:'Motorista',admin:'Administrador'};
-const HOME={cliente:'novo',fretista:'disp',admin:'painel'};
-const NAV={cliente:[['novo','Pedir frete'],['pedidos','Meus fretes'],['perfil','Perfil']],fretista:[['disp','Pedidos'],['atual','Viagem atual'],['viagens','Minhas viagens'],['ganhos','Ganhos'],['veiculo','Veículos'],['perfil','Perfil']],admin:[['painel','Painel'],['suporte','Suporte'],['afretes','Fretes'],['afretistas','Motoristas'],['aclientes','Clientes'],['config','Preços e comissão']]};
+const ROLE={cliente:'Cliente',fretista:'Motorista',admin:'Administrador',frota:'Frota'};
+const HOME={cliente:'novo',fretista:'disp',admin:'painel',frota:'fmapa'};
+const NAV={frota:[['fmapa','Mapa'],['fviagens','Viagens'],['fmotoristas','Motoristas'],['fveiculos','Caminhões'],['perfil','Perfil']],cliente:[['novo','Pedir frete'],['pedidos','Meus fretes'],['perfil','Perfil']],fretista:[['disp','Pedidos'],['atual','Viagem atual'],['viagens','Minhas viagens'],['ganhos','Ganhos'],['veiculo','Veículos'],['perfil','Perfil']],admin:[['painel','Painel'],['suporte','Suporte'],['afretes','Fretes'],['afretistas','Motoristas'],['aclientes','Clientes'],['config','Preços e comissão']]};
 const SUB={pedido:'pedidos',viagem:'viagens',ajustes:'perfil',apessoa:'aclientes',privacidade:'perfil',termos:'perfil'};
 
 /* ================= Utilidades ================= */
@@ -103,7 +103,7 @@ const stT=f=>f.log[f.log.length-1].t;
 function setSt(f,s){f.status=s;f.log.push({s,t:now()})}
 const PRO0={preco:49.9,pct:10};const proCfg=()=>({...PRO0,...(db.config.pro||{})});
 const ehPro=u=>!!u?.pro&&u.pro.ate>now();
-function assign(f,fid,V){f.fretistaId=fid;f.valor=V;f.pct=ehPro(U(fid))?proCfg().pct:db.config.comissao;f.modelo=db.config.modelo;setSt(f,'aceito')}
+function assign(f,fid,V){f.fretistaId=fid;f.valor=V;{const dv=U(fid),vv=dv&&veh(dv);if(vv&&vv.placa&&vv.placa!=='—'){f.placa=vv.placa;f.veiculoModelo=vv.modelo}if(dv?.frotaId)f.frotaId=dv.frotaId}f.pct=ehPro(U(fid))?proCfg().pct:db.config.comissao;f.modelo=db.config.modelo;setSt(f,'aceito')}
 function concluir(f){setSt(f,'entregue');const d=U(f.fretistaId);if(d)d.saldo=r2((d.saldo||0)+splitF(f).fre);f.pago=now();
  /* indicação: quem indicou ganha R$ 10 quando o indicado conclui o primeiro frete */
  if(!ONLINE)for(const x of [U(f.clienteId),d])if(x&&x.indicadoPor&&!x.bonusPago){x.bonusPago=true;pagarIndicacao(U(x.indicadoPor))}}
@@ -269,6 +269,8 @@ function drawCtx(ctx){if(!MM)return;if(ctx==='demo')demoPerto();const refit=ctx!
   if(acc>30)L.circle(yp,{radius:acc,color:'#0b0b10',weight:0,fillOpacity:.08,interactive:false}).addTo(mmLayer);
   L.circleMarker(yp,{radius:16,color:'#0b0b10',weight:0,fillColor:'#0b0b10',fillOpacity:.12,interactive:false}).addTo(mmLayer);L.circleMarker(yp,{radius:8,color:'#fff',weight:3,fillColor:'#0b0b10',fillOpacity:1}).bindTooltip('Você',{direction:'top',offset:[0,-8]}).addTo(mmLayer);
   if(kind==='disp'||kind==='none'||kind==='demo'||kind==='draft'&&!pts.length)pts.push(yp)}}
+ if(kind==='frota'){const u=user();if(u)for(const m of motsDe(u)){const at=ativas(m)[0],p=posMot(m);if(at){const c=routeOf(at);L.polyline(c,{color:'#0663fc',weight:4,opacity:.55}).addTo(mmLayer);c.forEach(x=>pts.push(x))}
+  if(p){L.marker(p,{icon:L.divIcon({className:'',html:`<div class="fpin ${at?'on':''}">${esc(ini(m.nome))}</div>`,iconSize:[34,34],iconAnchor:[17,17]})}).bindTooltip(`${esc(m.nome)} · ${esc(veh(m).placa||'')}${at?' · '+ST[at.status].toLowerCase():m.online?' · online':' · offline'}`).addTo(mmLayer);pts.push(p)}}}
  if(kind==='disp'){const u=user();if(u)for(const f of availF(u)){L.marker(ll(f.o),{icon:pinIcon('',1),title:f.o.label}).bindTooltip(`${tipoNome(f)} · você recebe ${brl(liq(u,f.oferta))}`).on('click',()=>A.selReq({id:f.id})).addTo(mmLayer);pts.push(ll(f.o))}}
  if(kind==='req'){const f=F(id);if(f){const c=routeOf(f);line(c);const tip=t=>[t,{permanent:true,direction:'top',offset:[0,-16],className:'rlab'}];
   L.marker(ll(f.o),{icon:pinIcon('A',1)}).bindTooltip(...tip('Coleta')).addTo(mmLayer);L.marker(ll(f.d),{icon:pinIcon('B')}).bindTooltip(...tip(`Entrega · ${String(f.km).replace('.',',')} km`)).addTo(mmLayer);pts=c.slice();{const p=user()?.pos||MYPOS;if(p)desenhaIda(f,p,pts)}ensureRoute(f)}}
@@ -314,8 +316,8 @@ function pkList(){$('#pk_res').innerHTML=PK.res.length?PK.res.map((r,i)=>`<butto
 function closePicker(){$('#picker').hidden=true}
 
 /* ================= Componentes ================= */
-const COMMAPA=['disp','atual','pedido','rastreio'];
-const MTIT={disp:'Pedidos',atual:'Viagem atual',pedido:'Meu frete',rastreio:'Acompanhar frete'};
+const COMMAPA=['disp','atual','pedido','rastreio','fmapa'];
+const MTIT={fmapa:'Sua frota',disp:'Pedidos',atual:'Viagem atual',pedido:'Meu frete',rastreio:'Acompanhar frete'};
 const shell=(side,map)=>COMMAPA.includes(S.view)?`<h1 class="h2 mtitle">${MTIT[S.view]||''}</h1><div class="shell"><div class="side">${side}</div><div class="mapbox">${map}</div></div>`:`<div class="solo">${side}</div>`;
 const pill=s=>`<span class="pill s-${s}">${ST[s]}</span>`;
 const steps=l=>`<ol class="stp">${l.map(x=>`<li>${x}</li>`).join('')}</ol>`;
@@ -357,7 +359,8 @@ V.home=()=>`
  <p class="lead">Peça um veículo do tamanho da sua carga e acompanhe tudo pelo mapa. Ou use o seu veículo para ganhar dinheiro.</p>
  <div class="ctas"><button class="cta" data-a="go" data-v="cadCli"><span class="vi">${vehIcon('utilitario')}</span><b>Pedir um frete</b><span class="sm">Moto, carro, van, caminhão ou mudança</span><span class="arr">→</span></button>
  <button class="cta" data-a="go" data-v="cadFre"><span class="vi">${vehIcon('hr')}</span><b>Ser motorista Gofrete</b><span class="sm">Escolha os pedidos e receba por Pix</span><span class="arr">→</span></button></div>
- <p class="sm" style="margin-top:16px">Já tem conta? <a href="#" data-a="go" data-v="login"><b>Entrar</b></a></p></div>
+ <p class="sm" style="margin-top:14px">Tem uma transportadora? <a href="#" data-a="go" data-v="cadFrota"><b>Cadastre sua frota</b></a></p>
+ <p class="sm" style="margin-top:6px">Já tem conta? <a href="#" data-a="go" data-v="login"><b>Entrar</b></a></p></div>
  <div class="heromap">${mapSlot('demo')}</div></div></section>
 <section class="wrap"><h2>Um veículo para cada carga</h2>
  <div class="vrow">${Object.entries(VT).map(([k,v])=>`<div class="vcell"><span class="vi">${vehIcon(k)}</span><b>${v.n.replace(/ \(caçamba\)/,'')}</b><span class="sm mut">${k==='toco'||k==='tracado'?'caçamba · ':''}até ${fmtKg(v.kg)}</span></div>`).join('')}</div></section>
@@ -373,16 +376,64 @@ V.alogin=()=>`<div class="narrow"><h1 class="h2">Painel administrativo</h1><p cl
  <button class="pri full big">Entrar no painel</button></form></div>`;
 V.rastreio=()=>{const f=F(S.sel);if(!f)return `<div class="narrow"><h1 class="h2">Acompanhar frete</h1><div class="card">Não encontramos este frete neste aparelho. O acompanhamento por link entre celulares diferentes passa a funcionar quando o Gofrete estiver ligado ao servidor.</div></div>`;
  const d=U(f.fretistaId);return shell(`<p class="sm mut" style="margin:0 0 6px">Acompanhamento compartilhado</p>${head(f).replace(/Pedido [^<]*/,'Pedido '+esc(f.id))}${d?personCard(d,`${esc(veh(d).modelo)} · placa ${esc(veh(d).placa)}`):''}${etaTxt(f)?`<div class="card hl"><b>${etaTxt(f)}</b></div>`:''}${f.status==='entregue'?'<div class="card"><b>Carga entregue.</b></div>':''}`,mapSlot('frete:'+f.id))};
+/* ================= Frota (transportadora) ================= */
+function cnpjOk(c){c=String(c).replace(/\D/g,'');if(c.length!==14||/^(\d)\1+$/.test(c))return false;const calc=n=>{let s=0,p=n-7;for(let i=0;i<n;i++){s+=+c[i]*p--;if(p<2)p=9}const r=s%11;return r<2?0:11-r};return calc(12)===+c[12]&&calc(13)===+c[13]}
+const motsDe=u=>db.users.filter(x=>x.role==='fretista'&&x.frotaId===u.id);
+const viagensFrota=u=>{const ids=new Set(motsDe(u).map(m=>m.id));return db.fretes.filter(f=>(ids.has(f.fretistaId)||f.frotaId===u.id)&&f.status!=='cancelado').sort((a,b)=>b.criado-a.criado)};
+function posMot(m){const at=ativas(m)[0];if(m.pos&&(!m.bot))return[m.pos.lat,m.pos.lng];if(at)return alongR(routeOf(at),prog(at));return m.pos?[m.pos.lat,m.pos.lng]:null}
+const statusMot=m=>{const at=ativas(m)[0];return at?`<span class="pill s-aceito">${ST[at.status]}</span>`:m.online?'<span class="pill s-entregue">Online</span>':'<span class="pill">Offline</span>'};
+const truckDe=(u,id)=>(u.veiculos||[]).find(v=>v.id===id);
+const usoTruck=(u,v)=>motsDe(u).find(m=>(m.veiculos||[]).some(x=>x.placa===v.placa));
+V.cadFrota=()=>`<div class="narrow auth"><button type="button" class="ghost back" data-a="go" data-v="home" aria-label="Voltar ao início">←</button>
+ ${S.pendAuth?`<div class="okg">✓ Você entrou com o Google</div><h1 class="h2">Dados da sua empresa</h1>`:'<h1 class="h2">Cadastrar transportadora</h1>'}<p class="mut">Para empresas com caminhões e motoristas. Você cadastra a frota, acompanha no mapa e vê as viagens feitas pelo Gofrete.</p>
+ ${S.pendAuth?'':gBtn('Cadastrar com Google')}<form data-f="cadFrota">
+ <label for="t_razao">Razão social</label><input id="t_razao" required autocomplete="organization">
+ <div class="g2"><div><label for="t_cnpj">CNPJ</label><input id="t_cnpj" required inputmode="numeric" placeholder="00.000.000/0000-00"></div><div><label for="t_tel">Telefone</label><input id="t_tel" type="tel" required autocomplete="tel"></div></div>
+ <label for="t_resp">Nome do responsável</label><input id="t_resp" required autocomplete="name" value="${esc(S.pendAuth?.nome||'')}">
+ <label for="t_cpf">CPF do responsável</label><input id="t_cpf" required inputmode="numeric" placeholder="000.000.000-00">
+ ${S.pendAuth?`<div class="card sm">Conta conectada: <b>${esc(S.pendAuth.email)}</b></div>`:`<label for="t_email">E-mail</label><input id="t_email" type="email" required autocomplete="email"><label for="t_senha">Senha</label><input id="t_senha" type="password" required minlength="6" autocomplete="new-password">`}
+ <button type="button" class="ghost full docbtn" data-a="lerDoc" data-v="termos">Ler os Termos de Uso e a Política de Privacidade</button>
+ <label class="chk" style="margin-top:6px"><input type="checkbox" id="t_termos" required> Li e aceito os <a href="#" data-a="lerDoc" data-v="termos">Termos de Uso</a> e a <a href="#" data-a="lerDoc" data-v="privacidade">Política de Privacidade</a>, e me responsabilizo pelos dados dos motoristas que eu cadastrar</label>
+ <button class="pri full big">Criar conta da empresa</button></form></div>`;
+V.fmapa=u=>{const ms=motsDe(u),at=ms.filter(m=>ativas(m).length),on=ms.filter(m=>m.online&&!ativas(m).length);
+ return shell(`<h1 class="h2 dsk" style="margin:0">Sua frota</h1>
+ <div class="kpis k3" style="margin-top:12px"><div class="card"><div class="sm mut">Em viagem</div><div class="kv">${at.length}</div></div><div class="card"><div class="sm mut">Online</div><div class="kv">${on.length}</div></div><div class="card"><div class="sm mut">Motoristas</div><div class="kv">${ms.length}</div></div></div>
+ ${ms.length?ms.map(m=>{const a=ativas(m)[0];return `<div class="card row" style="flex-wrap:nowrap"><div class="av">${avatar(m)}</div><div class="grow"><b>${esc(m.nome)}</b> ${statusMot(m)}<div class="sm mut">${esc(veh(m).modelo||'Sem caminhão')} · ${esc(veh(m).placa||'')}</div>${a?`<div class="sm">${esc(addr(a.o))} → ${esc(addr(a.d))}</div>`:''}</div>${a?`<button class="ghost" data-a="trilha" data-id="${esc(a.id)}">Ver</button>`:''}</div>`}).join('')
+ :`<div class="card">Nenhum motorista ainda. <a href="#" data-a="go" data-v="fmotoristas">Cadastre seus motoristas</a> para acompanhar no mapa.</div>`}
+ <p class="sm mut">O mapa mostra a posição de cada motorista e o caminho das viagens em andamento.</p>`,mapSlot('frota'))};
+V.fviagens=u=>{const l=viagensFrota(u),ent=l.filter(f=>f.status==='entregue');
+ return shell(`<h1 class="h2">Viagens da frota</h1><p class="mut">Só os fretes feitos pelos seus motoristas no Gofrete.</p>
+ <div class="kpis k3"><div class="card"><div class="sm mut">Concluídas</div><div class="kv">${ent.length}</div></div><div class="card"><div class="sm mut">Em andamento</div><div class="kv">${l.filter(f=>ACTIVE.includes(f.status)).length}</div></div><div class="card"><div class="sm mut">Recebido pelos motoristas</div><div class="kv">${brl(sum(ent.map(f=>splitF(f).fre)))}</div></div></div>
+ ${l.length?`<table class="stack"><thead><tr><th>Data</th><th>Motorista e caminhão</th><th>Trajeto</th><th>Status</th><th>Valor</th><th></th></tr></thead><tbody>${l.map(f=>{const m=U(f.fretistaId);return `<tr><td>${dt(f.criado)}</td><td>${esc(m?.nome||'—')}<br><span class="sm mut">${esc(f.placa||veh(m||{}).placa||'')}</span></td><td>${esc(addr(f.o))} → ${esc(addr(f.d))}<br><span class="sm mut">${fmtKm(f.km)} · ${tipoNome(f)}</span></td><td>${pill(f.status)}</td><td><b>${brl(splitF(f).fre)}</b></td><td><button class="ghost" data-a="trilha" data-id="${esc(f.id)}">Ver rota</button></td></tr>`}).join('')}</tbody></table>`:'<div class="card">Nenhuma viagem ainda.</div>'}`,'')};
+V.fmotoristas=u=>{const ms=motsDe(u),trucks=u.veiculos||[];
+ return shell(`<div class="row sb"><h1 class="h2" style="margin:0">Motoristas</h1>${S.fAdd?'':'<button class="pri" data-a="fAdd">Cadastrar motorista</button>'}</div>
+ ${S.fAdd?`<form data-f="fmot" class="card" style="margin-top:12px"><b>Novo motorista</b><p class="sm mut" style="margin:4px 0 0">O motorista entra no app com este e-mail e senha e já recebe pedidos com o caminhão escolhido.</p>
+  <label for="m_nome">Nome completo</label><input id="m_nome" required autocomplete="off">
+  <div class="g2"><div><label for="m_email">E-mail de acesso</label><input id="m_email" type="email" required autocomplete="off"></div><div><label for="m_senha">Senha de acesso</label><input id="m_senha" type="text" required minlength="6" autocomplete="off"></div></div>
+  <div class="g2"><div><label for="m_cpf">CPF</label><input id="m_cpf" required inputmode="numeric"></div><div><label for="m_tel">Celular</label><input id="m_tel" type="tel" required></div></div>
+  <label for="m_nasc">Data de nascimento</label><input id="m_nasc" type="date" required>
+  <div class="g2"><div><label for="m_cnh">Número da CNH</label><input id="m_cnh" required inputmode="numeric"></div><div><label for="m_cat">Categoria</label><select id="m_cat">${['B','AB','C','AC','D','AD','E','AE'].map(c=>`<option ${c==='C'?'selected':''}>${c}</option>`).join('')}</select></div></div>
+  <label for="m_val">Validade da CNH</label><input id="m_val" type="date" required>
+  <label for="m_veic">Caminhão</label><select id="m_veic">${trucks.length?trucks.map(v=>{const em=usoTruck(u,v);return `<option value="${esc(v.id)}" ${em?'disabled':''}>${esc(v.modelo)} · ${esc(v.placa)}${em?' (com '+esc(em.nome.split(' ')[0])+')':''}</option>`}).join(''):'<option value="">Cadastre um caminhão primeiro</option>'}</select>
+  <div class="row" style="margin-top:12px"><button class="pri grow">Cadastrar motorista</button><button type="button" class="ghost" data-a="fAddX">Cancelar</button></div></form>`:''}
+ ${ms.length?ms.map(m=>{const n=db.fretes.filter(f=>f.fretistaId===m.id&&f.status==='entregue').length;return `<div class="card"><div class="row" style="flex-wrap:nowrap"><div class="av">${avatar(m)}</div><div class="grow"><b>${esc(m.nome)}</b> ${statusMot(m)}<div class="sm mut">${esc(m.email||'')}${m.tel?' · '+esc(m.tel):''}</div><div class="sm mut">CNH ${esc(m.cat||'')}${m.cnhVal?' · válida até '+dataBR(m.cnhVal):''} · ${n} viagem(ns) · ★ ${(+m.rating||5).toFixed(1)}</div></div></div>
+  <div class="row" style="margin-top:8px"><label class="sm" for="tr_${m.id}" style="margin:0">Caminhão</label><select id="tr_${m.id}" data-troca="${esc(m.id)}" style="flex:1;width:auto">${['<option value="">Sem caminhão</option>',...trucks.map(v=>{const em=usoTruck(u,v);const meu=(m.veiculos||[]).some(x=>x.placa===v.placa);return `<option value="${esc(v.id)}" ${meu?'selected':''} ${em&&!meu?'disabled':''}>${esc(v.modelo)} · ${esc(v.placa)}</option>`})].join('')}</select><button class="ghost danger" data-a="fRem" data-id="${esc(m.id)}">Remover</button></div></div>`}).join(''):S.fAdd?'':'<div class="card">Nenhum motorista ainda.</div>'}`,'')};
+V.fveiculos=u=>{const tr=u.veiculos||[];
+ return shell(`<div class="row sb"><h1 class="h2" style="margin:0">Caminhões</h1>${S.vAdd?'':'<button class="pri" data-a="vAdd">Adicionar caminhão</button>'}</div>
+ ${S.vAdd?`<form data-f="fveic" class="card" style="margin-top:12px"><b>Novo caminhão</b>${vehForm(null,'n')}<div class="row" style="margin-top:12px"><button class="pri">Salvar caminhão</button><button type="button" class="ghost" data-a="vAddX">Cancelar</button></div></form>`:''}
+ ${tr.length?tr.map(v=>{const m=usoTruck(u,v);return `<div class="card row" style="flex-wrap:nowrap"><span class="vi">${vehIcon(v.tipo)}</span><div class="grow"><b>${esc(v.modelo)}</b><div class="sm mut">${VT[v.tipo]?.n||''} · placa ${esc(v.placa)}${v.ano?' · '+esc(v.ano):''} · até ${fmtKg(v.kg)}</div><div class="sm">${m?'Com '+esc(m.nome):'Sem motorista'}</div></div>${m?'':`<button class="ghost danger" data-a="fvRem" data-id="${esc(v.id)}">Remover</button>`}</div>`}).join(''):S.vAdd?'':'<div class="card">Nenhum caminhão ainda.</div>'}`,'')};
+async function frotaAcao(body){if(!ONLINE)return{ok:true};const r=await sb.functions.invoke('frota',{body});if(r.error){let m=r.error.message;try{m=(await r.error.context.json()).error||m}catch(e){}return{error:m}}return r.data||{ok:true}}
 V.completar=()=>`<div class="narrow auth"><h1 class="h2">Complete seu cadastro</h1><p class="mut">Você entrou como <b>${esc(S.pendAuth?.email||'')}</b>. Para pedir ou fazer fretes, falta completar seus dados.</p>
  <div class="ctas solo2"><button class="cta" data-a="go" data-v="cadCli"><span class="vi">${vehIcon('utilitario')}</span><b>Quero pedir fretes</b><span class="sm">Conta de cliente</span><span class="arr">→</span></button>
- <button class="cta" data-a="go" data-v="cadFre"><span class="vi">${vehIcon('hr')}</span><b>Quero ser motorista</b><span class="sm">Conta de motorista</span><span class="arr">→</span></button></div>
+ <button class="cta" data-a="go" data-v="cadFre"><span class="vi">${vehIcon('hr')}</span><b>Quero ser motorista</b><span class="sm">Conta de motorista</span><span class="arr">→</span></button>
+ <button class="cta" data-a="go" data-v="cadFrota"><span class="vi">${vehIcon('tres4')}</span><b>Tenho uma transportadora</b><span class="sm">Conta de frota</span><span class="arr">→</span></button></div>
  <button class="ghost full" data-a="trocarGoogle" style="margin-top:16px">Usar outra conta Google</button><button class="ghost full" data-a="sairPend" style="margin-top:8px">Cancelar e voltar ao início</button></div>`;
 V.login=()=>`<div class="narrow auth"><button type="button" class="ghost back" data-a="go" data-v="home" aria-label="Voltar ao início">←</button><h1 class="h2">Entrar na Gofrete</h1><p class="mut">Use sua conta Google ou seu e-mail.</p>
  ${gBtn('Continuar com Google')}<form data-f="login">
  <label for="l_email">E-mail</label><input id="l_email" type="email" required autocomplete="username">
  <label for="l_pass">Senha</label><input id="l_pass" type="password" required autocomplete="current-password">
  <button class="pri full big">Entrar</button></form>
- <div class="alt"><span class="sm mut">Ainda não tem conta?</span><div class="row"><button class="ghost grow" data-a="go" data-v="cadCli">Criar conta de cliente</button><button class="ghost grow" data-a="go" data-v="cadFre">Criar conta de motorista</button></div></div></div>`;
+ <div class="alt"><span class="sm mut">Ainda não tem conta?</span><div class="row"><button class="ghost grow" data-a="go" data-v="cadCli">Criar conta de cliente</button><button class="ghost grow" data-a="go" data-v="cadFre">Criar conta de motorista</button></div><button class="ghost full" data-a="go" data-v="cadFrota" style="margin-top:8px">Cadastrar transportadora (frota)</button></div></div>`;
 
 V.cadCli=()=>`<div class="narrow auth"><button type="button" class="ghost back" data-a="go" data-v="home" aria-label="Voltar ao início">←</button>${S.pendAuth?`<div class="okg">✓ Você entrou com o Google</div><h1 class="h2">Falta pouco${S.pendAuth.nome?', '+esc(S.pendAuth.nome.split(' ')[0]):''}!</h1><p class="mut">Complete seus dados para começar a pedir fretes. Só falta isso.</p>`:'<h1 class="h2">Criar conta de cliente</h1><p class="mut">Para pedir fretes e mudanças.</p>'}${S.pendAuth?'':gBtn('Cadastrar com Google')}<form data-f="cadCli">
  <label for="k_nome">Nome completo</label><input id="k_nome" required autocomplete="name" value="${esc(S.pendAuth?.nome||'')}">
@@ -484,7 +535,7 @@ const GEAR='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><
 V.perfil=u=>{const fr=u.role==='fretista';
  return shell(`<div class="row sb"><h1 class="h2" style="margin:0">Perfil</h1><button class="ghost gear" data-a="go" data-v="ajustes" aria-label="Configurações">${GEAR}</button></div>
  <div class="card prop" style="margin-top:14px"><button type="button" class="av avbig" data-a="fotoMenu" aria-label="Editar foto de perfil">${avatar(u)}<span class="avcam" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg></span></button><div class="grow"><b style="font-size:20px">${esc(u.nome)}</b><div class="sm">★ ${(u.rating||5).toFixed(2)}${u.nr?` · ${u.nr} avaliações`:''}</div>${fr&&ehPro(u)?'<div class="sm"><span class="pill pro">Pro</span></div>':''}</div></div>
- <div class="card"><dl><dt>E-mail</dt><dd class="fit">${esc(u.email||'').replace('@','@<wbr>')}</dd><dt>Celular</dt><dd>${esc(u.tel||'—')}</dd><dt>CPF</dt><dd>${esc(u.cpf||'—')}</dd>
+ <div class="card"><dl>${u.role==='frota'?`<dt>CNPJ</dt><dd>${esc(u.cnpj||'—')}</dd><dt>Responsável</dt><dd>${esc(u.responsavel||'—')}</dd>`:''}${u.frotaNome?`<dt>Empresa</dt><dd>${esc(u.frotaNome)}</dd>`:''}<dt>E-mail</dt><dd class="fit">${esc(u.email||'').replace('@','@<wbr>')}</dd><dt>Celular</dt><dd>${esc(u.tel||'—')}</dd><dt>CPF</dt><dd>${esc(u.cpf||'—')}</dd>
   ${fr?`<dt>Nascimento</dt><dd>${dataBR(u.nasc)||'—'}</dd><dt>CNH</dt><dd>${esc(u.cnh||'—')} · categoria ${esc(u.cat||'—')}</dd><dt>Validade da CNH</dt><dd>${dataBR(u.cnhVal)||'—'}</dd><dt>Região</dt><dd>${esc(u.regiao||'—')}</dd>
   <dt>Cadastro</dt><dd>${u.auto?'Aprovado automaticamente':'Aprovado'}${u.aprovadoEm?' em '+new Date(u.aprovadoEm).toLocaleDateString('pt-BR'):''}</dd>`:''}
   <dt>Conta criada</dt><dd>${u.criado?new Date(u.criado).toLocaleDateString('pt-BR'):'—'}</dd></dl></div>`,mapSlot('none'))};
@@ -679,7 +730,7 @@ V.config=()=>{const c=db.config;return admWrap(`<div style="max-width:640px"><h1
 /* ================= Render ================= */
 let lastKey='';
 const navFor=u=>u.role!=='fretista'?NAV[u.role]:ativas(u).length?NAV.fretista.filter(x=>x[0]==='disp'||x[0]==='atual'):NAV.fretista.filter(x=>x[0]!=='atual');
-const ICO={disp:'M4 6h16M4 12h16M4 18h10',atual:'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',viagens:'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z',ganhos:'M3 7h18v12H3zM3 11h18M16 15h2',veiculo:'M3 16V7h11v9M14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',perfil:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1.5-4 4.5-6 8-6s6.5 2 8 6',novo:'M12 5v14M5 12h14',pedidos:'M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10'};
+const ICO={fmapa:'M9 4l6 2 6-2v14l-6 2-6-2-6 2V6zM9 4v14M15 6v14',fviagens:'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z',fmotoristas:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c1-4 3.5-6 7-6s6 2 7 6M17 11a3 3 0 1 0 0-6M19 15c1.8.8 2.8 2.8 3 6',fveiculos:'M3 16V7h11v9M14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',disp:'M4 6h16M4 12h16M4 18h10',atual:'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',viagens:'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z',ganhos:'M3 7h18v12H3zM3 11h18M16 15h2',veiculo:'M3 16V7h11v9M14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',perfil:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1.5-4 4.5-6 8-6s6.5 2 8 6',novo:'M12 5v14M5 12h14',pedidos:'M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10'};
 const ico=v=>ICO[v]?`<svg class="tico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[v]}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`:'';
 function topbar(u){const nav=u?navFor(u).map(([v,l])=>`<button class="${S.view===v||SUB[S.view]===v?'on':''}" data-a="go" data-v="${v}">${ico(v)}<span class="tlab">${l}</span>${badge(v,u)}</button>`).join(''):'';
  const fr=u?.role==='fretista',emv=fr&&ativas(u).length,cliAt=u?.role==='cliente'&&db.fretes.some(f=>f.clienteId===u.id&&ACTIVE.includes(f.status));
@@ -694,7 +745,7 @@ function render(){const keep={};document.querySelectorAll('#app input[id],#app t
  const a=document.activeElement,aid=a&&a.id,sel=a&&(()=>{try{return a.selectionStart}catch(e){return null}})();
  if(me&&(user()?.role==='admin')!==ADM)setMe(null);
  if(S.view==='viagem'){const f=F(S.sel);if(f&&ACTIVE.includes(f.status)&&f.fretistaId===me)S.view='atual'}
- const u=user();if(ADM){if(!u)S.view='alogin'}else if(!u&&!['home','login','cadCli','cadFre','rastreio','completar','privacidade','termos'].includes(S.view))S.view='home';
+ const u=user();if(ADM){if(!u)S.view='alogin'}else if(!u&&!['home','login','cadCli','cadFre','cadFrota','rastreio','completar','privacidade','termos'].includes(S.view))S.view='home';
  if(u&&S.view!=='rastreio'&&!(navFor(u).some(x=>x[0]===S.view)||SUB[S.view]&&navFor(u).some(x=>x[0]===SUB[S.view])))S.view=u.role==='fretista'&&ativas(u).length?'atual':HOME[u.role];
  document.body.classList.toggle('nohead',S.view==='home'&&!u&&!ADM);document.body.classList.toggle('logado',!!u);{const tc=document.querySelector('meta[name=theme-color]'),cor=S.view==='home'&&!u&&!ADM?'#0663fc':getComputedStyle(document.body).backgroundColor||'#ffffff';if(tc&&tc.content!==cor)tc.content=cor;document.documentElement.style.backgroundColor=S.view==='home'&&!u&&!ADM?'#0663fc':''}document.body.classList.toggle('semnav',!u&&['login','cadCli','cadFre','completar'].includes(S.view));const key=S.view+'|'+S.sel,abertos=[...document.querySelectorAll('#app details[id]')].filter(x=>x.open).map(x=>x.id);setTop(topbar(u));$('#app').innerHTML=(V[S.view]||V.home)(u);
  abertos.forEach(i=>{const x=document.getElementById(i);if(x)x.open=true});
@@ -709,9 +760,9 @@ function ajustarTextos(){document.querySelectorAll('.fit').forEach(e=>{e.style.w
 addEventListener('resize',()=>ajustarTextos());
 addEventListener('load',()=>{try{MM?.invalidateSize();PM?.invalidateSize();OVM?.invalidateSize()}catch(e){}});
 document.fonts?.ready.then(()=>ajustarTextos());document.fonts?.addEventListener?.('loadingdone',()=>ajustarTextos());
-function softRender(){const ae=document.activeElement,f=Date.now()-PICK<90000||['login','alogin','cadCli','cadFre','ajustes'].includes(S.view)||ae&&$('#app').contains(ae)&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)||S.view==='veiculo'&&(S.vAdd||S.vEdit)||!$('#modal').hidden&&$('#modal input');
+function softRender(){const ae=document.activeElement,f=Date.now()-PICK<90000||['login','alogin','cadCli','cadFre','cadFrota','ajustes'].includes(S.view)||S.fAdd&&S.view==='fmotoristas'||S.vAdd&&S.view==='fveiculos'||ae&&$('#app').contains(ae)&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)||S.view==='veiculo'&&(S.vAdd||S.vEdit)||!$('#modal').hidden&&$('#modal input');
  if(f){setTop(topbar(user()));vigiar();return}render()}
-function go(v,id){if(v!==S.view)S.aj=null;S.view=v;if(id!==undefined)S.sel=id;S.counter=null;S.req=null;S.vAdd=false;S.vEdit=null;S.todas=false;const ov=$('#mapov');if(ov)ov.hidden=true;ss.set(SK+'view',v);ss.set(SK+'sel',S.sel);render();scrollTo(0,0)}
+function go(v,id){if(v!==S.view)S.aj=null;S.view=v;if(id!==undefined)S.sel=id;S.counter=null;S.req=null;S.vAdd=false;S.vEdit=null;S.fAdd=false;S.todas=false;const ov=$('#mapov');if(ov)ov.hidden=true;ss.set(SK+'view',v);ss.set(SK+'sel',S.sel);render();scrollTo(0,0)}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3800)}
 function openModal(h){if(document.getElementById('splash')){setTimeout(()=>openModal(h),300);return}const m=$('#modal');m.innerHTML=`<div class="dlg" role="dialog" aria-modal="true">${h}</div>`;m.hidden=false;m.querySelector('input,button')?.focus()}
 function closeModal(){musicaParar();$('#modal').hidden=true;$('#modal').innerHTML=''}
@@ -956,6 +1007,23 @@ FM.resgatar=()=>{const u=user(),c=val('rg_cod').toUpperCase().trim();if(buscarRe
  u.indicadoPor=r.id;if(u.role==='cliente')u.credito=r2((u.credito||0)+BONUS);save();toast(u.role==='cliente'?`Código resgatado! ${brl(BONUS)} de desconto no primeiro frete.`:'Código resgatado!');S.aj=null;render()};
 FM.filtros=()=>{const u=user();u.filtros={distD:Math.max(0,Math.round(+val('flt_distD')||0)),min:Math.max(0,+val('flt_min')||0),tipo:document.querySelector('input[name=flt_tipo]:checked')?.value||'todos'};S.req=null;save();toast('Filtro aplicado.');render()};
 A.limparFlt=()=>{const u=user();u.filtros={...FLT0};S.req=null;['flt_distD','flt_min'].forEach(i=>{const e=$('#'+i);if(e)e.value=''});const t=$('#flt_tipo_todos');if(t)t.checked=true;save();toast('Filtros removidos.');render()};
+FM.cadFrota=()=>{const cnpj=val('t_cnpj'),cpf=val('t_cpf'),e=S.pendAuth?S.pendAuth.email:val('t_email');
+ if(!cnpjOk(cnpj))return toast('CNPJ inválido.');if(!cpfOk(cpf))return toast('CPF do responsável inválido.');if(!S.pendAuth&&emailUsado(e))return toast('Já existe uma conta com este e-mail.');
+ const u={id:'u'+uid(),role:'frota',nome:val('t_razao'),responsavel:val('t_resp'),cnpj,cpf,tel:val('t_tel'),email:e,senha:$('#t_senha')?.value||'',veiculos:[],criado:now(),rating:5,nr:0,aceite:{versao:LGPD_VER,t:now()}};
+ if(ONLINE)return cadastrar(u,()=>{toast('Empresa cadastrada! Agora cadastre seus caminhões.');go('fveiculos')});
+ u.codigo=novoCodigo();db.users.push(u);save();setMe(u.id);toast('Empresa cadastrada! Agora cadastre seus caminhões.');go('fveiculos')};
+FM.fveic=()=>{const u=user(),tipo=$('#n_tipo').value,r=readVeh('n',tipo);if(!r)return;if((u.veiculos||[]).some(v=>v.placa===r.placa)||placaUsada(r.placa,u.id))return toast('Esta placa já está cadastrada.');
+ u.veiculos=[...(u.veiculos||[]),{id:'v'+uid(),tipo,...r}];S.vAdd=false;save();toast('Caminhão cadastrado.');render()};
+FM.fmot=async()=>{const u=user(),vid=$('#m_veic').value,v=truckDe(u,vid),cpf=val('m_cpf'),cnh=val('m_cnh').replace(/\D/g,''),nasc=val('m_nasc'),vd=val('m_val'),cat=$('#m_cat').value,email=val('m_email').toLowerCase(),senha=val('m_senha');
+ if(!v)return toast('Escolha o caminhão do motorista.');if(usoTruck(u,v))return toast('Esse caminhão já está com outro motorista.');
+ if(!cpfOk(cpf))return toast('CPF inválido.');if(!cnhOk(cnh))return toast('Número da CNH inválido.');if(idade(nasc)<18)return toast('O motorista precisa ter 18 anos ou mais.');
+ if(!vd||new Date(vd+'T23:59')<new Date())return toast('A CNH está vencida.');if(!catOk(cat,v.tipo))return toast(`Para ${VT[v.tipo].n.toLowerCase()} a CNH precisa da categoria ${VT[v.tipo].cnh} ou superior.`);
+ if(senha.length<6)return toast('A senha precisa ter pelo menos 6 caracteres.');if(!ONLINE&&emailUsado(email))return toast('Já existe uma conta com este e-mail.');
+ if(db.users.some(x=>(x.cpf||'').replace(/\D/g,'')===cpf.replace(/\D/g,'')))return toast('Já existe uma conta com este CPF.');
+ const mot={nome:val('m_nome'),email,senha,cpf,tel:val('m_tel'),nasc,cnh,cat,cnhVal:vd,veiculo:JSON.parse(JSON.stringify(v)),aceite:LGPD_VER};toast('Cadastrando motorista…');
+ if(ONLINE){const r=await frotaAcao({acao:'criar_motorista',motorista:mot});if(r.error)return toast(r.error);await carregar()}
+ else{const id='u'+uid();db.users.push({id,role:'fretista',nome:mot.nome,email,senha,cpf,tel:mot.tel,nasc,cnh,cat,cnhVal:vd,veiculos:[mot.veiculo],vAtivo:mot.veiculo.id,frotaId:u.id,frotaNome:u.nome,status:'aprovado',auto:true,online:false,rating:5,nr:0,saldo:0,ajud:0,mudanca:false,criado:now(),codigo:novoCodigo()});save()}
+ S.fAdd=false;toast(`${mot.nome.split(' ')[0]} cadastrado. Ele já pode entrar com ${email}.`);render()};
 FM.serv=()=>{const u=user();u.ajud=+$('#s_aj').value;u.mudanca=$('#s_mud').checked;save();toast('Serviços atualizados.');render()};
 FM.counter=fm=>{const u=user(),f=F(fm.dataset.id),v=+val('ct_v');if(f?.status!=='aberto')return toast('Este pedido já foi fechado.');if(!naRegiao(u,f))return toast('Este pedido está fora da sua região de 70 km.');const pp=podePegar(u);if(!pp.ok)return toast(pp.why);if(!(v>0))return toast('Informe um valor.');
  f.propostas=f.propostas.filter(p=>p.fid!==u.id);f.propostas.push({id:uid(),fid:u.id,valor:brutoDe(u,v),msg:val('ct_m'),st:'pendente',t:now()});S.counter=null;save();toast('Proposta enviada ao cliente.');render()};
@@ -1133,6 +1201,15 @@ A.baixarDados=()=>{const u=user();if(!u)return;const fr=db.fretes.filter(f=>f.cl
  const b=new Blob([JSON.stringify(dados,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='meus-dados-gofrete.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('Cópia dos seus dados baixada.')};
 A.notifOff=async()=>{try{const reg=await navigator.serviceWorker?.getRegistration();const sub=await reg?.pushManager?.getSubscription();if(sub){if(ONLINE)await sb.from('push_subs').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}}catch(e){}toast('Notificações desligadas neste celular.');render()};
 
+A.fAdd=()=>{const u=user();if(!(u.veiculos||[]).length){toast('Cadastre um caminhão primeiro.');return go('fveiculos')}S.fAdd=true;render()};
+A.fAddX=()=>{S.fAdd=false;render()};
+A.fRem=d=>{const m=U(d.id);openModal(`<h3>Remover ${esc(m?.nome||'motorista')}?</h3><p class="mut">A conta dele é apagada e ele não consegue mais entrar. As viagens já feitas continuam no histórico.</p><div class="row"><button class="red grow" data-a="fRemOk" data-id="${esc(d.id)}">Remover</button><button data-a="closeM">Voltar</button></div>`)};
+A.fRemOk=async d=>{closeModal();const m=U(d.id);if(m&&ativas(m).length)return toast('Este motorista está numa viagem agora.');const r=await frotaAcao({acao:'remover_motorista',id:d.id});if(r.error)return toast(r.error);db.users=db.users.filter(x=>x.id!==d.id);if(!ONLINE)save();toast('Motorista removido.');render()};
+A.fvRem=d=>{const u=user();u.veiculos=(u.veiculos||[]).filter(v=>v.id!==d.id);save();toast('Caminhão removido.');render()};
+async function trocarTruck(mid,vid){const u=user(),m=U(mid),v=vid?truckDe(u,vid):null;if(m&&ativas(m).length){toast('Este motorista está numa viagem agora.');return render()}
+ if(v&&!catOk(m.cat||'',v.tipo)){toast(`A CNH de ${m.nome.split(' ')[0]} (${m.cat}) não permite ${VT[v.tipo].n.toLowerCase()}.`);return render()}
+ const cp=v?JSON.parse(JSON.stringify(v)):null;const r=await frotaAcao({acao:'trocar_veiculo',id:mid,veiculo:cp});if(r.error){toast(r.error);return render()}
+ m.veiculos=cp?[cp]:[];m.vAtivo=cp?.id||null;if(!ONLINE)save();toast(v?`${v.modelo} agora com ${m.nome.split(' ')[0]}.`:'Caminhão retirado.');render()}
 A.recusar=d=>{const u=user();u.recusados=[...(u.recusados||[]).slice(-200),d.id];if(S.req===d.id)S.req=null;save();toast('Pedido recusado. Ele não aparece mais para você.');render()};
 A.ofRecusar=d=>{clearInterval(OFT);OFERTA=null;musicaParar();closeModal();A.recusar(d)};
 /* instalar o Gofrete na tela de início */
@@ -1205,6 +1282,7 @@ function onInput(e){const t=e.target,d=S.draft;
  if(t.type==='file'&&e.type==='change')PICK=0;
  if(t.id==='f_fotos'&&e.type==='change'&&S.draft){const fs=[...t.files].slice(0,3-(S.draft.fotos||[]).length);if(!fs.length)return toast('Máximo de 3 fotos.');
   Promise.all(fs.map(x=>comprimir(x).catch(()=>null))).then(r=>{S.draft.fotos=[...(S.draft.fotos||[]),...r.filter(Boolean)].slice(0,3);t.value='';render()});return}
+ if(t.dataset.troca&&e.type==='change'){sync();trocarTruck(t.dataset.troca,t.value);return}
  if(t.id==='veh_sel'&&e.type==='change'){sync();A.vUsar({id:t.value});render();return}
  if(['c_c','c_l','c_a'].includes(t.id))updM3();
  if(t.id==='cfg_pct')$('#cfg_pctn').value=t.value;if(t.id==='cfg_pctn')$('#cfg_pct').value=t.value;
@@ -1215,7 +1293,7 @@ addEventListener('storage',e=>{if(e.key===KEY){sync();softRender()}});
 
 /* ================= Servidor (Supabase) ================= */
 let LAST={},ENV=null,ENVP=Promise.resolve(),QUALIF=false;
-const PUBK=['codigo','foto','rating','nr','tel','veiculos','vAtivo','ajud','mudanca','pro','status','online','indicadoPor','bonusPago','auto','aprovadoEm','criado'];
+const PUBK=['frotaId','frotaNome','codigo','foto','rating','nr','tel','veiculos','vAtivo','ajud','mudanca','pro','status','online','indicadoPor','bonusPago','auto','aprovadoEm','criado'];
 const FORAK=['id','role','nome','pos','senha','bot'];
 function partes(u){const pub={},priv={};for(const k in u){if(FORAK.includes(k)||u[k]===undefined)continue;(PUBK.includes(k)?pub:priv)[k]=u[k]}return{pub,priv}}
 const chk=async q=>{const r=await q;if(r.error)throw r.error;return r.data};
@@ -1297,7 +1375,7 @@ async function start(h){h=h||{};
   setInterval(()=>{if(me&&!document.hidden){const ae=document.activeElement;if(!(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)))carregar().then(()=>{rotinaOnline();softRender()}).catch(()=>{})}},45000);
   setInterval(()=>{if(me)atualizarPriv().then(()=>softRender())},20000)}
  me=ONLINE?me:(h.me??ss.get(SK+'me'));if(!U(me))me=null;S.view=h.view||ss.get(SK+'view')||'home';S.sel=h.sel??ss.get(SK+'sel');S.draft=h.draft&&'o' in h.draft?h.draft:null;
- if(!U(me)||(U(me).role==='admin')!==ADM)me=null;if(me&&['home','login','cadCli','cadFre','alogin','rastreio'].includes(S.view))S.view=HOME[user().role];if(!ADM&&!lerHash()&&S.view==='rastreio')S.view=me?HOME[user().role]:'home';posParaConta();watchPerm();probeGeo();render();setInterval(tick,2500);setInterval(tickTrucks,500);}
+ if(!U(me)||(U(me).role==='admin')!==ADM)me=null;if(me&&['home','login','cadCli','cadFre','cadFrota','alogin','rastreio'].includes(S.view))S.view=HOME[user().role];if(!ADM&&!lerHash()&&S.view==='rastreio')S.view=me?HOME[user().role]:'home';posParaConta();watchPerm();probeGeo();render();setInterval(tick,2500);setInterval(tickTrucks,500);}
 window.claude?.hot?.snapshot?.(()=>({view:S.view,sel:S.sel,draft:S.draft,me}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
