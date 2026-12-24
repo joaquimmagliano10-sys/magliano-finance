@@ -697,6 +697,7 @@ let PICK=0;addEventListener('click',e=>{const t=e.target.closest('input[type=fil
 /* textos longos (como e-mail) diminuem até caber; se nem assim couber, quebram depois do @ */
 function ajustarTextos(){document.querySelectorAll('.fit').forEach(e=>{e.style.whiteSpace='nowrap';let f=15;e.style.fontSize=f+'px';while(e.scrollWidth>e.clientWidth&&f>11){f-=.5;e.style.fontSize=f+'px'}if(e.scrollWidth>e.clientWidth||e.getBoundingClientRect().right>(e.closest('.card')?.getBoundingClientRect().right||1e9)-8)e.style.whiteSpace='normal'})}
 addEventListener('resize',()=>ajustarTextos());
+addEventListener('load',()=>{try{MM?.invalidateSize();PM?.invalidateSize();OVM?.invalidateSize()}catch(e){}});
 document.fonts?.ready.then(()=>ajustarTextos());document.fonts?.addEventListener?.('loadingdone',()=>ajustarTextos());
 function softRender(){const ae=document.activeElement,f=Date.now()-PICK<90000||['login','alogin','cadCli','cadFre','ajustes'].includes(S.view)||ae&&$('#app').contains(ae)&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)||S.view==='veiculo'&&(S.vAdd||S.vEdit)||!$('#modal').hidden&&$('#modal input');
  if(f){setTop(topbar(user()));vigiar();return}render()}
