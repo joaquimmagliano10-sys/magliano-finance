@@ -959,7 +959,11 @@ function readCfg(){return{comissao:Math.min(40,Math.max(0,+$('#cfg_pctn').value|
 
 /* ================= Avisos: notificação do celular, som e pedido novo com tempo para aceitar ================= */
 let ACX=null;addEventListener('pointerdown',()=>{try{ACX=ACX||new (window.AudioContext||window.webkitAudioContext)();ACX.resume()}catch(e){}},{passive:true});
-function beep(){try{if(!ACX)return;const t=ACX.currentTime;[0,.25].forEach(d=>{const o=ACX.createOscillator(),g=ACX.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.3,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.2);o.connect(g).connect(ACX.destination);o.start(t+d);o.stop(t+d+.22)})}catch(e){}try{navigator.vibrate?.([200,100,200])}catch(e){}}
+/* som da Gofrete nos avisos ("Gooofrete"); no iPhone o som só é liberado depois do primeiro toque na tela */
+const SOM=(()=>{try{const a=new Audio((ADM?'../':'')+'som/gofrete.mp3');a.preload='auto';return a}catch(e){return null}})();let SOMOK=false;
+addEventListener('pointerdown',function lib(){if(!SOM||SOMOK)return;SOM.muted=true;SOM.play().then(()=>{SOM.pause();SOM.currentTime=0;SOM.muted=false;SOMOK=true}).catch(()=>{SOM.muted=false});},{passive:true});
+function beep(){if(SOM){try{SOM.currentTime=0;SOM.muted=false;const pr=SOM.play();if(pr&&pr.catch)pr.catch(()=>beepSint());try{navigator.vibrate?.([200,100,200])}catch(e){}return}catch(e){}}beepSint()}
+function beepSint(){try{if(!ACX)return;const t=ACX.currentTime;[0,.25].forEach(d=>{const o=ACX.createOscillator(),g=ACX.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.3,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.2);o.connect(g).connect(ACX.destination);o.start(t+d);o.stop(t+d+.22)})}catch(e){}try{navigator.vibrate?.([200,100,200])}catch(e){}}
 const notifOk=()=>'Notification' in window&&Notification.permission==='granted';
 async function avisar(titulo,texto,tag){toast(texto?titulo+': '+texto:titulo);if(!notifOk()||!document.hidden)return;
  try{const r=await navigator.serviceWorker?.getRegistration?.();if(r)return r.showNotification(titulo,{body:texto||'',tag:tag||titulo,icon:'icon-192.png',badge:'icon-192.png'});new Notification(titulo,{body:texto||'',tag,icon:'icon-192.png'})}catch(e){}}
